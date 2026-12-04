@@ -1,4 +1,4 @@
-# Pide la revisión de Cavitedev. No es la barrera: él puede fusionar lo suyo,
-# un externo necesita su verde o el de un miembro, y los miembros se aprueban
-# entre ellos.
-* @Cavitedev
+# Estas rutas las fusiona Cavitedev. En el resto basta el verde de un miembro.
+/.github/workflows/ @Cavitedev
+/.github/scripts/ @Cavitedev
+/.github/semgrep/ @Cavitedev
