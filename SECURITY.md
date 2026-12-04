@@ -22,7 +22,8 @@ y nadie escribe en ella directamente.
 Los workflows usan un token de solo lectura y no se ejecutan con
 `pull_request_target`, así que un pull request no puede empujar a `main` ni
 leer secretos del repositorio. La acción de riesgos toma las reglas de
-Semgrep de `main`, no de la pull request.
+Semgrep de `main`, no de la pull request. Un cambio en `.github/workflows`,
+`.github/scripts` o `.github/semgrep` pide además el visto bueno de Cavitedev.
 
 ## Avisar de un problema
 
