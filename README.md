@@ -42,11 +42,13 @@ cambio, y se fusiona con squash. El detalle está en
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Antes de fusionar, GitHub Actions ejecuta
-[`.github/scripts/revisar_script.py`](.github/scripts/revisar_script.py).
-Ese control rechaza privilegios de Tampermonkey, carga de código remoto,
-canales para sacar datos del navegador, ofuscación y tipos de archivo que
-este repositorio no publica. Además hace falta la aprobación de otra
-persona: quien sube el commit no puede aprobar su propio pull request.
+[`.github/scripts/revisar_script.py`](.github/scripts/revisar_script.py),
+comprueba que `@version` no salte más de un nivel y pasa Semgrep sobre el
+diff. Ese control rechaza privilegios de Tampermonkey, carga de código
+remoto, canales para sacar datos del navegador, ofuscación y tipos de
+archivo que este repositorio no publica. Cavitedev puede fusionar su propia
+pull request. La de alguien de fuera necesita su verde o el de un miembro, y
+los demás miembros se aprueban entre ellos.
 
 Eso frena el patrón habitual de un userscript malicioso. No sustituye la
 lectura del cambio: una fórmula retocada con mala intención puede estar

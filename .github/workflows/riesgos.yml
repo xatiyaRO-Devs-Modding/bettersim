@@ -1,0 +1,38 @@
+name: riesgos
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  riesgos:
+    name: riesgos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Traer la base
+        run: git fetch --no-tags origin ${{ github.base_ref }}
+      - name: Instalar Semgrep
+        run: python -m pip install --disable-pip-version-check "semgrep==1.188.0"
+      - name: Analizar los cambios
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SEMGREP_SEND_METRICS: "off"
+        run: |
+          if git cat-file -e "$BASE_SHA:.github/semgrep/riesgos.yml" 2>/dev/null; then
+            git show "$BASE_SHA:.github/semgrep/riesgos.yml" > "$RUNNER_TEMP/riesgos.yml"
+          else
+            cp .github/semgrep/riesgos.yml "$RUNNER_TEMP/riesgos.yml"
+          fi
+          semgrep scan --config "$RUNNER_TEMP/riesgos.yml" --baseline-commit "$BASE_SHA" --error --metrics=off --disable-version-check

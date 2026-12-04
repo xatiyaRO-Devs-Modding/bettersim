@@ -1,0 +1,36 @@
+name: version
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Traer la base
+        run: git fetch --no-tags origin ${{ github.base_ref }}
+      - name: Comprobar el salto de versión
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          RAIZ: ${{ github.workspace }}
+        run: |
+          if git cat-file -e "$BASE_SHA:.github/scripts/revisar_version.py" 2>/dev/null; then
+            git show "$BASE_SHA:.github/scripts/revisar_version.py" > "$RUNNER_TEMP/revisar_version.py"
+          else
+            cp .github/scripts/revisar_version.py "$RUNNER_TEMP/revisar_version.py"
+          fi
+          python "$RUNNER_TEMP/revisar_version.py"

@@ -1,0 +1,145 @@
+rules:
+  - id: ejecucion-de-texto
+    languages: [javascript]
+    severity: ERROR
+    message: El cambio ejecuta texto como código (eval, Function o un temporizador con una cadena).
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: Function(...)
+      - pattern: setTimeout("...", ...)
+      - pattern: setInterval("...", ...)
+
+  - id: canal-de-red
+    languages: [javascript]
+    severity: ERROR
+    message: El cambio abre un canal de red o carga código remoto. El userscript no debe sacar datos del navegador.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-either:
+      - pattern: fetch(...)
+      - pattern: new XMLHttpRequest(...)
+      - pattern: new WebSocket(...)
+      - pattern: navigator.sendBeacon(...)
+      - pattern: importScripts(...)
+      - pattern: import($X)
+
+  - id: api-de-extension
+    languages: [javascript]
+    severity: ERROR
+    message: El cambio usa una API de extensión o unsafeWindow. El script tiene que seguir con @grant none.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-either:
+      - pattern: unsafeWindow
+      - pattern: GM_$METODO(...)
+      - pattern: chrome.runtime
+      - pattern: browser.runtime
+
+  - id: document-write
+    languages: [javascript]
+    severity: ERROR
+    message: document.write puede inyectar HTML en la página.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-either:
+      - pattern: document.write(...)
+      - pattern: document.writeln(...)
+
+  - id: postmessage-abierto
+    languages: [javascript]
+    severity: ERROR
+    message: postMessage con destino * entrega el mensaje a cualquier origen.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern: $OBJ.postMessage($MSG, "*")
+
+  - id: lectura-de-cookie
+    languages: [javascript]
+    severity: ERROR
+    message: document.cookie lee o escribe la sesión del navegador.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern: document.cookie
+
+  - id: navegacion
+    languages: [javascript]
+    severity: ERROR
+    message: El cambio envía al navegador a otra URL. El userscript no debe redirigir la página.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-either:
+      - pattern: location.href = $URL
+      - pattern: window.location = $URL
+      - pattern: location.assign(...)
+      - pattern: location.replace(...)
+
+  - id: worker-o-blob
+    languages: [javascript]
+    severity: ERROR
+    message: Un Worker o un blob URL ejecuta código aparte del archivo que se revisa.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-either:
+      - pattern: new Worker(...)
+      - pattern: URL.createObjectURL(...)
+
+  - id: ofuscacion-literal
+    languages: [javascript]
+    severity: ERROR
+    message: atob o btoa de un literal esconde el contenido. atob de una variable, como el estado de la URL, no entra aquí.
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-either:
+      - pattern: atob("...")
+      - pattern: btoa("...")
+
+  - id: directiva-prohibida
+    languages: [generic]
+    severity: ERROR
+    message: El encabezado gana un privilegio o una carga remota (@grant distinto de none, @require, @connect, @updateURL o @downloadURL).
+    paths:
+      include:
+        - "*.user.js"
+    pattern-regex: '(?m)^//\s*@(?:require|resource|connect|include|updateURL|downloadURL|updateurl|downloadurl)\b|^//\s*@grant\s+(?!none\b)\S+'
+
+  - id: url-javascript
+    languages: [generic]
+    severity: ERROR
+    message: "Una URL javascript: ejecuta código."
+    paths:
+      include:
+        - "*.user.js"
+        - "*.js"
+    pattern-regex: '(?i)javascript\s*:'
+
+  - id: secreto
+    languages: [generic]
+    severity: ERROR
+    message: Hay un secreto en el cambio (token de GitHub, clave de AWS o clave privada).
+    paths:
+      exclude:
+        - "*.md"
+        - ".github/semgrep/**"
+        - ".github/PULL_REQUEST_TEMPLATE.md"
+    pattern-regex: '(?i)(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)'
