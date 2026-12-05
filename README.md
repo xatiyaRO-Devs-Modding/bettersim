@@ -31,9 +31,9 @@ derechos. Esta licencia cubre solo este userscript.
    instalación.
 3. Entra en https://xatiyaro.net/sim/.
 
-El script no trae `@downloadURL`. Una actualización se instala otra vez
-desde `main`, después de pasar la revisión. Así nadie puede apuntar el
-auto-update a otro servidor desde un pull request.
+Tampermonkey actualiza el script solo desde `main`. `@updateURL` y
+`@downloadURL` apuntan al archivo de este repositorio. Una pull request no
+puede cambiarlos a otro servidor.
 
 ## Cómo se desarrolla
 

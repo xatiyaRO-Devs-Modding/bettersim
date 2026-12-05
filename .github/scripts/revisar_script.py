@@ -13,9 +13,24 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 
-EXTENSIONES = {".md", ".yml", ".yaml", ".py", ".txt"}
+EXTENSIONES = {".md", ".yml", ".yaml", ".py", ".txt", ".json", ".mjs"}
 NOMBRES_SUELTOS = {"LICENSE", ".gitignore", "CODEOWNERS"}
-CARPETAS_IGNORADAS = {".git"}
+CARPETAS_IGNORADAS = {
+    ".git",
+    "node_modules",
+    "tmp",
+    "test-results",
+    "playwright-report",
+    "blob-report",
+}
+
+URL_ACTUALIZACION = (
+    "https://raw.githubusercontent.com/xatiyaRO-Devs-Modding/bettersim/main/"
+    "xatiyaroBetterSim.user.js"
+)
+LINEA_ACTUALIZACION = re.compile(
+    r"^\s*//\s*@(?:updateURL|downloadURL)\s+" + re.escape(URL_ACTUALIZACION) + r"\s*$"
+)
 
 HOSTS_URL = {
     "xatiyaro.net",
@@ -127,8 +142,16 @@ def revisar_userscript(ruta: Path, fallos: list[str]) -> None:
     grants = [valor for clave, valor in pares if clave == "grant"]
     if grants != ["none"]:
         fallos.append(f"{relativo}: @grant tiene que ser exactamente none")
+    for clave in ("updateurl", "downloadurl"):
+        valores = [valor for nombre, valor in pares if nombre == clave]
+        if valores and valores != [URL_ACTUALIZACION]:
+            fallos.append(
+                f"{relativo}: @{clave} tiene que ser el script de main de este repositorio"
+            )
     for clave, valor in pares:
-        if clave in {"require", "resource", "connect", "include", "updateurl", "downloadurl"}:
+        if clave in {"updateurl", "downloadurl"}:
+            continue
+        if clave in {"require", "resource", "connect", "include"}:
             fallos.append(f"{relativo}: @{clave} está prohibido ({valor})")
         if clave in {"match", "exclude-match"}:
             host = host_de(valor.replace("*://", "https://").replace("//", "https://", 1))
@@ -137,6 +160,8 @@ def revisar_userscript(ruta: Path, fallos: list[str]) -> None:
                 fallos.append(f"{relativo}: @{clave} fuera de xatiyaro.net ({valor})")
 
     for numero, linea in enumerate(texto.splitlines(), 1):
+        if LINEA_ACTUALIZACION.match(linea):
+            continue
         if len(linea) > 500:
             fallos.append(f"{relativo}:{numero}: línea demasiado larga ({len(linea)} caracteres)")
         if HEX_LARGO.search(linea):

@@ -117,11 +117,20 @@ rules:
   - id: directiva-prohibida
     languages: [generic]
     severity: ERROR
-    message: El encabezado gana un privilegio o una carga remota (@grant distinto de none, @require, @connect, @updateURL o @downloadURL).
+    message: El encabezado gana un privilegio o una carga remota (@grant distinto de none, @require o @connect).
     paths:
       include:
         - "*.user.js"
-    pattern-regex: '(?m)^//\s*@(?:require|resource|connect|include|updateURL|downloadURL|updateurl|downloadurl)\b|^//\s*@grant\s+(?!none\b)\S+'
+    pattern-regex: '(?m)^//\s*@(?:require|resource|connect|include)\b|^//\s*@grant\s+(?!none\b)\S+'
+
+  - id: actualizacion-no-oficial
+    languages: [generic]
+    severity: ERROR
+    message: "@updateURL y @downloadURL solo pueden apuntar al script de main de este repositorio."
+    paths:
+      include:
+        - "*.user.js"
+    pattern-regex: '(?m)^//\s*@(?:updateURL|downloadURL)\s+(?!https://raw\.githubusercontent\.com/xatiyaRO-Devs-Modding/bettersim/main/xatiyaroBetterSim\.user\.js\s*$)\S+'
 
   - id: url-javascript
     languages: [generic]

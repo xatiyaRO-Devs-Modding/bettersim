@@ -1,0 +1,15 @@
+{
+  "name": "xatiyaro-bettersim-tests",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Tests Playwright del simulador XatiyaRO con BetterSim local",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:sim": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
