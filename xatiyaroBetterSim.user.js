@@ -1,5 +1,6 @@
 // ==UserScript==
 // @name         XatiyaRO - BetterSim
+// @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
 // @version      0.2.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.

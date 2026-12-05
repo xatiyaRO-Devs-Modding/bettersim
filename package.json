@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Tests Playwright del simulador XatiyaRO con BetterSim local",
+  "author": "Cavi and xatiyaRO Devs&Modding",
   "type": "module",
   "scripts": {
     "test": "playwright test",
