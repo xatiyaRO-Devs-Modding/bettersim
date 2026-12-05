@@ -7,3 +7,13 @@ Thumbs.db
 *.key
 id_rsa
 id_ed25519
+
+# Dependencias, clones de referencia y resultados de los tests
+node_modules/
+tmp/
+_hercules_cmp/
+_hercules_diff/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/

@@ -1,0 +1,27 @@
+{
+  "urlBase": "https://www.xatiyaro.net/sim/#WzEqMkM2OSw5OCo5OSw3NiwuNi4uLi4xLjEyOChFSkEoMTg3MjhJMjQzKjI2SzMwNUkxNTA2LjQxNDEqMjA3MEEoMjQ5NUkyODUyKDQwNjQsMzI2LCFEREVFRDUqLkpEMSkpKSlSREREREQxKSlBMTM4Q1IwfjMzJ0ZGRkk4M00wfjE0J0gpUkcqR0gpKSkpKEJRUU4tQikpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkhSkFBOTBKTzJPOTRJUFA1NTY0KDU1NjNLMF1KQUFBMEhSISosKC1MTkwuMSxBKChCMEZ+MTAnLEMyTTEoRTUsRn4wJ0dBMUEyQTIzSCwpSSooSiFBSzgsTGUsTSxETmZhbHNPKDMwMlA0NzRDUXRydS1SISEBUlFQT05NTEtKSUhHRkVEQ0JBLi0qKSghXw==",
+  "casos": [
+    {
+      "id": "con-gafas",
+      "descripcion": "Wavelength Visor (costume medio) activo",
+      "quitarCostumeMedio": false,
+      "esperado": {
+        "min": 4866,
+        "avg": 4866,
+        "max": 4866,
+        "pantallaMax": "4864 (608 × 8)"
+      }
+    },
+    {
+      "id": "sin-gafas",
+      "descripcion": "Sin costume medio (Wavelength Visor)",
+      "quitarCostumeMedio": true,
+      "esperado": {
+        "min": 4635,
+        "avg": 4635,
+        "max": 4635,
+        "pantallaMax": "4632 (579 × 8)"
+      }
+    }
+  ]
+}

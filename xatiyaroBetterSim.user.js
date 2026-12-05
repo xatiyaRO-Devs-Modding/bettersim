@@ -1,10 +1,12 @@
 // ==UserScript==
 // @name         XatiyaRO - BetterSim
 // @namespace    https://www.xatiyaro.net/
-// @version      0.1.0
+// @version      0.2.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
+// @updateURL    https://raw.githubusercontent.com/xatiyaRO-Devs-Modding/bettersim/main/xatiyaroBetterSim.user.js
+// @downloadURL  https://raw.githubusercontent.com/xatiyaRO-Devs-Modding/bettersim/main/xatiyaroBetterSim.user.js
 // @run-at       document-idle
 // @grant        none
 // @license      CC-BY-NC-SA-4.0
@@ -29,9 +31,10 @@
 //    Aegir's Armor, etiqueta los selectores "Enchant"/"Celestial Enchant" y
 //    conserva presets/URLs. Good Luck suma LUK por pieza y aplica una vez sus
 //    bonos usando la LUK total final (stats, clase y equipo). Water Piercing
-//    sustituye el nombre Water Rune of Piercing. La penetración elemental se
-//    aproxima con bonus de daño. Aqua Shield aplica una reducción aislada del
-//    10% al daño recibido final desde Additional Effects. Al cambiar un
+//    sustituye el nombre Water Rune of Piercing. La penetración elemental del
+//    10% del celestial es solo PvP y no entra en el daño. Aqua Shield aplica
+//    una reducción aislada del 10% al daño recibido final desde Additional
+//    Effects. Al cambiar un
 //    encantamiento se muestra la referencia de la pieza; cada anillo Aegir
 //    tiene su propio selector Irythea's Blessing, con sus bonos por slot.
 //    Los celestiales incluyen sus descripciones y aplican sus bonos de set.
@@ -89,10 +92,11 @@
 //     sin fórmula arco watk²/100 ni ATK de flecha): Burning +5 queda plano;
 //     Orc Archer +8 solo varia por over-refine; Steel=Poison en Neutral.
 //     RefineATK post-DEF del sim se mantiene. Shield Charge Neutral.
-// 14. Pets: añade Menblatt (#2363, egg #9114): Awkward/Shy Flee+5; Neutral
-//     Flee+10; Cordial AGI+1 Flee+15 PD+1; Loyal AGI+4 Flee+20 PD+2. Kyrie no
-//     se simula. Selector Loyalty bajo Pets (default Loyal); getpetinfo usa
-//     ese valor. Devi Bag solo con pet elegible Loyal. Sin pet, sin bonos.
+// 14. Pets: añade Menblatt (#2363, egg #9114): Shy Flee+5; Neutral Flee+10;
+//     Cordial AGI+1 Flee+15 PD+1; Loyal AGI+4 Flee+20 PD+2. Awkward no da
+//     bono. Kyrie no se simula. Selector Loyalty bajo Pets (default Loyal);
+//     getpetinfo usa ese valor. Devi Bag solo con pet elegible Loyal. Sin
+//     pet, sin bonos.
 // 15. ATK mostrado (A_ATK2 / A_RealATK): el sim con SRV<50 resta LUK/5 al
 //     ATK de la izquierda; el cliente Xatiya lo incluye (como Hercules batk).
 //     BetterSim lo corrige (+floor(LUK/5)) para cuadrar con el juego (p.ej.
@@ -117,6 +121,62 @@
 // 20. Licencia CC BY-NC-SA 4.0: uso, copia y modificación libres en
 //     contextos no comerciales. Hay que conservar el crédito de Cavi y el
 //     de ROratorio, Doddler, Gandi, Triper, Kurimet y XatiyaRO.
+// 21. Menblatt: lealtad Awkward ya no aplica Flee+5 (solo desde Shy).
+// 22. Sonic Blow (y Soul Linked) con el orden pre-re de Hercules: ATK% sobre
+//     la suma arma (con size) + batk + overrefine; ratio, EDP, Soul Link y
+//     Sonic Acceleration antes de DEF; refine; +5% del Wavelength Visor antes
+//     de Katar Mastery y Advanced Katar Mastery; suelo elemental sumado al
+//     ratio de elemento; cartas en base 1000. Sin redondeo a múltiplo de 8
+//     ni daño EDP aparte. Cuadra 4864 exacto in-game (Valorous Carnage Katar
+//     vs Ant Egg). Si la build usa algo no replicado, vuelve al ajuste viejo.
+// 23. Saves locales: "Delete selected save" borra el slot de verdad (antes
+//     guardaba 0 y al cargarlo el formulario quedaba vacío con TypeError).
+//     Al arrancar se limpian los slots que ya tenían ese 0.
+// 24. Sonic Blow (corrige el 22): el +5% del Wavelength Visor va dentro del
+//     cardfix (tras Advanced Katar Mastery y elemento), no antes de Katar
+//     Mastery. Min/Average/Maximum Damage muestran el daño real del servidor,
+//     sin truncar a múltiplo de hits (así viene en los replays). Nueva fila
+//     "Maximum Damage (screen)": lo que enseña el cliente, floor(máx/8)×8,
+//     p. ej. "4864 (608 × 8)". Ant Egg: real 4866 / pantalla 4864 con visor,
+//     4635 / 4632 sin visor. Cuadra los 24 golpes de Rojito del replay.
+// 25. Celestial (Irythea's Might / Wisdom / Sight): el 10% de penetración
+//     elemental no se calcula. En Xatiya solo aplica en PvP. Se quedan el
+//     STR/INT/daño a distancia, VIT, HP y el ignorar 10% de DEF.
+// 26. Ignorar % de DEF, en pre-re, también recorta la DEF de VIT con la misma
+//     cuenta entera (def2 -= def2 * % / 100). Deniro con Irythea's Might:
+//     VIT 30 → 27 y el máximo de Sonic pasa de 4016 a 4020.
+// 27. Raw ATK, encima del ATK y dentro de sus celdas (sin fila nueva): el
+//     mismo panel sin el %ATK (bAtkRate). En el cliente pre-re ese número
+//     es SP_ATK1. Con Irythea's Might cuadra 453+25; el ATK del sim sigue
+//     siendo 475+25. Va en su propia columna, así que no estira SP Regen
+//     ni Critical Shield.
+// 28. Enlarge Weight Limit R (0–10, +200 de peso por nivel) queda debajo de
+//     Critical Wounds. Nivel, stats y el panel de combate son tres columnas
+//     independientes, alineadas arriba: una puede ser más alta sin abrir
+//     huecos en las otras. El peso muestra el % y el tooltip es actual/máximo.
+//     Weight to 50% es lo que aún cabe antes de la mitad. Cast Time y Cast
+//     Delay van en la columna de Perfect Dodge.
+// 29. Orden de monstruos como rocalc (agosto 2025): By size, By DEF, By MDEF
+//     y By Type, en el mismo orden del desplegable. El valor guardado de los
+//     ordenados que ya existían no cambia.
+// 30. Sigrun's Wings #29544 (headgear medio, 1 slot, DEF 1). Espadachín,
+//     mercader, ladrón y taekwon (sin Soul Linker): STR +1. Mago, acólito,
+//     Soul Linker y ninja: INT +1. Arquero y gunslinger: daño físico a
+//     distancia +1%. Novice y Super Novice: HP +60 y SP +30.
+// 31. Costume de cabeza superior (slot 978). No dan bono de combate; están
+//     para que el enlace del replay no falle: Hot Bunny #30268, Aisu von
+//     Freesinger LXIX #30262, Eleanor Wig #30263, Cotton Candy Kitty Locks
+//     #30307, Wall Glyph #30251, Shark Hat #30247, Squirrel Ear Hat #30278
+//     y Rabbit Prince Ears #30277.
+// 32. Darkness Soul Strike: deja de ser scroll 5xxx (rompía ClickActiveSkill
+//     y se iba al final). Skill custom 947 (&lt;2000), debajo del Soul Strike
+//     de job (47). Usa la fórmula de SS con elemento Shadow (Ele_Dark);
+//     el arma/ataque queda en Shadow durante el calc.
+// 33. Cavi Changelog de pantalla agrupado en monstruos, equipo, encantamientos,
+//     skills, estados y pantalla. Sin una línea por skill o por debuff.
+// 34. El changelog de pantalla no incluye la licencia ni la penetración celestial.
+// 35. Versión 0.2.0. Tampermonkey actualiza el script solo desde el raw de
+//     main de este repositorio.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
@@ -146,6 +206,8 @@
     bayaniShoes: 982,
     petLoyalty: 981,
     variableCastReduction: 980,
+    enlargeWeightLimitR: 979,
+    costumeUpper: 978,
   };
   const SAVE_SLOT_MIN_LENGTH = 1000;
 
@@ -158,6 +220,9 @@
     loyal: 900,
   };
   let petLoyaltyIntimacy = PET_INTIMACY.loyal;
+
+  // Lo asigna el módulo de costumes; Sonic Blow lo usa en su cálculo Hercules.
+  let costumePhysicalDamagePercent = () => 0;
 
   function getPetLoyaltyIntimacy() {
     return petLoyaltyIntimacy;
@@ -1379,6 +1444,7 @@
       lower: window.Etc.EQP_HEAD_LOW,
     };
     const costumeSlots = {
+      upper: 1024,
       middle: 2048,
       lower: 4096,
       garment: 8192,
@@ -1623,9 +1689,85 @@
           "bonus bInt,3; bonus bDex,3; " +
           "bonus2 bSkillAtk,MG_SOULSTRIKE,20;",
       },
+      {
+        id: 29544,
+        name: "Sigrun's Wings",
+        locations: equipmentSlots.middle,
+        slots: 1,
+        weight: 10,
+        level: 0,
+        defence: 1,
+        jobs: allJobs,
+        note:
+          "Swordman, Merchant, Thief and Taekwon (not Soul Linker): STR +1. " +
+          "Magician, Acolyte, Soul Linker and Ninja: INT +1. " +
+          "Archer and Gunslinger: ranged physical damage +1%. " +
+          "Novice and Super Novice: MaxHP +60, MaxSP +30.",
+        script:
+          "if(Class==Job_Soul_Linker||Class==Job_Ninja||BaseClass==Job_Mage||BaseClass==Job_Acolyte) bonus bInt,1; " +
+          "else if(BaseClass==Job_Swordman||BaseClass==Job_Merchant||BaseClass==Job_Thief||BaseClass==Job_Taekwon) bonus bStr,1; " +
+          "else if(BaseClass==Job_Archer||BaseClass==Job_Gunslinger||Class==Job_Gunslinger) bonus bLongAtkRate,1; " +
+          "else if(BaseJob==Job_Novice||BaseJob==Job_SuperNovice) { bonus bMaxHP,60; bonus bMaxSP,30; }",
+      },
     ];
 
     const costumeDefinitions = [
+      {
+        id: 30247,
+        name: "Costume: Shark Hat",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30251,
+        name: "Costume: Wall Glyph",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30262,
+        name: "Costume: Aisu von Freesinger LXIX",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30263,
+        name: "Costume: Eleanor Wig",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30268,
+        name: "Costume: Hot Bunny",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30277,
+        name: "Costume: Rabbit Prince Ears",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30278,
+        name: "Costume: Squirrel Ear Hat",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30307,
+        name: "Costume: Cotton Candy Kitty Locks",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
       {
         id: 30201,
         name: "Costume: Heavenly Dark Flame",
@@ -1967,6 +2109,7 @@
 
     const costumeFields = [];
     const costumeRows = [
+      ["upper", "Upper Costume", 2, form.A_head1],
       ["middle", "Middle Costume", 3, form.A_head2],
       ["lower", "Lower Costume", 4, form.A_head3],
       ["garment", "Garment Costume", 7, form.A_shoulder],
@@ -2001,8 +2144,12 @@
       });
     }
 
-    const middleCostumeSelect = costumeFields[0].select;
-    const lowerCostumeSelect = costumeFields[1].select;
+    const middleCostumeSelect = costumeFields.find(
+      (field) => field.slotName === "middle",
+    ).select;
+    const lowerCostumeSelect = costumeFields.find(
+      (field) => field.slotName === "lower",
+    ).select;
     function syncCostumeSlotRestrictions() {
       const scratchingCatSelected =
         Number(middleCostumeSelect.value) === 30267;
@@ -2369,6 +2516,8 @@
       return 5;
     }
 
+    costumePhysicalDamagePercent = wavelengthVisorBonusPercent;
+
     function applyCostumeDamagePercent(damage, extraPercent) {
       const percent = wavelengthVisorBonusPercent() + extraPercent;
       if (percent <= 0) {
@@ -2412,17 +2561,18 @@
       window.setTimeout(() => window.calc(), 0);
     });
 
-    const costumeSaveIndices = [
-      SAVE_SLOT.costumeMiddle,
-      SAVE_SLOT.costumeLower,
-      SAVE_SLOT.costumeGarment,
-    ];
+    const costumeSaveKey = {
+      upper: "costumeUpper",
+      middle: "costumeMiddle",
+      lower: "costumeLower",
+      garment: "costumeGarment",
+    };
     const originalSaveDataToArray = window.SaveDataToArray;
     window.SaveDataToArray = function (...args) {
       const data = ensureSaveSlots(originalSaveDataToArray.apply(this, args));
-      costumeFields.forEach(({ select }, index) => {
-        data[costumeSaveIndices[index]] = Number(select.value) || 0;
-      });
+      for (const { select, slotName } of costumeFields) {
+        data[SAVE_SLOT[costumeSaveKey[slotName]]] = Number(select.value) || 0;
+      }
       return data;
     };
 
@@ -2435,21 +2585,12 @@
 
     function restoreCostumeFields(data) {
       refreshCostumeOptions();
-      const middleSelect = costumeFields[0].select;
-      const lowerSelect = costumeFields[1].select;
-      const garmentSelect = costumeFields[2].select;
-      middleSelect.value = costumeValueFromData(
-        middleSelect,
-        readSaveSlot(data, "costumeMiddle"),
-      );
-      lowerSelect.value = costumeValueFromData(
-        lowerSelect,
-        readSaveSlot(data, "costumeLower"),
-      );
-      garmentSelect.value = costumeValueFromData(
-        garmentSelect,
-        readSaveSlot(data, "costumeGarment"),
-      );
+      for (const { select, slotName } of costumeFields) {
+        select.value = costumeValueFromData(
+          select,
+          readSaveSlot(data, costumeSaveKey[slotName]),
+        );
+      }
       syncCostumeSlotRestrictions();
     }
 
@@ -3020,26 +3161,17 @@
       const celestialId = selectedEnchant(enchantFields.celestial);
       const celestialSetActive = celestialId !== 0 && isAegirSetEquipped();
       if (celestialSetActive) {
-        // The simulator has no elemental-resistance-piercing bonus; model it
-        // with its supported physical/magic damage bonuses against each element.
-        const elementalPiercing =
-          "bonus2 bAddEle,Ele_Water,10; bonus2 bMagicAtkEle,Ele_Water,10;" +
-          " bonus2 bAddEle,Ele_Fire,10; bonus2 bMagicAtkEle,Ele_Fire,10;" +
-          " bonus2 bAddEle,Ele_Wind,10; bonus2 bMagicAtkEle,Ele_Wind,10;" +
-          " bonus2 bAddEle,Ele_Earth,10; bonus2 bMagicAtkEle,Ele_Earth,10;";
+        // El 10% de penetración elemental del celestial es solo PvP: no suma daño.
         const celestialScripts = {
           55640:
             "bonus bStr,5; bonus bVit,5; bonus bMaxHP,1000; " +
-            "bonus2 bIgnoreDefRate,RC_All,10; " +
-            elementalPiercing,
+            "bonus2 bIgnoreDefRate,RC_All,10;",
           55641:
             "bonus bInt,5; bonus bVit,5; bonus bMaxHP,1000; " +
-            "bonus2 bIgnoreDefRate,RC_All,10; " +
-            elementalPiercing,
+            "bonus2 bIgnoreDefRate,RC_All,10;",
           55642:
             "bonus bLongAtkRate,8; bonus bVit,5; bonus bMaxHP,1000; " +
-            "bonus2 bIgnoreDefRate,RC_All,10; " +
-            elementalPiercing,
+            "bonus2 bIgnoreDefRate,RC_All,10;",
         };
         append(aegirItems.armor, celestialScripts[celestialId]);
       }
@@ -3276,10 +3408,9 @@
 
   function addDarknessSoulStrikeSupport(form) {
     const skillSelect = form.A_ActiveSkill;
-    const scrollSkills = window.w_ASSP0bk;
     if (
       !skillSelect ||
-      !Array.isArray(scrollSkills) ||
+      !window.Skill?.m_Skill ||
       typeof window.ClickActiveSkill !== "function" ||
       typeof window.CalcEquipmentBonuses !== "function" ||
       typeof window.BattleCalc999 !== "function" ||
@@ -3292,73 +3423,133 @@
       );
     }
 
-    const soulStrikeIndex = scrollSkills.findIndex(
-      (skill) => Number(skill[1]) === 47,
-    );
-    if (soulStrikeIndex < 0) {
-      throw new Error(
-        "[XatiyaRO] Could not find Soul Strike in the scroll-skill list.",
-      );
-    }
-    const soulStrikeValue = 5000 + soulStrikeIndex;
+    // ID < 2000: ClickActiveSkill remapea 2xxx/3xxx/5xxx como scroll skills.
+    const DSS_ID = 947;
+    const SOUL_STRIKE_ID = 47;
+    const BLACK_MAGICIAN_HAT = 30313;
     const activeSkillSaveIndex = 243;
-    // Valor estable = índice que tendrá DSS tras el push.
-    let customSkillValue = 5000 + scrollSkills.length;
-    const alreadyRegistered = scrollSkills.some(
-      (skill, index) =>
-        Number(skill[0]) === 4 &&
-        Number(skill[1]) === 47 &&
-        Number(skill[2]) === 10 &&
-        index !== soulStrikeIndex,
-    );
-    if (!alreadyRegistered) {
-      scrollSkills.push([4, 47, 10]);
-      customSkillValue = 5000 + (scrollSkills.length - 1);
-    } else {
-      customSkillValue =
-        5000 +
-        scrollSkills.findIndex(
-          (skill, index) =>
-            Number(skill[0]) === 4 &&
-            Number(skill[1]) === 47 &&
-            Number(skill[2]) === 10 &&
-            index !== soulStrikeIndex,
-        );
+    const DSS_LABEL = "Darkness Soul Strike (Shadow)";
+
+    window.Skill.m_Skill[DSS_ID] = [DSS_ID, 10, "Darkness Soul Strike"];
+    if (window.Skill.m_IsPcDamageSkill) {
+      window.Skill.m_IsPcDamageSkill[DSS_ID] = true;
+    }
+
+    // Quitar el registro scroll legacy [4,47,10] que dejaba un 5xxx huérfano.
+    if (Array.isArray(window.w_ASSP0bk)) {
+      for (let i = window.w_ASSP0bk.length - 1; i >= 0; i--) {
+        const row = window.w_ASSP0bk[i];
+        if (
+          Number(row?.[0]) === 4 &&
+          Number(row?.[1]) === 47 &&
+          Number(row?.[2]) === 10
+        ) {
+          window.w_ASSP0bk.splice(i, 1);
+        }
+      }
+    }
+
+    function normalizeSavedSkill(value) {
+      const skill = Number(value);
+      if (!Number.isFinite(skill)) {
+        return NaN;
+      }
+      if (skill === DSS_ID) {
+        return DSS_ID;
+      }
+      // Solo migrar el DSS legacy: entrada [4,47,10] → solía ser 5010.
+      if (skill >= 5010 && skill < 5100) {
+        return DSS_ID;
+      }
+      return skill;
+    }
+
+    function findSoulStrikeOption() {
+      return (
+        [...skillSelect.options].find(
+          (entry) => Number(entry.value) === SOUL_STRIKE_ID,
+        ) ||
+        [...skillSelect.options].find(
+          (entry) => entry.textContent.trim() === "Soul Strike",
+        )
+      );
     }
 
     function ensureSkillOption() {
+      // Limpiar opciones legacy 5xxx etiquetadas como DSS.
+      for (const entry of [...skillSelect.options]) {
+        const value = Number(entry.value);
+        if (
+          value !== DSS_ID &&
+          (/Darkness Soul Strike/i.test(entry.textContent) ||
+            (value >= 5010 &&
+              value < 5100 &&
+              /Soul Strike/i.test(entry.textContent)))
+        ) {
+          entry.remove();
+        }
+      }
+
       let option = [...skillSelect.options].find(
-        (entry) => Number(entry.value) === customSkillValue,
+        (entry) => Number(entry.value) === DSS_ID,
       );
       if (!option) {
-        option = new Option(
-          "Darkness Soul Strike (Shadow)",
-          customSkillValue,
-        );
-        skillSelect.add(option);
+        option = new Option(DSS_LABEL, DSS_ID);
+      } else {
+        option.text = DSS_LABEL;
       }
-      const soulStrikeOption = [...skillSelect.options].find(
-        (entry) => Number(entry.value) === soulStrikeValue,
-      );
-      if (soulStrikeOption && soulStrikeOption.nextElementSibling !== option) {
-        skillSelect.insertBefore(option, soulStrikeOption.nextElementSibling);
+
+      const soulStrikeOption = findSoulStrikeOption();
+      if (soulStrikeOption) {
+        if (option.parentElement) {
+          option.remove();
+        }
+        skillSelect.insertBefore(option, soulStrikeOption.nextSibling);
+      } else if (!option.parentElement) {
+        skillSelect.add(option);
       }
       return option;
     }
 
     function removeSkillOption() {
-      const option = [...skillSelect.options].find(
-        (entry) => Number(entry.value) === customSkillValue,
-      );
-      if (option) {
-        option.remove();
+      for (const entry of [...skillSelect.options]) {
+        if (
+          Number(entry.value) === DSS_ID ||
+          /Darkness Soul Strike/i.test(entry.textContent)
+        ) {
+          entry.remove();
+        }
       }
     }
 
+    function isDssSelected() {
+      return (
+        Number(form.A_head1.value) === BLACK_MAGICIAN_HAT &&
+        Number(skillSelect.value) === DSS_ID
+      );
+    }
+
+    // ClickActiveSkill no conoce 947: monta la UI/datos como Soul Strike (47)
+    // y dejamos el select en DSS para el cálculo Shadow.
+    const originalClickActiveSkill = window.ClickActiveSkill;
+    window.ClickActiveSkill = function (...args) {
+      if (Number(skillSelect.value) !== DSS_ID) {
+        return originalClickActiveSkill.apply(this, args);
+      }
+      skillSelect.value = String(SOUL_STRIKE_ID);
+      try {
+        return originalClickActiveSkill.apply(this, args);
+      } finally {
+        ensureSkillOption();
+        skillSelect.value = String(DSS_ID);
+        window.n_A_ActiveSkill = DSS_ID;
+      }
+    };
+
     function syncSkillOption(preferredSkillValue) {
-      const hatEquipped = Number(form.A_head1.value) === 30313;
+      const hatEquipped = Number(form.A_head1.value) === BLACK_MAGICIAN_HAT;
       if (!hatEquipped) {
-        const wasSelected = Number(skillSelect.value) === customSkillValue;
+        const wasSelected = Number(skillSelect.value) === DSS_ID;
         removeSkillOption();
         if (wasSelected) {
           skillSelect.value = "0";
@@ -3368,18 +3559,16 @@
       }
 
       ensureSkillOption();
-      const desired = Number(preferredSkillValue);
+      const desired = normalizeSavedSkill(preferredSkillValue);
       if (
-        Number.isFinite(desired) &&
-        desired === customSkillValue &&
+        desired === DSS_ID &&
         [...skillSelect.options].some(
-          (option) => Number(option.value) === customSkillValue,
-        )
+          (option) => Number(option.value) === DSS_ID,
+        ) &&
+        Number(skillSelect.value) !== DSS_ID
       ) {
-        if (Number(skillSelect.value) !== customSkillValue) {
-          skillSelect.value = String(customSkillValue);
-          window.ClickActiveSkill();
-        }
+        skillSelect.value = String(DSS_ID);
+        window.ClickActiveSkill();
       }
     }
 
@@ -3393,9 +3582,7 @@
     window.Bskill = function (...args) {
       const previousSkill = Number(skillSelect.value);
       const result = originalBskill.apply(this, args);
-      syncSkillOption(
-        previousSkill === customSkillValue ? customSkillValue : undefined,
-      );
+      syncSkillOption(previousSkill === DSS_ID ? DSS_ID : undefined);
       return result;
     };
 
@@ -3403,16 +3590,16 @@
     window.LoadDataFromArray = function (data, ...args) {
       const result = originalLoadDataFromArray.call(this, data, ...args);
       const savedSkill = Array.isArray(data)
-        ? Number(data[activeSkillSaveIndex])
+        ? normalizeSavedSkill(data[activeSkillSaveIndex])
         : NaN;
       syncSkillOption(savedSkill);
       if (
-        Number(form.A_head1.value) === 30313 &&
-        savedSkill === customSkillValue &&
-        Number(skillSelect.value) !== customSkillValue
+        Number(form.A_head1.value) === BLACK_MAGICIAN_HAT &&
+        savedSkill === DSS_ID &&
+        Number(skillSelect.value) !== DSS_ID
       ) {
         ensureSkillOption();
-        skillSelect.value = String(customSkillValue);
+        skillSelect.value = String(DSS_ID);
         window.ClickActiveSkill();
       }
       return result;
@@ -3427,10 +3614,7 @@
       );
     }
     window.BattleCalc999 = function (...args) {
-      if (
-        Number(form.A_head1.value) !== 30313 ||
-        Number(skillSelect.value) !== customSkillValue
-      ) {
+      if (!isDssSelected()) {
         return originalBattleCalc999.apply(this, args);
       }
 
@@ -3458,10 +3642,15 @@
         );
       }
 
-      // Soul Strike hard-codes Ghost; substitute Shadow's rate for this calculation.
+      // Reusa la fórmula de Soul Strike (47) forzando Shadow.
+      // SS deja n_A_Weapon_element en Ghost; si además consulta la tabla
+      // Ghost, sustituimos esas rates por las de Shadow.
+      const previousSkill = window.n_A_ActiveSkill;
+      const previousElement = window.n_A_Weapon_element;
       elementRates.forEach((rates, index) => {
         rates[ghostElement] = shadowRates[index];
       });
+      window.n_A_ActiveSkill = SOUL_STRIKE_ID;
       window.n_A_Weapon_element = darkElement;
       try {
         return originalBattleCalc999.apply(this, args);
@@ -3469,15 +3658,18 @@
         elementRates.forEach((rates, index) => {
           rates[ghostElement] = previousGhostRates[index];
         });
+        window.n_A_ActiveSkill = previousSkill;
         window.n_A_Weapon_element = darkElement;
       }
     };
 
     const originalCastAndDelay = window.CastAndDelay;
     window.CastAndDelay = function (...args) {
+      const active = Number(window.n_A_ActiveSkill);
+      const hatEquipped = Number(form.A_head1.value) === BLACK_MAGICIAN_HAT;
       if (
-        Number(form.A_head1.value) !== 30313 ||
-        Number(window.n_A_ActiveSkill) !== 47
+        !hatEquipped ||
+        (active !== SOUL_STRIKE_ID && active !== DSS_ID)
       ) {
         return originalCastAndDelay.apply(this, args);
       }
@@ -3506,7 +3698,9 @@
           window.JSONCrush.uncrush(window.atob(encodedState)),
         );
         if (Array.isArray(data)) {
-          savedSkillFromHash = Number(data[activeSkillSaveIndex]);
+          savedSkillFromHash = normalizeSavedSkill(
+            data[activeSkillSaveIndex],
+          );
         }
       } catch (error) {
         console.error(
@@ -3518,11 +3712,11 @@
 
     syncSkillOption(savedSkillFromHash);
     if (
-      Number(form.A_head1.value) === 30313 &&
-      savedSkillFromHash === customSkillValue
+      Number(form.A_head1.value) === BLACK_MAGICIAN_HAT &&
+      savedSkillFromHash === DSS_ID
     ) {
       ensureSkillOption();
-      skillSelect.value = String(customSkillValue);
+      skillSelect.value = String(DSS_ID);
       window.ClickActiveSkill();
     }
   }
@@ -4540,6 +4734,340 @@
     }
   }
 
+  function addEnlargeWeightAndCastSupport(form) {
+    if (
+      typeof window.Buf6SW !== "function" ||
+      typeof window.SaveDataToArray !== "function" ||
+      typeof window.LoadDataFromArray !== "function" ||
+      typeof window.calc !== "function"
+    ) {
+      throw new Error(
+        "[XatiyaRO] Could not find the weight and cast helpers.",
+      );
+    }
+
+    const saveIndex = SAVE_SLOT.enlargeWeightLimitR;
+    // Bonus de peso por job, el mismo vector que el panel Weight Limit del sim.
+    const JOB_WEIGHT = [
+      0, 800, 400, 400, 600, 200, 800, 800, 400, 600, 700, 400, 1000, 800,
+      400, 600, 700, 700, 400, 1000, 0, 800, 400, 600, 700, 400, 1000, 800,
+      400, 600, 700, 700, 400, 1000, 0, 0, 0, 0, 0, 0, 0, 800, 800, 400, 600,
+      800,
+    ];
+    let enlargeLevel = 0;
+
+    function clampLevel(value) {
+      return Math.max(0, Math.min(10, Number(value) || 0));
+    }
+
+    function ensureStatBoard() {
+      const statsTable = document.getElementById("t_stats");
+      if (statsTable) {
+        for (const cell of statsTable.rows[1]?.cells || []) {
+          cell.style.verticalAlign = "top";
+        }
+      }
+      if (document.getElementById("XRO_StatBoard")) {
+        return;
+      }
+      const anchor = document.getElementById("A_MaxHP");
+      const source = anchor?.closest("table");
+      if (!source) {
+        return;
+      }
+      if (!document.getElementById("XRO_StatBoardStyle")) {
+        const style = document.createElement("style");
+        style.id = "XRO_StatBoardStyle";
+        style.textContent =
+          "#XRO_StatBoard{display:flex;align-items:flex-start;width:100%;}" +
+          "#XRO_StatBoard>table{flex:1 1 0;height:auto;border-collapse:collapse;}";
+        document.head.append(style);
+      }
+      const slot = (id) => {
+        const node = document.getElementById(id) || document.createElement("td");
+        node.id = id;
+        const keep = node.querySelector(
+          ".xro-atk-value, .xro-dodge-value, .xro-atk-side-value, .xro-weight-value",
+        );
+        if (keep) {
+          node.textContent = keep.textContent.trim();
+        }
+        node.style.verticalAlign = "";
+        return node;
+      };
+      const row = (name, valueNode) => {
+        const line = document.createElement("tr");
+        const label = document.createElement("td");
+        label.className = "right";
+        label.textContent = name;
+        line.append(label, valueNode);
+        return line;
+      };
+      const column = (rows) => {
+        const table = document.createElement("table");
+        const body = document.createElement("tbody");
+        body.append(...rows);
+        table.append(body);
+        return table;
+      };
+      const board = document.createElement("div");
+      board.id = "XRO_StatBoard";
+      board.append(
+        column([
+          row("Max HP", slot("A_MaxHP")),
+          row("Max SP", slot("A_MaxSP")),
+          row("HP Regen", slot("A_HPR")),
+          row("SP Regen", slot("A_SPR")),
+          row("ASPD", slot("A_ASPD")),
+          row("Mov. Speed", slot("A_MovSPEED")),
+          row("Weight", slot("XRO_Weight")),
+          row("Weight to 50%", slot("XRO_WeightHalf")),
+        ]),
+        column([
+          row("DEF", slot("A_totalDEF")),
+          row("MDEF", slot("A_MDEF")),
+          row("Real MDEF", slot("A_RealMDEF")),
+          row("Raw ATK", slot("XRO_RawATK")),
+          row("ATK", slot("A_ATK2")),
+          row("Real ATK", slot("A_RealATK")),
+          row("MATK", slot("A_MATK")),
+        ]),
+        column([
+          row("HIT", slot("A_HIT")),
+          row("Perfect Hit", slot("A_PefHIT")),
+          row("Critical", slot("A_CRI")),
+          row("Critical Shield", slot("A_CRITSHIELD")),
+          row("Flee", slot("A_FLEE")),
+          row("WOE Flee", slot("A_WoeFLEE")),
+          row("Perfect Dodge", slot("A_LUCKY")),
+          row("Cast Time", slot("XRO_CastTime")),
+          row("Cast Delay", slot("XRO_CastDelay")),
+        ]),
+      );
+      source.replaceWith(board);
+    }
+    window.XRO_ensureStatBoard = ensureStatBoard;
+
+    function weightLabel() {
+      const job = Number(window.n_A_JOB) || 0;
+      const adopted = !!form.A_adopted?.checked;
+      const str = Number(form.A_STR?.value) || 0;
+      let max = 2000 + (JOB_WEIGHT[job] || 0);
+      if (adopted) {
+        max = 2000;
+      }
+      max += 30 * str;
+      if (typeof window.SkillSearch === "function" && window.SkillSearch(78)) {
+        max += 1000;
+      }
+      max += 200 * enlargeLevel;
+      let current = 0;
+      const items = window.Item?.j_Items?.items;
+      const equip = window.n_A_Equip;
+      if (items && equip) {
+        for (let index = 0; index <= 10; index += 1) {
+          current += Number(items[equip[index]]?.weight) / 10 || 0;
+        }
+      }
+      current = Math.round(current * 10) / 10;
+      const percent = max > 0 ? Math.floor((current * 100) / max) : 0;
+      const half = Math.floor(max / 2);
+      const untilHalf = Math.max(0, Math.round((half - current) * 10) / 10);
+      const format = (value) =>
+        Number.isInteger(value) ? String(value) : value.toFixed(1);
+      return {
+        text: `${percent} %`,
+        untilHalf: format(untilHalf),
+        title: `${format(current)}/${max}`,
+      };
+    }
+
+    function renderStatusExtras() {
+      ensureStatBoard();
+      const weight = weightLabel();
+      const cast = castLabels();
+      const weightCell = document.getElementById("XRO_Weight");
+      const halfCell = document.getElementById("XRO_WeightHalf");
+      const castCell = document.getElementById("XRO_CastTime");
+      const delayCell = document.getElementById("XRO_CastDelay");
+      if (weightCell) {
+        weightCell.textContent = weight.text;
+        weightCell.title = weight.title;
+      }
+      if (halfCell) {
+        halfCell.textContent = weight.untilHalf;
+        halfCell.title = "Peso que aún cabe antes de llegar al 50 % del límite.";
+      }
+      if (castCell) {
+        castCell.textContent = cast.time;
+        castCell.title = cast.timeTitle;
+      }
+      if (delayCell) {
+        delayCell.textContent = cast.delay;
+        delayCell.title = cast.delayTitle;
+      }
+    }
+
+    function castLabels() {
+      const variableCut = Number(window.n_A_Varcast_r) || 0;
+      const fixedCut = Number(window.n_A_Fixcast_r) || 0;
+      const gearFactor =
+        (0.8 * Math.max(100 - variableCut, 0) +
+          0.2 * Math.max(100 - fixedCut, 0)) /
+        100;
+      const poem = Number(window.n_A_Buf3?.[2]) || 0;
+      const bragi = poem
+        ? 3 * poem +
+          (Number(window.n_A_Buf3[32]) || 0) +
+          Math.floor((Number(window.n_A_Buf3[22]) || 0) / 10)
+        : 0;
+      const dexFactor = Number(window.n_A_CAST);
+      const castFactor = Number.isFinite(dexFactor) ? dexFactor : 1;
+      const castPercent =
+        Math.floor(((100 - bragi) / 100) * castFactor * 10000 * gearFactor) /
+        100;
+      const gearPercent = Math.round(10000 - 10000 * gearFactor) / 100;
+      const dexPercent = 100 - Math.floor(10000 * castFactor) / 100;
+      const gearDelay = Math.min(100, Number(window.AC_I) || 0);
+      const bragiDelay = Math.min(100, Number(window.n_tok?.[74]) || 0);
+      const delayPercent = Math.floor(
+        100 - gearDelay - ((100 - gearDelay) * bragiDelay) / 100,
+      );
+      const percent = (value) => `${Math.round(value * 100) / 100} %`;
+      return {
+        time: percent(castPercent),
+        delay: percent(delayPercent),
+        timeTitle: `Bragi ${bragi} % · Gear ${gearPercent} % · DEX ${dexPercent} %`,
+        delayTitle: `Bragi ${bragiDelay} % · Gear ${gearDelay} %`,
+      };
+    }
+
+    window.XRO_renderStatusExtras = renderStatusExtras;
+
+    function addWeightSkill() {
+      const table = document.getElementById("SP_SIEN04");
+      if (
+        !table ||
+        !document.getElementById("A6TD") ||
+        document.getElementById("XRO_EnlargeWeight")
+      ) {
+        return;
+      }
+      const woundCell = [...table.querySelectorAll("td")].find(
+        (cell) => cell.textContent.trim() === "Critical Wounds",
+      );
+      const woundRow = woundCell?.parentElement;
+      if (!woundRow?.parentElement) {
+        return;
+      }
+      const next = woundRow.nextElementSibling;
+      const rightIsFree =
+        next &&
+        next.cells.length >= 4 &&
+        !next.cells[2].textContent.trim() &&
+        !next.cells[3].querySelector("select, input");
+      let labelCell;
+      let selectCell;
+      if (rightIsFree) {
+        labelCell = next.cells[2];
+        selectCell = next.cells[3];
+      } else {
+        const extra = document.createElement("tr");
+        extra.id = "XRO_EnlargeWeightRow";
+        extra.insertCell();
+        extra.insertCell();
+        labelCell = extra.insertCell();
+        selectCell = extra.insertCell();
+        woundRow.parentElement.insertBefore(extra, next);
+      }
+      labelCell.className = "center";
+      labelCell.textContent = "Enlarge Weight Limit R";
+      selectCell.className = "data";
+      const select = document.createElement("select");
+      select.id = "XRO_EnlargeWeight";
+      select.name = "XRO_EnlargeWeight";
+      select.title = "+200 weight per level";
+      for (let level = 0; level <= 10; level += 1) {
+        select.add(new Option(String(level), String(level)));
+      }
+      select.value = String(enlargeLevel);
+      select.addEventListener("change", () => {
+        enlargeLevel = clampLevel(select.value);
+        window.calc();
+      });
+      selectCell.append(select);
+    }
+
+    const originalBuf6SW = window.Buf6SW;
+    window.Buf6SW = function (...args) {
+      const result = originalBuf6SW.apply(this, args);
+      if (Number(args[0]) === 1) {
+        addWeightSkill();
+      }
+      return result;
+    };
+
+    const originalCalc = window.calc;
+    window.calc = function (...args) {
+      const result = originalCalc.apply(this, args);
+      renderStatusExtras();
+      return result;
+    };
+
+    const originalSaveDataToArray = window.SaveDataToArray;
+    window.SaveDataToArray = function (...args) {
+      const data = ensureSaveSlots(originalSaveDataToArray.apply(this, args));
+      data[saveIndex] = enlargeLevel;
+      return data;
+    };
+
+    const originalLoadDataFromArray = window.LoadDataFromArray;
+    window.LoadDataFromArray = function (data, ...args) {
+      const result = originalLoadDataFromArray.call(this, data, ...args);
+      enlargeLevel = clampLevel(readSaveSlot(data, "enlargeWeightLimitR"));
+      if (document.getElementById("A6TD")) {
+        addWeightSkill();
+      }
+      const select = document.getElementById("XRO_EnlargeWeight");
+      if (select) {
+        select.value = String(enlargeLevel);
+      }
+      try {
+        window.calc();
+      } catch (error) {
+        console.error(
+          "[XatiyaRO] calc() after restoring Enlarge Weight Limit R failed.",
+          error,
+        );
+      }
+      return result;
+    };
+
+    const encodedState = window.location.hash.slice(1);
+    if (encodedState && window.JSONCrush) {
+      try {
+        const data = JSON.parse(
+          window.JSONCrush.uncrush(window.atob(encodedState)),
+        );
+        if (Array.isArray(data)) {
+          enlargeLevel = clampLevel(
+            readSaveSlot(data, "enlargeWeightLimitR"),
+          );
+        }
+      } catch (error) {
+        console.error(
+          "[XatiyaRO] Could not restore Enlarge Weight Limit R from the URL.",
+          error,
+        );
+      }
+    }
+
+    if (document.getElementById("A6TD")) {
+      addWeightSkill();
+    }
+    renderStatusExtras();
+  }
+
   function addWitchsCandySupport(itemData, form) {
     if (
       typeof window.Buf7SW !== "function" ||
@@ -4830,67 +5358,27 @@
     const caviEntries = [
       [
         "Monstruos",
-        "Añade Izlude, Exor, Malaya y Halloween.",
+        "Izlude, Exor, Malaya y Halloween, con sus MVP. El ordenado añade tamaño, DEF, MDEF y tipo.",
       ],
       [
-        "Equipamiento",
-        "Incorpora headgears, accesorios y efectos de set que faltaban en el simulador.",
-      ],
-      [
-        "Costumes",
-        "Activa slots de costume (mid, lower y garment) con sus bonos compatibles.",
+        "Equipo",
+        "Headgears, accesorios, costumes, pets y sets que faltaban, incluidos Izlude, Exor y Bayani.",
       ],
       [
         "Encantamientos",
-        "Soporta encantamientos Aegir y efectos adicionales asociados al set de Izlude.",
+        "Aegir, normales y celestiales, y Bayani.",
       ],
       [
-        "Correcciones",
-        "Ajustes de bonos, antiestados y refrescos.",
+        "Skills",
+        "Daño, cast y delay alineados con el servidor: físicas, mágicas y los combos de Soul Linker.",
       ],
       [
-        "Instance Difficulty",
-        "Normal / Hard / Inferno bajo Environment (Hard/Inferno solo en PvM).",
+        "Estados",
+        "Resistencias, debuffs, dificultad de instancia y reducción de daño recibido.",
       ],
       [
-        "URL / Save",
-        "Slots XRO desde 999 hacia atrás (costumes, Aegir, Aqua Shield, Candy, Difficulty, Hypothermia).",
-      ],
-      [
-        "Hypothermia",
-        "Debuff bajo Quagmire: Lv1-5 (−4 AGI/−4 DEX por nivel).",
-      ],
-      [
-        "Bayani",
-        "Encantamientos del set Bayani (Malaya) con selectores al equipar las piezas.",
-      ],
-      [
-        "Soul Linker",
-        "Skills Estin + Esma y Estun + Esma: daño/cast/delay intercalados (suma de ambas).",
-      ],
-      [
-        "Variable Cast",
-        "Variable cast bajo Casting time reduction en fila propia (sin estirar Resistance).",
-      ],
-      [
-        "Estin / Estun",
-        "Fórmulas Hercules: +100% base MATK; Estun full en Small/Medium y 1% en Large.",
-      ],
-      [
-        "Resistencia elemental",
-        "+% Resistance elemental manual = bSubEle (como Giant Hornet Card), no vs monstruo.",
-      ],
-      [
-        "Katar",
-        "Corrige NaN/+undefined en Basic Attack de Assassin Cross (bug del sim minificado).",
-      ],
-      [
-        "Aqua Shield",
-        "La etiqueta del checkbox queda solo Aqua Shield.",
-      ],
-      [
-        "Licencia",
-        "CC BY-NC-SA 4.0: uso libre no comercial, conservando el crédito de Cavi y de los autores previos.",
+        "Pantalla",
+        "Cast variable, ATK sin el %, peso, columnas y el guardado de la URL y de los saves.",
       ],
     ];
     let caviDetails = document.getElementById("XRO_CaviChangelog");
@@ -5143,6 +5631,81 @@
     }
     regionSelect.value = selectedRegion;
 
+    const enemySorts = [
+      [0, "Alphabetical"],
+      [1, "By attribute"],
+      [2, "By race"],
+      [8, "By size"],
+      [3, "By 100%Hit"],
+      [4, "By 95%Flee"],
+      [5, "By BaseExp"],
+      [6, "By JobExp"],
+      [7, "By MaxATK"],
+      [9, "By DEF"],
+      [10, "By MDEF"],
+      [11, "By Type"],
+    ];
+    const enemySortFields = {
+      8: 4,
+      9: 14,
+      10: 15,
+      11: 19,
+    };
+    const previousSort = form.ENEMY_SORT.value;
+    form.ENEMY_SORT.replaceChildren();
+    for (const [value, label] of enemySorts) {
+      form.ENEMY_SORT.add(new Option(label, String(value)));
+    }
+    if ([...form.ENEMY_SORT.options].some((option) => option.value === previousSort)) {
+      form.ENEMY_SORT.value = previousSort;
+    }
+    if (!window.EnemySort.xroSort) {
+      const originalEnemySort = window.EnemySort;
+      window.EnemySort = function (...args) {
+        const sortValue = Number(form.ENEMY_SORT.value) || 0;
+        const field = enemySortFields[sortValue];
+        if (!field) {
+          return originalEnemySort.apply(this, args);
+        }
+        const monsters = window.Monster.m_Monster;
+        const ids = [];
+        for (let id = 0; id < monsters.length; id += 1) {
+          if (monsters[id]?.[1]) {
+            ids.push(id);
+          }
+        }
+        ids.sort((left, right) => {
+          const delta =
+            (Number(monsters[left][field]) || 0) -
+            (Number(monsters[right][field]) || 0);
+          return delta || String(monsters[left][1]).localeCompare(String(monsters[right][1]));
+        });
+        const filtered = window.SetMonstersRegion(ids);
+        const enemy = form.B_Enemy;
+        const selected = enemy.value;
+        enemy.options.length = 0;
+        for (const id of filtered) {
+          if (id === -1 || id === undefined || !monsters[id]) {
+            continue;
+          }
+          const monster = monsters[id];
+          let prefix = "";
+          if (field === 4) {
+            prefix = `[${window.Etc.v_Size[monster[4]]}] `;
+          } else if (field === 14 || field === 15) {
+            prefix = `[${monster[field]}] `;
+          } else if (field === 19) {
+            prefix = `[${window.v_Type[Number(monster[19]) || 0]}] `;
+          }
+          enemy.add(new Option(prefix + monster[1], String(id)));
+        }
+        if ([...enemy.options].some((option) => option.value === selected)) {
+          enemy.value = selected;
+        }
+      };
+      window.EnemySort.xroSort = true;
+    }
+
     const selectedMonster = form.B_Enemy.value;
     window.EnemySort();
     if (
@@ -5179,6 +5742,7 @@
     );
     addAquaShieldSupport();
     addHypothermiaSupport(window.Item.j_Items.items, form);
+    addEnlargeWeightAndCastSupport(form);
     addVariableCastReductionSupport();
     addManualElementalResistanceFix();
     addWitchsCandySupport(window.Item.j_Items.items, form);
@@ -5216,7 +5780,8 @@
       { value: PET_INTIMACY.loyal, label: "Loyal" },
     ];
 
-    // Efectos según https://www.xatiyaro.net/db/item/9114/ (Menblatt Egg).
+    // Efectos según https://www.xatiyaro.net/db/item/9114/ (Menblatt Egg),
+    // salvo Awkward: en server no da Flee (solo desde Shy).
     // Kyrie Eleison Lv10 permanente no se simula.
     const menblattScript = [
       ".@intimacy = getpetinfo(PETINFO_INTIMACY);",
@@ -5230,7 +5795,7 @@
       "bonus bFlee2, 1;",
       "} else if (.@intimacy >= PET_INTIMACY_NEUTRAL) {",
       "bonus bFlee, 10;",
-      "} else if (.@intimacy >= PET_INTIMACY_AWKWARD) {",
+      "} else if (.@intimacy >= PET_INTIMACY_SHY) {",
       "bonus bFlee, 5;",
       "}",
     ].join("\n");
@@ -5409,6 +5974,95 @@
       };
     }
 
+    // Mismo factor f con el que StAllCalc escala el ATK. El %ATK (tok[23])
+    // es el primer término; el resto son buffs que el cliente sí mete en el panel.
+    function atkDisplayFactor() {
+      const rate = Number(window.n_tok?.[23]) || 0;
+      let factor = (100 + rate) / 100;
+      const skill = (id) => Number(window.SkillSearch(id)) || 0;
+      const buf2 = window.n_A_Buf2 || [];
+      const buf6 = window.n_A_Buf6 || [];
+      const buf7 = window.n_A_Buf7 || [];
+      if (skill(342)) {
+        factor *=
+          skill(380) <= 1 ? 1 : 1 + 0.02 * skill(342) * skill(380);
+      }
+      if (skill(256)) {
+        factor *= 1 + 0.05 * skill(256);
+      }
+      if (skill(12)) {
+        factor *= 1.32;
+      } else if (buf6[5]) {
+        factor *= 1.02 + 0.03 * Number(buf6[5]);
+      } else if (buf7[31]) {
+        factor *= 1.05;
+      }
+      if (buf7[17]) {
+        factor *= 1.05;
+      }
+      if (buf2[19]) {
+        factor *= 2;
+      }
+      if (buf6[2]) {
+        factor *= 1.1;
+      }
+      if (buf6[22]) {
+        factor *= 0.75;
+      }
+      return factor;
+    }
+
+    function unscaleAtk(scaled, factor, factorWithoutRate) {
+      const shown = Math.floor(Number(scaled) || 0);
+      if (!(factor > 0)) {
+        return shown;
+      }
+      const start = Math.max(0, Math.floor(shown / factor) - 1);
+      const end = Math.ceil((shown + 1) / factor) + 1;
+      let raw = null;
+      for (let base = start; base <= end; base++) {
+        if (Math.floor(base * factor) === shown) {
+          raw = Math.floor(base * factorWithoutRate);
+        }
+      }
+      return raw === null ? shown : raw;
+    }
+
+    function rawAtkLabel() {
+      const left =
+        (Number(window.wImp) || 0) +
+        unscaleAtk(window.n_A_Weapon_ATK, atkDisplayFactor(), rawAtkFactor()) +
+        unscaleAtk(window.n_A_Weapon2_ATK, atkDisplayFactor(), rawAtkFactor()) +
+        unscaleAtk(window.n_A_ATK, atkDisplayFactor(), rawAtkFactor());
+      const right =
+        (Number(window.n_A_WeaponLV_refineATK) || 0) +
+        (Number(window.n_A_Weapon2LV_refineATK) || 0);
+      return `${left}+${right}`;
+    }
+
+    function rawAtkFactor() {
+      const rate = Number(window.n_tok?.[23]) || 0;
+      const factor = atkDisplayFactor();
+      const rateFactor = (100 + rate) / 100;
+      return rateFactor === 0 ? factor : factor / rateFactor;
+    }
+
+    function renderRawAtk() {
+      document.getElementById("XRO_RawAtkRow")?.remove();
+      window.XRO_ensureStatBoard?.();
+      const atk = document.getElementById("A_ATK2");
+      const shown = atk?.querySelector(".xro-atk-value")?.textContent;
+      if (atk && shown) {
+        atk.textContent = shown.trim();
+      }
+      const raw = document.getElementById("XRO_RawATK");
+      if (raw) {
+        raw.textContent = rawAtkLabel();
+      }
+    }
+    window.XRO_renderRawAtk = renderRawAtk;
+    renderRawAtk();
+
     // Buf8SW reconstruye EN800 vía myInnerHtml; reinyectar Loyalty al hacerlo.
     // Además: con SRV<50 el sim resta LUK/5 del ATK mostrado; Xatiya no.
     const originalMyInnerHtml = window.myInnerHtml;
@@ -5433,6 +6087,9 @@
           }
         }
         const result = originalMyInnerHtml.call(this, targetId, ...rest);
+        if (targetId === "A_ATK2") {
+          renderRawAtk();
+        }
         if (targetId === "EN800" || targetId === "ID_ETC") {
           scheduleLoyaltyUi();
         }
@@ -5864,6 +6521,323 @@
       window.CastAndDelay();
     }
 
+    // Réplica del multiplicador de ATK del sim (StAllCalc), mismo orden de
+    // operaciones para que Math.floor(x * f) dé los mismos enteros.
+    function simAtkFactor() {
+      const ss = (id) => Number(window.SkillSearch(id)) || 0;
+      const buf2 = window.n_A_Buf2 || [];
+      const buf6 = window.n_A_Buf6 || [];
+      const buf7 = window.n_A_Buf7 || [];
+      let f = (100 + (Number(window.n_tok[23]) || 0)) / 100;
+      if (ss(342)) {
+        f *= ss(380) <= 1 ? 1 : 1 + 0.02 * ss(342) * ss(380);
+      }
+      if (ss(256)) {
+        f *= 1 + 0.05 * ss(256);
+      }
+      if (ss(12)) {
+        f *= 1.32;
+      } else if (buf6[5]) {
+        f *= 1.02 + 0.03 * buf6[5];
+      } else if (buf7[31]) {
+        f *= 1.05;
+      }
+      if (buf7[17]) {
+        f *= 1.05;
+      }
+      if (buf2[19]) {
+        f *= 2;
+      }
+      if (buf6[2]) {
+        f *= 1.1;
+      }
+      if (buf6[22]) {
+        f *= 0.75;
+      }
+      return f;
+    }
+
+    function unscaleFloor(value, factor) {
+      const guess = Math.round(value / factor);
+      for (let x = Math.max(0, guess - 2); x <= guess + 2; x++) {
+        if (Math.floor(x * factor) === value) {
+          return x;
+        }
+      }
+      return null;
+    }
+
+    const FIELD_ENCHANT_BONUS = [10, 14, 17, 19, 20];
+    const FIELD_WEAPON_ELEMENT = [3, 1, 4];
+    const SONIC_HITS = 8;
+
+    function sonicCardfix(costumePct) {
+      const n_B = window.n_B;
+      const Etc = window.Etc;
+      const tok = window.n_tok;
+      let cardfix = 1000;
+      for (const pct of [
+        Etc.GetValueByTargetRace(tok[32], n_B),
+        Etc.GetValueByTargetElement(tok[50], n_B),
+        Etc.GetValueByTargetSize(tok[60], n_B),
+        sonicSubRaceBonus(),
+        Etc.GetValueByTargetBossType(tok[32], n_B),
+        Etc.GetValueByKey(tok[116], n_B[0]),
+        costumePct,
+      ]) {
+        cardfix = Math.floor((cardfix * (100 + (Number(pct) || 0))) / 100);
+      }
+      return cardfix;
+    }
+
+    function sonicSubRaceBonus() {
+      const id = Number(window.n_B[0]);
+      const Etc = window.Etc;
+      const tok34 = window.n_tok[34];
+      if ((id >= 108 && id <= 115) || id === 319) {
+        return Etc.GetValueBySubRace(tok34, Etc.RC2_Goblin);
+      }
+      if (id >= 116 && id <= 120) {
+        return Etc.GetValueBySubRace(tok34, Etc.RC2_Kobold);
+      }
+      if ((id >= 49 && id <= 52) || id === 55 || id === 221) {
+        return Etc.GetValueBySubRace(tok34, Etc.RC2_Orc);
+      }
+      if (id === 6 || id === 73) {
+        return Etc.GetValueBySubRace(tok34, Etc.RC2_Ninja);
+      }
+      if ([106, 152, 308, 32, 541].includes(id)) {
+        return Etc.GetValueBySubRace(tok34, Etc.RC2_Golem);
+      }
+      return 0;
+    }
+
+    function sonicMasteryFlat() {
+      const ss = (id) => Number(window.SkillSearch(id)) || 0;
+      const n_B = window.n_B;
+      let flat = 3 * ss(81);
+      const buf3_10 = Number(window.n_A_Buf3?.[10]) || 0;
+      if (buf3_10 && Number(window.n_A_WeaponLV) === 4) {
+        flat += 50 + 25 * buf3_10;
+      }
+      if (n_B[2] === 6 || (n_B[3] >= 90 && n_B[3] <= 99)) {
+        flat += Math.floor((3 + 0.05 * Number(window.n_A_BaseLV)) * ss(24));
+      }
+      if (n_B[2] === 2 || n_B[2] === 4) {
+        flat += 4 * ss(116);
+        if (ss(390) > 0) {
+          flat += Number(window.n_A_STR) || 0;
+        }
+      }
+      return flat;
+    }
+
+    // Sonic Blow con el orden pre-re de Hercules (battle_calc_weapon_attack):
+    // base (arma con size + batk + overrefine) → ATK% → ratio → EDP → Soul
+    // Link → Sonic Acceleration → bSkillAtk → DEF → refine → masteries →
+    // Advanced Katar Mastery → elemento (+suelo) → star crumbs → cartas (el
+    // Wavelength Visor entra como un factor más del cardfix) → Lex/reducciones.
+    // El servidor no reparte el daño: el total real va en Last_DMG/w_DMG. El
+    // cliente muestra floor(total/8)×8, y eso es lo que enseña InnStr.
+    // Devuelve false si la build tiene algo que esta réplica no cubre.
+    function calcSonicHercules(skill) {
+      const ss = (id) => Number(window.SkillSearch(id)) || 0;
+      const n_B = window.n_B;
+      const tok = window.n_tok;
+      const buf6 = window.n_A_Buf6;
+      if (
+        Number(window.n_A_WeaponType) !== 11 ||
+        Number(buf6?.[7]) ||
+        window.Etc.GetValueByTargetRace(tok[31], n_B) ||
+        window.Etc.GetValueByTargetBossType(tok[31], n_B) ||
+        window.Etc.GetValueByTargetElement(tok[53], n_B)
+      ) {
+        return false;
+      }
+
+      const f = simAtkFactor();
+      const atkRate = Number(tok[23]) || 0;
+      const statusAtk = unscaleFloor(Number(window.n_A_ATK), f);
+      const weaponAtk = unscaleFloor(Number(window.n_A_Weapon_ATK), f);
+      const maxplus = Number(window.n_A_WeaponLV_Maxplus) || 0;
+      const overrefine = maxplus > 0 ? unscaleFloor(maxplus, f) : 0;
+      if (statusAtk === null || weaponAtk === null || overrefine === null) {
+        return false;
+      }
+      const otherAtkFactor = f / ((100 + atkRate) / 100);
+
+      const lv = Number(window.n_A_ActiveSkillLV) || 0;
+      const watk = weaponAtk + (Number(window.wImp) || 0);
+      let atkMin = Math.floor(
+        ((Number(window.n_A_DEX) || 0) * (80 + 20 * Number(window.n_A_WeaponLV))) /
+          100,
+      );
+      if (ss(155) > 0 || atkMin > watk) {
+        atkMin = watk;
+      }
+      const atkMax = watk > atkMin ? watk - 1 : watk;
+      const sizePct = Math.round(Number(window.wCSize) * 100);
+      const baseMin =
+        Math.floor((atkMin * sizePct) / 100) + statusAtk + (overrefine ? 1 : 0);
+      const baseMax =
+        Math.floor((atkMax * sizePct) / 100) + statusAtk + overrefine;
+      const bases = [
+        baseMin,
+        Math.floor((baseMin + baseMax) / 2),
+        baseMax,
+      ];
+
+      const ratioExtras =
+        Number(window.wA02) - 100 * Number(window.wSkillModifier);
+      const ratio = 400 + 40 * lv + (Number.isFinite(ratioExtras) ? ratioExtras : 0);
+      const edpPct = ss(266) ? 50 * (ss(266) + 1) : 0;
+      const soulLinkPct =
+        skill === 388
+          ? Number(window.PvP) === 1 && window.n_WoE
+            ? 25
+            : 100
+          : 0;
+      const accelPct = ss(381) ? 10 : 0;
+      const skillAtkPct =
+        Number(
+          window.Etc.GetValueByKey(
+            tok[114],
+            window.Item.GetCalculatorCanonicalSkillId(skill),
+          ),
+        ) || 0;
+      const ignoreDef =
+        window.Etc.GetValueByTargetRace(tok[30], n_B) ||
+        window.Etc.GetValueByTargetBossType(tok[30], n_B) ||
+        ss(364);
+      const def1 = Number(n_B[14]) || 0;
+      const costumePct = costumePhysicalDamagePercent();
+      const masteryFlat = sonicMasteryFlat();
+      const akmPct = ss(262) ? 10 + 2 * ss(262) : 0;
+
+      const weaponElement = Number(window.n_A_Weapon_element);
+      let elementRatio = Math.round(
+        Number(window.Etc.element[n_B[3]][weaponElement]) * 100,
+      );
+      const fieldType = Number(buf6?.[0]);
+      const fieldLv = Number(buf6?.[1]) || 0;
+      if (fieldLv >= 1 && FIELD_WEAPON_ELEMENT[fieldType] === weaponElement) {
+        elementRatio += FIELD_ENCHANT_BONUS[fieldLv - 1];
+      }
+      const cardfix = sonicCardfix(costumePct);
+
+      const totals = bases.map((base, index) => {
+        let d = base;
+        if (Math.abs(otherAtkFactor - 1) > 1e-12) {
+          d = Math.floor(d * otherAtkFactor);
+        }
+        d += Math.floor((d * atkRate) / 100);
+        d = Math.floor((d * ratio) / 100);
+        d += Math.floor((d * edpPct) / 100);
+        d += Math.floor((d * soulLinkPct) / 100);
+        d += Math.floor((d * accelPct) / 100);
+        d += Math.floor((d * skillAtkPct) / 100);
+        if (!ignoreDef) {
+          d =
+            window.SRV < 50
+              ? Math.floor((d * (100 - def1)) / 100)
+              : Math.floor(d * window.defReduction(def1));
+          d -= Number(window.n_B_DEF2[index]) || 0;
+        }
+        d = Math.max(1, d);
+        d += Number(window.n_A_WeaponLV_refineATK) || 0;
+        d += masteryFlat;
+        d += Math.floor((d * akmPct) / 100);
+        d += 2 * ss(148);
+        d = elementRatio > 0 ? Math.floor((d * elementRatio) / 100) : 0;
+        if (d > 0) {
+          d += 3 * (Number(window.n_A_Buf2?.[12]) || 0);
+          d += 3 * ss(416);
+          d += 20 * ss(254);
+          d += Number(window.GetWeaponStarCrumbsBonus()) || 0;
+        }
+        d = Math.floor((d * cardfix) / 1000);
+        if (
+          window.n_A_Buf7?.[20] &&
+          typeof window.MANUKU_MONSTER === "function" &&
+          window.MANUKU_MONSTER()
+        ) {
+          d = Math.floor((d * 110) / 100);
+        }
+        if (
+          window.n_A_Buf7?.[23] &&
+          typeof window.SUPURE_MONSTER === "function" &&
+          window.SUPURE_MONSTER()
+        ) {
+          d = Math.floor((d * 110) / 100);
+        }
+        // El suelo ya está en elementRatio: tPlusDamCut no debe repetirlo.
+        const savedField = buf6[1];
+        buf6[1] = 0;
+        try {
+          d = window.tPlusDamCut(d);
+        } finally {
+          buf6[1] = savedField;
+        }
+        return Math.floor(d);
+      });
+
+      const hit = Number(window.w_HIT);
+      const missDamage = Number(window.BattleCalc2(0)) || 0;
+      for (let a = 0; a < 3; a++) {
+        window.Last_DMG_A[a] = totals[a];
+        window.Last_DMG_B[a] = totals[a];
+        window.w_DMG[a] = totals[a];
+      }
+      window.w_DMG[1] = (totals[1] * hit + missDamage * (100 - hit)) / 100;
+      rebuildInnStrFromLast();
+      screenMaxDamage = {
+        perHit: Math.floor(totals[2] / SONIC_HITS),
+        hits: SONIC_HITS,
+      };
+      return true;
+    }
+
+    // El cliente reparte el total en hits iguales (truncando) y enseña
+    // hit × nº de hits; el daño real del servidor no se trunca.
+    let screenMaxDamage = null;
+
+    function renderScreenMaxDamage() {
+      let row = document.getElementById("XRO_ScreenMaxRow");
+      if (!row) {
+        const maxRow = document.getElementById("nm057")?.closest("tr");
+        if (!maxRow) {
+          return;
+        }
+        row = document.createElement("tr");
+        row.id = "XRO_ScreenMaxRow";
+        const label = document.createElement("td");
+        label.className = "right";
+        label.textContent = "Maximum Damage (screen)";
+        const value = document.createElement("td");
+        value.id = "XRO_ScreenMax";
+        row.append(label, value);
+        maxRow.after(row);
+      }
+      if (!screenMaxDamage) {
+        row.style.display = "none";
+        return;
+      }
+      const { perHit, hits } = screenMaxDamage;
+      document.getElementById("XRO_ScreenMax").textContent =
+        `${perHit * hits} (${perHit} × ${hits})`;
+      row.style.display = "";
+    }
+
+    const originalCalcForScreenMax = window.calc;
+    window.calc = function (...args) {
+      screenMaxDamage = null;
+      const result = originalCalcForScreenMax.apply(this, args);
+      renderScreenMaxDamage();
+      window.XRO_renderRawAtk?.();
+      window.XRO_renderStatusExtras?.();
+      return result;
+    };
+
     function fixSoulDestroyerFlat() {
       // Hercules misc: 500+rnd%500 + 5*lv*INT — sin restar DEF/MDEF ahí.
       const lv = Number(window.n_A_ActiveSkillLV) || 0;
@@ -6089,8 +7063,9 @@
           return result;
         }
 
-        // Sonic Blow: 400+40·lv% (sim 300+50·lv%).
-        if (SONIC_SKILLS.has(skill)) {
+        // Sonic Blow: cálculo Hercules completo; si no aplica, solo el ratio
+        // 400+40·lv% (sim 300+50·lv%).
+        if (SONIC_SKILLS.has(skill) && !calcSonicHercules(skill)) {
           const lv = Number(window.n_A_ActiveSkillLV) || 0;
           const simMult = 3 + 0.5 * lv;
           const herculesMult = 4 + 0.4 * lv;
@@ -6652,9 +7627,63 @@
       return result;
     };
 
+    // Hercules pre-re: el % de ignorar DEF recorta def1 y def2. El sim vanilla
+    // solo toca n_B[14] (tok[37]). Estas skills anulan ese % en el propio sim.
+    const SKILLS_SIN_IGNORAR_DEF = [324, 159, 384, 162, 193, 405, 438];
+
+    function applyIgnoreDefToVitDef() {
+      if (Number(window.SRV) >= 50 || !window.n_B || !window.n_tok) {
+        return;
+      }
+      const skill = Number(window.n_A_ActiveSkill) || 0;
+      if (SKILLS_SIN_IGNORAR_DEF.includes(skill)) {
+        return;
+      }
+      let rate =
+        (Number(
+          window.Etc.GetValueByTargetRace(window.n_tok[37], window.n_B),
+        ) || 0) +
+        (Number(
+          window.Etc.GetValueByTargetBossType(window.n_tok[37], window.n_B),
+        ) || 0);
+      rate = Math.max(0, Math.min(100, rate));
+      if (!rate) {
+        return;
+      }
+      const cut = (value) => {
+        const amount = Number(value) || 0;
+        return amount - Math.floor((amount * rate) / 100);
+      };
+      window.n_B[23] = cut(window.n_B[23]);
+      window.n_B[24] = cut(window.n_B[24]);
+      if (window.n_B[23] > window.n_B[24]) {
+        window.n_B[24] = window.n_B[23];
+      }
+      if (Array.isArray(window.n_B_DEF2)) {
+        window.n_B_DEF2[2] = window.n_B[23];
+        window.n_B_DEF2[0] = window.n_B[24];
+        window.n_B_DEF2[1] = Math.floor(
+          (Number(window.n_B_DEF2[2]) + Number(window.n_B_DEF2[0])) / 2,
+        );
+      }
+      const cell = document.getElementById("B_23");
+      if (!cell) {
+        return;
+      }
+      const shown = window.n_B[23];
+      const base = Array.isArray(window.n_B2) ? window.n_B2[23] : shown;
+      cell.innerHTML =
+        shown < base
+          ? `<B style="color:blue">${shown}</B>`
+          : shown > base
+            ? `<B style="color:red">${shown}</B>`
+            : String(shown);
+    }
+
     const originalClickB_Enemy = window.ClickB_Enemy;
     window.ClickB_Enemy = function (...args) {
       const result = originalClickB_Enemy.apply(this, args);
+      applyIgnoreDefToVitDef();
       const mode = getActiveMode();
       if (
         !window.n_B ||
@@ -6937,9 +7966,54 @@
     };
   }
 
+  // "Delete selected save" del sim guarda 0 en el slot; al cargarlo después
+  // LoadDataFromArray(0) revienta y deja el formulario vacío.
+  function fixDeleteLocalSave() {
+    const saveKey = (slot) => "Slot" + slot;
+    const isSavedBuild = (raw) => {
+      try {
+        return Array.isArray(JSON.parse(raw));
+      } catch {
+        return false;
+      }
+    };
+    const dropBrokenSave = (slot) => {
+      const raw = localStorage.getItem(saveKey(slot));
+      if (raw !== null && !isSavedBuild(raw)) {
+        localStorage.removeItem(saveKey(slot));
+      }
+    };
+
+    for (let a = 0; a < 30; a++) {
+      dropBrokenSave(a < 10 ? "num0" + a : "num" + a);
+    }
+
+    window.delLocal = function () {
+      if (!window.confirm("Do you want to delete selected saved data?")) {
+        return;
+      }
+      const slotSelect = document.calcForm.A_SaveSlotLocal;
+      const slot = slotSelect.value;
+      localStorage.removeItem(saveKey(slot));
+      window.LoadLocal3();
+      slotSelect.value = slot;
+    };
+
+    const originalLoadLocal = window.LoadLocal;
+    window.LoadLocal = function (...args) {
+      dropBrokenSave(document.calcForm.A_SaveSlotLocal.value);
+      return originalLoadLocal.apply(this, args);
+    };
+  }
+
   // Changelog primero: visible antes de esperar datos de monstruos/ítems.
   try {
     addCaviChangelogAndCredit();
+  } catch (error) {
+    console.error(error);
+  }
+  try {
+    fixDeleteLocalSave();
   } catch (error) {
     console.error(error);
   }

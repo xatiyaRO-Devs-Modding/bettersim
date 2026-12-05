@@ -8,7 +8,7 @@ y nadie escribe en ella directamente.
 
 - Entra por pull request contra `main`.
 - El workflow `seguridad` pasa. Rechaza, entre otras cosas, `@grant` distinto
-  de `none`, `@require` y actualizaciones automáticas, `eval` y `Function`,
+  de `none`, `@require`, una actualización que no sea el script de `main`, `eval` y `Function`,
   `fetch`, `XMLHttpRequest`, `WebSocket` y `sendBeacon`, CDNs, webhooks,
   literales ofuscados y archivos que no sean el script o su documentación.
 - `version` impide que `@version` baje o salte más de un major, un minor o
