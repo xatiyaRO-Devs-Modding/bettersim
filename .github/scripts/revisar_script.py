@@ -144,7 +144,7 @@ def revisar_userscript(ruta: Path, fallos: list[str]) -> None:
         fallos.append(f"{relativo}: @grant tiene que ser exactamente none")
     for clave in ("updateurl", "downloadurl"):
         valores = [valor for nombre, valor in pares if nombre == clave]
-        if valores and valores != [URL_ACTUALIZACION]:
+        if valores != [URL_ACTUALIZACION]:
             fallos.append(
                 f"{relativo}: @{clave} tiene que ser el script de main de este repositorio"
             )
