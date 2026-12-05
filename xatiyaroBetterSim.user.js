@@ -5,8 +5,6 @@
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
-// @updateURL    https://raw.githubusercontent.com/xatiyaRO-Devs-Modding/bettersim/main/xatiyaroBetterSim.user.js
-// @downloadURL  https://raw.githubusercontent.com/xatiyaRO-Devs-Modding/bettersim/main/xatiyaroBetterSim.user.js
 // @run-at       document-idle
 // @grant        none
 // @license      CC-BY-NC-SA-4.0
@@ -175,8 +173,7 @@
 // 33. Cavi Changelog de pantalla agrupado en monstruos, equipo, encantamientos,
 //     skills, estados y pantalla. Sin una línea por skill o por debuff.
 // 34. El changelog de pantalla no incluye la licencia ni la penetración celestial.
-// 35. Versión 0.2.0. Tampermonkey actualiza el script solo desde el raw de
-//     main de este repositorio.
+// 35. Versión 0.2.0, tomando 0.1.0 de main como versión de partida.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
