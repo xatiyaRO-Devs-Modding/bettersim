@@ -1,1 +1,4 @@
-* @Cavitedev
+# Estas rutas las fusiona Cavitedev. En el resto basta el verde de un miembro.
+/.github/workflows/ @Cavitedev
+/.github/scripts/ @Cavitedev
+/.github/semgrep/ @Cavitedev
