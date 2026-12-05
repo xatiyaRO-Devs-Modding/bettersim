@@ -144,7 +144,7 @@ def revisar_userscript(ruta: Path, fallos: list[str]) -> None:
         fallos.append(f"{relativo}: @grant tiene que ser exactamente none")
     for clave in ("updateurl", "downloadurl"):
         valores = [valor for nombre, valor in pares if nombre == clave]
-        if valores and valores != [URL_ACTUALIZACION]:
+        if valores != [URL_ACTUALIZACION]:
             fallos.append(
                 f"{relativo}: @{clave} tiene que ser el script de main de este repositorio"
             )
@@ -185,6 +185,21 @@ def revisar_userscript(ruta: Path, fallos: list[str]) -> None:
             fallos.append(f"{relativo}: literal en base64, posible carga ofuscada")
 
 
+def revisar_regla_de_actualizacion(fallos: list[str]) -> None:
+    """La URL permitida vive en la regla. Cambiarla tiene que tumbar el control de main."""
+    regla = RAIZ / ".github" / "semgrep" / "riesgos.yml"
+    if not regla.is_file():
+        fallos.append("falta .github/semgrep/riesgos.yml")
+        return
+    texto = regla.read_text(encoding="utf-8")
+    ancla = "(?!" + URL_ACTUALIZACION.replace(".", r"\.")
+    if "actualizacion-no-oficial" not in texto or ancla not in texto:
+        fallos.append(
+            "la regla de riesgos tiene que seguir fijando @updateURL y @downloadURL "
+            "al script de main de este repositorio"
+        )
+
+
 def revisar_workflow(ruta: Path, fallos: list[str]) -> None:
     relativo = ruta.relative_to(RAIZ).as_posix()
     texto = ruta.read_text(encoding="utf-8")
@@ -205,6 +220,7 @@ def main() -> int:
     fallos: list[str] = []
     rutas = archivos_rastreables()
     scripts = revisar_inventario(rutas, fallos)
+    revisar_regla_de_actualizacion(fallos)
     for script in scripts:
         revisar_userscript(script, fallos)
     workflows = list((RAIZ / ".github" / "workflows").glob("*.yml")) + list(
