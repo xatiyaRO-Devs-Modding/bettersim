@@ -1,0 +1,155 @@
+{
+  "casos": [
+    {
+      "id": "mago-agua-lex",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Mago",
+      "vit": 10,
+      "elemento": "Agua",
+      "lex": true,
+      "tiempo_ms": 66529,
+      "n": 100,
+      "url": "https://www.xatiyaro.net/sim/#Wy4pMkM3KUcpRzNGLjhDQzM4LC4xLjEyNjQsMUUxNEUxNEUyMEM0MjBDSDE4NzI4LDQ0MS5GSzQyNjksS0QqJzE1MDYuNDE0LjQsMjA3MEU1ODgsRjI0SjQ0Myo3QUEsLUlJKipJKiouSClJMShIMSgqKCgoKCFIMTJHKCkzODgsMSc1NUMhJy4oKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCEuMi4yNCwxRjFGMzYsNC4pRDE3NiwnOTAhRDIyKUQxSkIzLEIzLDQ4SjU1NTA2LEJFOEo0ODk1XSEtLSkpKCEhKTAsKjUsSCcnLjEsQSwyODUyRTA3OUI1NTY0QzIsRDMwRSk0RjcsRzk5LEgtJ0kxKUo5KktEMjMqAUtKSUhHRkVEQ0JBLi0qKSgnIV8=",
+      "esperado": {
+        "min": 233354,
+        "avg": 235104,
+        "max": 236822
+      }
+    },
+    {
+      "id": "mago-agua",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Mago",
+      "elemento": "Agua",
+      "lex": false,
+      "tiempo_ms": 65378,
+      "n": 24,
+      "url": "https://www.xatiyaro.net/sim/#W0InMjIsNyc5OSwnOTlHNyosODJGRzgqKjEqMjY0KkUxNEUxNEUyMDJIMjAyQSkxODcyOEg0MUI3QzMtNDI2OUMzLTMwLSkxNTA2QjQxNEI0RjA3MEU1ODgsN0Y0STQ0My03Li5BMScxTEwhKicxMCghKjAoLCc1KCgoKChBKTEyOTkoSiczODgqKTU1MigoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKChKJ0IyQjI0KjcqN0c2SEJLNzZKOTAwIUMyS0lEMyxEM0g4STU1NTA2LERFOEk0ODk1XSFBKTAnMCwoISEpJycqLDEtNSwuRjg1MkUwNzlBSikpQjEsQ0cwMkQ1NTY0RSc0RiwyRywzSCw0STktSiwpSyczMDFMJy01KgFMS0pJSEdGRURDQkEuLSopKCchXw==",
+      "esperado": {
+        "min": 116677,
+        "avg": 117891,
+        "max": 118411
+      }
+    },
+    {
+      "id": "tiyanak-agua-lex",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Tiyanak",
+      "elemento": "Agua",
+      "lex": true,
+      "tiempo_ms": 54200,
+      "n": 66,
+      "url": "https://www.xatiyaro.net/sim/#WyopMkU3KUcpRzNGKjhFRTM4LCoxKjEyNjRIRDE0RDE0RDIwRTQyMEVBQTE4NzI4LDQ0MSpGSzQyNjksS0MtJzE1MDYqNDMzRikyMDcwRDU4OCxGMjRKNDQzLTcuLixBJ0lJLS1JLS0qQUEpSTFBKigoKCgoKCgnMTJHKCkzODhIJzU1NCwhJyooKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCEqMioyNEg2SEYzNiw0KilDMTc2LCc5MCFDMjIpQzFKQjMsQjMsNDhKNTU1MDYsQkQ4SjQ4OTVdIUFBQSkpKCEhKTAsKjEsLTUsLiwyODUyRDA3OUEnJ0I1NTY0QzMwRCk0RTIsRjcsRzk5LEgsMUkxKUo5LUtDMjMtAUtKSUhHRkVEQ0JBLi0qKSgnIV8=",
+      "esperado": {
+        "min": 222702,
+        "avg": 224323,
+        "max": 225870
+      }
+    },
+    {
+      "id": "tiyanak-agua",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Tiyanak",
+      "elemento": "Agua",
+      "lex": false,
+      "tiempo_ms": 1417186,
+      "n": 5,
+      "url": "https://www.xatiyaro.net/sim/#Wy0pMkU3KUcpRzNGLThFRTM4LC0xLTEyNjRIRDE0RDE0RDIwRTQyMEUuJzE4NzI4LDQ0MS1GSjQyNjksSkMqJzE1MDYtNDMzRikyMDcwRDU4OCxGMjRJNDQzKjdBQSwuMSlLSy0hMSgoKC4nKS0qKCgoIS4xMkcoKTM4OEgnNTU0LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCcpLTItMjRINkhGMzYsNC0pQzE3NiwnOTAhQzIyKUMxSUIzLEIzLDQ4STU1NTA2LEJEOEk0ODk1XSEuLikpKCEhKTAsKjUsLTEsLicnJ0EsMjg1MkQwNzlCNTU2NEMzMEQpNEUyLEY3LEc5OSxILDFJOSpKQzIzKksxKSoqAUtKSUhHRkVEQ0JBLi0qKSgnIV8=",
+      "esperado": {
+        "min": 133790,
+        "avg": 134760,
+        "max": 135522
+      }
+    },
+    {
+      "id": "plasma-agua-lex",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Plasma",
+      "elemento": "Agua",
+      "lex": true,
+      "tiempo_ms": 105022,
+      "n": 14,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkc3S0szSC44R0czOCwuMS4xMjY0RUQxNEQxNEQyMEc0MjAyRikxODcyOCw0NDEuN0IzKjQyNjlCMypJKikxNTA2LjQzM0gnMjA3MEQ1ODgsSDI0SjQ0Myo3LS1GMSdMTDEhRScxMCgoKCgoKChNMTI5OU0nMzg4RSk1NTEhQScxTSkxKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKE0nLjIuMjRFNkVIMzYsNC4nSTE3NkE5MDAhQjInSTFKQzMsQzMsNDhKNTU1MDYsQ0Q4SjQ4OTVdIUYpMCcwLCghISknJyo1LC0sMjg1MkQwNzkuMSxBLClCLEkyQzU1NjREJzRFLDFGQSkpRzIsSDcsSTMwSjkqSyc5OSxMMScqKk0oQQFNTEtKSUhHRkVEQ0JBLi0qKSgnIV8=",
+      "esperado": {
+        "min": 143933,
+        "avg": 145104,
+        "max": 145984
+      }
+    },
+    {
+      "id": "plasma-agua",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Plasma",
+      "elemento": "Agua",
+      "lex": false,
+      "tiempo_ms": 1279397,
+      "n": 10,
+      "url": "https://www.xatiyaro.net/sim/#Wy0pMkU3KUcpRzNGLThFRTM4LC0xLTEyNjRIRDE0RDE0RDIwRTQyMEUuLjE4NzI4LDQ0MS1GQzJJNDI2OSxDMklDKicxNTA2LTQzM0YpMjA3MEQ1ODgsRjI0SjQ0STdBQSwuJzEpS0stITEoLjEuMSgxSS4pMSgoKCghJykxMkcoKTgzSCc1NS0oIS4pLSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCguJyktMi0yNEg2SEYzNiw0LSlDMTc2LCc5MCFDMjIpQzFKQjMsQjMsNDhKNTU1MDYsQkQ4SjQ4OTVdIS4uLikpKCEhKTAsKjUsLTEsLicnQSwyODUyRDA3OUI1NTY0QzMwRCk0RTIsRjcsRzk5LEgsMUkzKko5KksxKSoqAUtKSUhHRkVEQ0JBLi0qKSgnIV8=",
+      "esperado": {
+        "min": 72060,
+        "avg": 72255,
+        "max": 72898
+      }
+    },
+    {
+      "id": "rojito-agua-lex",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Rojito",
+      "elemento": "Agua",
+      "lex": true,
+      "tiempo_ms": 72591,
+      "n": 49,
+      "url": "https://www.xatiyaro.net/sim/#Wy0pMkU3KUcpRzNGLThFRTM4LC0xLTEyNjQsMUQxNEQxNEQyMEU0MjBFLicxODcyOCw0NDEtRko0MjY5LEpDKicxNTA2LTQxNC00LDIwNzBENTg4LEYyNEk0NDMqN0FBLC5ISCoqSCoqLS4nKUgxKCgoKCgoKC4pMTJHKCkzODgsMSc1NSohJy0oKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCEtMi0yNCwxRjFGMzYsNC0pQzE3NiwnOTAhQzIyKUMxSUIzLEIzLDQ4STU1NTA2LEJEOEk0ODk1XSEuLikpKCEhKTAsKjUsLTEsLicnJ0EsMjg1MkQwNzlCNTU2NEMzMEQpNEUyLEY3LEc5OSxIMSlJOSpKQzIzKgFKSUhHRkVEQ0JBLi0qKSgnIV8=",
+      "esperado": {
+        "min": 207170,
+        "avg": 208545,
+        "max": 210250
+      }
+    },
+    {
+      "id": "masquerade-agua-lex",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Masquerade",
+      "elemento": "Agua",
+      "lex": true,
+      "tiempo_ms": 48845,
+      "n": 39,
+      "url": "https://www.xatiyaro.net/sim/#WyopMkU3KUcpRzNGKjhFRTM4LCoxKjEyNjRIRDE0RDE0RDIwRTQyMEUuLjE4NzI4LDQ0MSpGSzQyNjksS0MtJzE1MDYqNDMzRikyMDcwRDU4OCxGMjRKNDQzLTdBQSwuJ0lJLS1JLS0qLi4pSTEuKigoKC4qLSgoKCEuJzEyRygpMzg4SCc1NTMsIScqKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCghKjIqMjRINkhGMzYsNCopQzE3NiwnOTAhQzIyKUMxSkIzLEIzLDQ4SjU1NTA2LEJEOEo0ODk1XSEuLi4pKSghISkwLCoxLC01LC4nJ0EsMjg1MkQwNzlCNTU2NEMzMEQpNEUyLEY3LEc5OSxILDFJMSlKOS1LQzIzLQFLSklIR0ZFRENCQS4tKikoJyFf",
+      "esperado": {
+        "min": 222828,
+        "avg": 224647,
+        "max": 226094
+      }
+    },
+    {
+      "id": "masquerade-agua",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Masquerade",
+      "elemento": "Agua",
+      "lex": false,
+      "tiempo_ms": 523728,
+      "n": 9,
+      "url": "https://www.xatiyaro.net/sim/#Wy0pMkU3KUcpRzNGLThFRTM4LC0xLTEyNjRIRDE0RDE0RDIwRTQyMEUuJzE4NzI4LDQ0MS1GSjQyNjksSkMqJzE1MDYtNDMzRikyMDcwRDU4OCxGMjRJNDQzKjdBQSwuMSlLSy0hMSgoKC4nKS0qKCgoIS4xMkcoKTM4OEgnNTUzLCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCcpLTItMjRINkhGMzYsNC0pQzE3NiwnOTAhQzIyKUMxSUIzLEIzLDQ4STU1NTA2LEJEOEk0ODk1XSEuLikpKCEhKTAsKjUsLTEsLicnJ0EsMjg1MkQwNzlCNTU2NEMzMEQpNEUyLEY3LEc5OSxILDFJOSpKQzIzKksxKSoqAUtKSUhHRkVEQ0JBLi0qKSgnIV8=",
+      "esperado": {
+        "min": 111409,
+        "avg": 112126,
+        "max": 113021
+      }
+    },
+    {
+      "id": "masquerade-93",
+      "replay": "ExorF25PCross13_12.rrf",
+      "monstruo": "Exor F2 Masquerade",
+      "elemento": "Agua",
+      "lex": false,
+      "tiempo_ms": 707877,
+      "n": 6,
+      "url": "https://www.xatiyaro.net/sim/#Wy0nMkU3J0cnRzNGLThFRTM4LC0xLTEyNjRIQzE0QzE0QzIwRTQyMEVERDE4NzI4LDQ0MS1GSjQyNjksSkIqKTE1MDYtNDMzRicyMDcwQzU4OCxGMjRJNDQzKjcuLixEKTEnS0stITFELSgoKCgoKCgpMTJHKCczODhIKTU1MywoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpJy0yLTI0SDZIRjM2LDQtJ0IxNzYsKTkwIUIyMidCMUlBMyxBMyw0OEk1NTUwNixBQzhJNDg5NV0hREQpJzAsKCEhKScnKjUsLTEsLiwyODUyQzA3OUE1NTY0QjMwQyc0RCkpRTIsRjcsRzk5LEgsMUk5KkpCMjMqSzEnKioBS0pJSEdGRURDQkEuLSopKCchXw==",
+      "esperado": {
+        "min": 92881,
+        "avg": 93394,
+        "max": 94204
+      }
+    }
+  ]
+}
