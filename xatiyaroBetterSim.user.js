@@ -265,6 +265,8 @@
 //     de la misma celda.
 // 60. Versión 0.3.0. Desde 0.2.0: fórmulas, enlace de la URL, Lex, créditos
 //     en la primera pintada y la lealtad del pet.
+// 61. El enlace se aplaza sin descargar rocalc. Al declararse, URLIN queda
+//     guardada y la llamada de arranque no carga la build.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
@@ -313,112 +315,45 @@
 
   function aplazarLlamadaDeUrlIn() {
     if (typeof window.URLIN === "function") {
+      window.XRO_urlInOriginal = window.URLIN;
       return;
     }
-    const aplazar = (script) => {
-      const src = script.src || "";
-      if (!src.includes("rocalc.min.js") || script.dataset.xroUrl) {
-        return;
-      }
-      script.dataset.xroUrl = "1";
-      script.type = "text/plain";
-      script.removeAttribute("src");
-      const insertar = (nuevo) => {
-        const poner = () => {
-          if (poner.hecho) {
-            return;
-          }
-          poner.hecho = true;
-          (document.head || document.documentElement).appendChild(nuevo);
-          if (nuevo.src) {
-            return;
-          }
+    let real = null;
+    const hueca = function () {
+      window.setTimeout(() => {
+        if (typeof addMonsters === "function") {
           addMonsters();
-        };
-        if (document.getElementById("foot")) {
-          poner();
-          return;
         }
-        const aviso = new MutationObserver(() => {
-          if (!document.getElementById("foot")) {
-            return;
-          }
-          aviso.disconnect();
-          poner();
-        });
-        if (document.documentElement) {
-          aviso.observe(document.documentElement, {
-            childList: true,
-            subtree: true,
-          });
-        }
-        document.addEventListener(
-          "DOMContentLoaded",
-          () => {
-            aviso.disconnect();
-            poner();
-          },
-          { once: true },
-        );
-      };
-      window
-        .fetch(src)
-        .then((respuesta) => respuesta.text())
-        .then((codigo) => {
-          let parcheado = codigo;
-          const marca = "LoadLocal3();URLIN();";
-          if (parcheado.includes(marca)) {
-            parcheado = parcheado.replace(
-              marca,
-              "LoadLocal3();window.XRO_urlInOriginal=URLIN;",
-            );
-          }
-          if (
-            enlaceCodificado() &&
-            parcheado.includes("EnemySort();StCalc();servers();")
-          ) {
-            parcheado = parcheado.replace(
-              "EnemySort();StCalc();servers();",
-              "EnemySort();servers();",
-            );
-          }
-          const nuevo = document.createElement("script");
-          nuevo.textContent = parcheado;
-          insertar(nuevo);
-        })
-        .catch((error) => {
-          console.error("[XatiyaRO] No se pudo aplazar el enlace.", error);
-          const nuevo = document.createElement("script");
-          nuevo.src = src;
-          nuevo.addEventListener("load", () => addMonsters(), { once: true });
-          insertar(nuevo);
-        });
+      }, 0);
     };
-    const observar = (raiz) => {
-      const observer = new MutationObserver((mutations) => {
-        for (const mutation of mutations) {
-          for (const node of mutation.addedNodes) {
-            if (node.nodeName === "SCRIPT") {
-              aplazar(node);
-            }
-          }
+    Object.defineProperty(window, "URLIN", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        if (aplazarLlamadaDeUrlIn.espera || typeof real !== "function") {
+          return hueca;
         }
-      });
-      observer.observe(raiz, { childList: true, subtree: true });
-      raiz.querySelectorAll("script").forEach(aplazar);
-    };
-    if (document.documentElement) {
-      observar(document.documentElement);
-      return;
-    }
-    const espera = new MutationObserver(() => {
-      if (!document.documentElement) {
-        return;
-      }
-      espera.disconnect();
-      observar(document.documentElement);
+        return real;
+      },
+      set(fn) {
+        if (typeof fn === "function") {
+          real = fn;
+          window.XRO_urlInOriginal = fn;
+        }
+      },
     });
-    espera.observe(document, { childList: true });
+    aplazarLlamadaDeUrlIn.espera = true;
+  }
+
+  function soltarUrlIn() {
+    const fn = window.XRO_urlInOriginal;
+    if (!aplazarLlamadaDeUrlIn.espera || typeof fn !== "function") {
+      return typeof fn === "function" ? fn : window.URLIN;
+    }
+    aplazarLlamadaDeUrlIn.espera = false;
+    delete window.URLIN;
+    window.URLIN = fn;
+    return fn;
   }
 
   ocultarHastaLaPrimeraPintada();
@@ -6570,11 +6505,12 @@
   }
 
   function aplicarEnlaceRetenido() {
+    const cargada = soltarUrlIn();
     if (aplicarEnlaceRetenido.hecho || !enlaceCodificado()) {
       return;
     }
     aplicarEnlaceRetenido.hecho = true;
-    const cargar = window.XRO_urlInOriginal || window.URLIN;
+    const cargar = cargada || window.URLIN;
     if (typeof cargar === "function") {
       cargar();
       return;
