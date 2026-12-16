@@ -2,13 +2,13 @@
 // @name         XatiyaRO - BetterSim
 // @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
-// @version      0.2.0
+// @version      0.3.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
 // @updateURL    https://raw.githubusercontent.com/xatiyaRO-Devs-Modding/bettersim/main/xatiyaroBetterSim.user.js
 // @downloadURL  https://raw.githubusercontent.com/xatiyaRO-Devs-Modding/bettersim/main/xatiyaroBetterSim.user.js
-// @run-at       document-idle
+// @run-at       document-start
 // @grant        none
 // @license      CC-BY-NC-SA-4.0
 // @copyright    2026 Cavi. Conservar los créditos de Cavi, ROratorio, Doddler, Gandi, Triper, Kurimet y XatiyaRO.
@@ -178,11 +178,191 @@
 // 34. El changelog de pantalla no incluye la licencia ni la penetración celestial.
 // 35. Versión 0.2.0. Tampermonkey actualiza el script solo desde el raw de
 //     main de este repositorio.
+// 36. Secciones al abrir un enlace: el sim llama a URLIN antes de que existan
+//     las piezas de BetterSim. Si la cabeza (p. ej. Sigrun's Wings #29544) no
+//     está en el desplegable, el valor queda vacío, restrictEquipslot revienta
+//     dentro de LoadDataFromArray y refreshFields no llega a poner el clic.
+//     Solo Music and Dance se engancha, porque Buf3SW corre antes de ese fallo.
+//     Al restaurar el enlace se vuelve a llamar a refreshFields.
+// 37. Auto Berserk en Shield Boomerang, Shield Boomerang linkeado y Shield
+//     Chain. El +32% ya está dentro de n_A_ATK_wo_atkRateBonus cuando la
+//     pasiva está activa (444 → 586 en la build de Nekita). Volver a
+//     multiplicar en la base del escudo lo aplicaba otra vez: linkeado
+//     contra Demon Pungus salía 9144 en vez de ~7300. La base del escudo
+//     usa ese ATK tal cual.
+// 38. Picky leal: bonus bStr,1 entra en el batk del escudo; bonus bAtk,5 no.
+//     En Hercules pre-re Shield Boomerang hace wd.damage = sstatus->batk
+//     (más el peso del escudo). bAtk se suma al ATK del arma (rhw.atk), no
+//     al batk. El sim mete ese +5 en n_A_ATK y el escudo lo arrastraba.
+//     El golpe de arma sigue llevando los 5.
+// 39. Peso del escudo en el enlace (slot 977). El sim vanilla no guarda
+//     SkillSubNum para Shield Boomerang. Al abrir el enlace se escribe en
+//     el campo y se recalcula. Shield Boomerang, el linkeado y Shield Chain.
+// 40. Cardfix de ataque a escala 1000, como battle_calc_cardfix pre-re.
+//     ApplyModifiers hacía floor(daño*(100+p)/100) en cada bono. El servidor
+//     acumula cardfix = cardfix*(100+p)/100 y aplica un solo
+//     daño = daño*cardfix/1000. Raza, elemento, tamaño, boss, long, crítico,
+//     subraza y class. EDP y los bonos de montura siguen fuera de ese
+//     producto. Si el enlace no trae peso de escudo, se usa el del ítem.
+// 41. Tope del vit def de monstruo. El sim hacía VIT+(VIT/20)^2-1 (55→58).
+//     En el server el azar llega hasta (VIT/20)^2 incluido (55→59). Ese
+//     punto extra, pasado por el cardfix 2139, no baja el escudazo de 7299
+//     a 7298: 3374*2139/1000 trunca a 7216 y con el +80 del refine sale 7296.
+// 42. Comida del replay. El enlace guarda el bono visible de STR, AGI, VIT,
+//     INT, DEX y LUK (slots 976–971, con 970 a 1). Tras calcular, si el
+//     simulador se queda entre 1 y 10 puntos por debajo en un stat y esa
+//     comida está a 0, se elige ese +N. El endow no va aquí: lo escribe el
+//     analizador en el elemento del arma. Si el id de un monstruo de Exor
+//     no tiene ese nombre, se selecciona el que sí lo tiene.
+// 43. Enchant Deadly Poison (skill 266 del sim) aplica el +20% de ASPD de la
+//     Berserk Potion aunque el desplegable de poción esté vacío. El nivel
+//     se escribe dentro de StAllCalc, así que el primer cálculo deja la
+//     skill lista y un segundo, con A_SpeedPOT a 3, aplica el bono. El
+//     desplegable vuelve a quedar como estaba. Si ya está en Berserk, no
+//     se suma otra vez.
+// 44. Katar: el ASPD mostrado es el del cliente. floor(valor + 0,1), así
+//     179,9 a 180,8 se ve como 180. El retraso entre golpes usa ese entero.
+// 45. Exor F2 Mago: VIT 10. El 150 inflaba la DEF de VIT y no es el stat
+//     del monstruo.
+// 46. Comida de Battle Grounds: Military Abrasive (CRIT +30), Military
+//     Coating (PD +20) y Military Ration A (MAX HP +5%). Rune Strawberry
+//     Cake deja el 5% y pasa a ATK +5 y MATK +5 planos. Ese plano no se
+//     suma al Tasty Pink/White ni a Box of Resentment/Drowsiness: queda
+//     el más alto de ese grupo. Rainbow Cake sigue sumándose aparte.
+// 47. Esos tres consumibles van en Custom Added, encima de Witch's Candy.
+// 48. Custom Added no añade filas. Va en la celda izquierda de debajo de
+//     Lucky Rice Cake, encima del desplegable que ya estaba ahí.
+// 49. Custom Added pasa a la columna derecha (EN741), sin filas nuevas.
+// 50. Custom Added sustituye a Stat+20 Food: el título y una casilla por
+//     fila, en las mismas celdas.
+// 51. El enlace de la URL no se aplica hasta que los slots de BetterSim
+//     están creados. Si el sim carga el equipo antes, las piezas nuevas
+//     se quedan fuera.
+// 52. El hash no se quita de la barra. Se guarda una copia y se aplaza
+//     la llamada a URLIN de rocalc hasta que los slots existen. Si URLIN
+//     ya corrió, se vuelve a aplicar esa misma URL.
+// 53. Esa aplicación ocurre en cuanto rocalc termina, no un temporizador
+//     después. Si el jugador cambia Lex en ese hueco, el cálculo de la
+//     página y el del script se pisan: se pierde la soft DEF y el daño
+//     de pantalla no se refresca.
+// 54. La primera pintada espera a que las celdas del sim existan, BetterSim
+//     las sobrescriba y el equipo de la URL esté puesto. Hasta entonces la
+//     página no se muestra. El hash sigue en la barra.
+// 55. Los controles de Debuffs on Enemy llaman al calc del sim, que no pasa
+//     por la fórmula nueva: Lex deja la soft DEF sin recorte y el daño de
+//     pantalla viejo. Cualquier cambio ahí vuelve a lanzar el calc de
+//     BetterSim.
+// 56. La traza de carga se iba en el cálculo del personaje vacío (el StCalc
+//     de arranque y tres calc más) y en esperar al resto de scripts. Con
+//     enlace solo se calcula la build, y rocalc entra en cuanto el
+//     formulario está en el DOM. La página sigue oculta hasta esa pintada.
+// 57. El changelog y el crédito se montan en cuanto existen sus nodos, antes
+//     de la primera pintada. No esperan al DOM completo, al hash ni al resto
+//     de la calculadora.
+// 58. La lealtad del pet vuelve a verse: fila propia bajo Pets, no dentro
+//     de la celda del desplegable.
+// 59. Pets queda como en 0.2.0: el desplegable y, debajo, Loyalty dentro
+//     de la misma celda.
+// 60. Versión 0.3.0. Desde 0.2.0: fórmulas, enlace de la URL, Lex, créditos
+//     en la primera pintada y la lealtad del pet.
+// 61. El enlace se aplaza sin descargar rocalc. Al declararse, URLIN queda
+//     guardada y la llamada de arranque no carga la build.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
 (() => {
   "use strict";
+
+  // El sim aplica el hash en URLIN, antes de que existan los slots nuevos.
+  // La barra no se toca: se guarda una copia y se aplaza esa llamada.
+  let enlaceRetenido = "";
+
+  function mostrarCalculadora() {
+    const raiz = document.documentElement;
+    if (!raiz) {
+      return;
+    }
+    addCaviChangelogAndCredit();
+    raiz.style.visibility = "";
+    if (window.performance && !mostrarCalculadora.marca) {
+      mostrarCalculadora.marca = true;
+      performance.mark("xro-visible");
+    }
+  }
+
+  function ocultarHastaLaPrimeraPintada() {
+    const raiz = document.documentElement;
+    if (!raiz || document.readyState !== "loading" || raiz.dataset.xroEspera) {
+      return;
+    }
+    raiz.dataset.xroEspera = "1";
+    raiz.style.visibility = "hidden";
+    window.setTimeout(mostrarCalculadora, 8000);
+  }
+
+  function recordarEnlace() {
+    const hash = window.location.hash;
+    if (hash && hash.length > 1) {
+      enlaceRetenido = hash;
+    }
+  }
+
+  function enlaceCodificado() {
+    recordarEnlace();
+    const hash = enlaceRetenido || window.location.hash || "";
+    return hash.startsWith("#") ? hash.slice(1) : hash;
+  }
+
+  function aplazarLlamadaDeUrlIn() {
+    if (typeof window.URLIN === "function") {
+      window.XRO_urlInOriginal = window.URLIN;
+      return;
+    }
+    let real = null;
+    const hueca = function () {
+      window.setTimeout(() => {
+        if (typeof addMonsters === "function") {
+          addMonsters();
+        }
+      }, 0);
+    };
+    Object.defineProperty(window, "URLIN", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        if (aplazarLlamadaDeUrlIn.espera || typeof real !== "function") {
+          return hueca;
+        }
+        return real;
+      },
+      set(fn) {
+        if (typeof fn === "function") {
+          real = fn;
+          window.XRO_urlInOriginal = fn;
+        }
+      },
+    });
+    aplazarLlamadaDeUrlIn.espera = true;
+  }
+
+  function soltarUrlIn() {
+    const fn = window.XRO_urlInOriginal;
+    if (!aplazarLlamadaDeUrlIn.espera || typeof fn !== "function") {
+      return typeof fn === "function" ? fn : window.URLIN;
+    }
+    aplazarLlamadaDeUrlIn.espera = false;
+    delete window.URLIN;
+    window.URLIN = fn;
+    return fn;
+  }
+
+  ocultarHastaLaPrimeraPintada();
+  vigilarCreditos();
+  if (window.performance) {
+    performance.mark("xro-oculta");
+  }
+  recordarEnlace();
+  aplazarLlamadaDeUrlIn();
 
   // Slots XRO en SaveDataToArray / URL: 999 → atrás (evita choques si el sim
   // vanilla crece). Un índice = un dato. No se migran saves antiguos.
@@ -209,6 +389,17 @@
     variableCastReduction: 980,
     enlargeWeightLimitR: 979,
     costumeUpper: 978,
+    shieldWeight: 977,
+    statBonusStr: 976,
+    statBonusAgi: 975,
+    statBonusVit: 974,
+    statBonusInt: 973,
+    statBonusDex: 972,
+    statBonusLuk: 971,
+    statBonusKnown: 970,
+    militaryAbrasive: 969,
+    militaryCoating: 968,
+    militaryRationA: 967,
   };
   const SAVE_SLOT_MIN_LENGTH = 1000;
 
@@ -281,7 +472,7 @@
           name: "Exor F2 Mago",
           level: 98,
           hp: 520000,
-          vit: 150,
+          vit: 10,
           agi: 10,
           int: 250,
           dex: 180,
@@ -2554,13 +2745,31 @@
         window.setTimeout(() => window.calc(), 0);
         return;
       }
-      // StAllCalc actualiza stats; calc() refresca el daño de combate
-      // (cartas, equipo, skills, etc.).
-      if (!target || target.tagName !== "SELECT") {
-        return;
+      const enDebuffs =
+        target &&
+        typeof target.closest === "function" &&
+        target.closest("#MONSTER_IJYOU");
+      // El onchange del sim llama a su calc interno. El de BetterSim tiene
+      // que correr después para refrescar fórmula, soft DEF y pantalla.
+      if (enDebuffs || (target && target.tagName === "SELECT")) {
+        window.setTimeout(() => window.calc(), 0);
       }
-      window.setTimeout(() => window.calc(), 0);
     });
+
+    if (typeof window.AI === "function" && !window.AI.xroRecalc) {
+      const aiOriginal = window.AI;
+      const ai = function (flag, ...args) {
+        if (Number(flag) === 1) {
+          window.calc();
+          const resultado = aiOriginal.call(this, 0);
+          window.setTimeout(() => window.calc(), 0);
+          return resultado;
+        }
+        return aiOriginal.call(this, flag, ...args);
+      };
+      ai.xroRecalc = true;
+      window.AI = ai;
+    }
 
     const costumeSaveKey = {
       upper: "costumeUpper",
@@ -2595,11 +2804,50 @@
       syncCostumeSlotRestrictions();
     }
 
+    function restoreHeadgearFields(data) {
+      for (const [select, dataIndex] of [
+        [form.A_head1, 28],
+        [form.A_head2, 31],
+        [form.A_head3, 33],
+      ]) {
+        if (!select) {
+          continue;
+        }
+        const itemId = Number(data[dataIndex]) || 0;
+        const value = String(itemId);
+        if (
+          itemId > 0 &&
+          headgearDefinitions.some(({ id }) => id === itemId) &&
+          [...select.options].some((option) => option.value === value)
+        ) {
+          select.value = value;
+        }
+      }
+    }
+
+    // URLIN revienta en restrictEquipslot si el desplegable aún no tiene la
+    // pieza, y se salta refreshFields. Hay que volver a pintar las secciones
+    // cuando la pieza ya está en el desplegable.
+    function restoreUrlSections() {
+      if (typeof window.refreshFields === "function") {
+        window.refreshFields();
+      }
+    }
+
     const originalLoadDataFromArray = window.LoadDataFromArray;
     window.LoadDataFromArray = function (data, ...args) {
-      const result = originalLoadDataFromArray.call(this, data, ...args);
+      let result;
+      try {
+        result = originalLoadDataFromArray.call(this, data, ...args);
+      } catch (error) {
+        console.error("[XatiyaRO] LoadDataFromArray failed.", error);
+      }
       disableHeadgearHiddenSlotEnchant();
-      restoreCostumeFields(data);
+      if (Array.isArray(data)) {
+        restoreHeadgearFields(data);
+        restoreCostumeFields(data);
+      }
+      restoreUrlSections();
       try {
         window.calc();
       } catch (error) {
@@ -2608,29 +2856,16 @@
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
           window.JSONCrush.uncrush(window.atob(encodedState)),
         );
         if (Array.isArray(data)) {
-          for (const [select, dataIndex] of [
-            [form.A_head1, 28],
-            [form.A_head2, 31],
-            [form.A_head3, 33],
-          ]) {
-            const itemId = Number(data[dataIndex]) || 0;
-            if (
-              headgearDefinitions.some(({ id }) => id === itemId) &&
-              [...select.options].some(
-                (option) => option.value === String(itemId),
-              )
-            ) {
-              select.value = String(itemId);
-            }
-          }
+          restoreHeadgearFields(data);
           restoreCostumeFields(data);
+          restoreUrlSections();
           window.calc();
         }
       } catch (error) {
@@ -2642,7 +2877,46 @@
     }
   }
 
+  function patchRuneStrawberryCake() {
+    const current = window.StAllCalc;
+    if (typeof current !== "function" || current.xroStrawberryFlat) {
+      return;
+    }
+    const source = Function.prototype.toString.call(current);
+    const atk =
+      /f=n_tok\[17\];n_A_Buf7\[2\]&&\(f\+=10\);n_A_Buf7\[38\]\?f\+=30:n_A_Buf7\[9\]\|\|n_A_Buf7\[46\]\?f\+=20:n_A_Buf7\[29\]&&\(f\+=15\);/;
+    const matk =
+      /f=n_tok\[26\];n_A_Buf7\[2\]&&\(f\+=10\);n_A_Buf7\[10\]\|\|n_A_Buf7\[46\]\?f\+=20:n_A_Buf7\[30\]&&\(f\+=\s*15\);n_A_Buf7\[17\]&&\(f\+=Math\.floor\(\.05\*f\)\);/;
+    const rate = /n_A_Buf7\[17\]&&\(f\*=1\.05\);/;
+    if (
+      !atk.test(source) ||
+      !matk.test(source) ||
+      !rate.test(source)
+    ) {
+      if (source.length > 5000) {
+        console.error(
+          "[XatiyaRO] No se encontró el bono del Rune Strawberry Cake.",
+        );
+      }
+      return;
+    }
+    const patched = source
+      .replace(
+        atk,
+        "f=n_tok[17];n_A_Buf7[2]&&(f+=10);n_A_Buf7[38]?f+=30:n_A_Buf7[9]||n_A_Buf7[46]?f+=20:n_A_Buf7[29]?f+=15:n_A_Buf7[17]&&(f+=5);",
+      )
+      .replace(
+        matk,
+        "f=n_tok[26];n_A_Buf7[2]&&(f+=10);n_A_Buf7[10]||n_A_Buf7[46]?f+=20:n_A_Buf7[30]?f+=15:n_A_Buf7[17]&&(f+=5);",
+      )
+      .replace(rate, "");
+    const fn = (0, eval)(`(${patched})`);
+    fn.xroStrawberryFlat = true;
+    window.StAllCalc = fn;
+  }
+
   function addAegirEnchantSupport(itemData, form) {
+    patchRuneStrawberryCake();
     const enchantments = new Map();
     const addEnchant = (id, name, script) => {
       enchantments.set(id, { id, name, script });
@@ -2995,17 +3269,17 @@
       ],
     ]);
     for (const [id, name, script] of [
-      [55640, "Irythea's Might", ""],
-      [55641, "Irythea's Wisdom", ""],
-      [55642, "Irythea's Sight", ""],
+      [55640, "Irythea's Might (+5 STR)", ""],
+      [55641, "Irythea's Wisdom (+5 INT)", ""],
+      [55642, "Irythea's Sight (+8% Long-Range)", ""],
       [55643, "Irythea's Blessing", ""],
     ]) {
       addEnchant(id, name, script);
     }
     for (const [id, name] of [
-      [55640, "Irythea's Might"],
-      [55641, "Irythea's Wisdom"],
-      [55642, "Irythea's Sight"],
+      [55640, "Irythea's Might (+5 STR)"],
+      [55641, "Irythea's Wisdom (+5 INT)"],
+      [55642, "Irythea's Sight (+8% Long-Range)"],
     ]) {
       const option = new Option(name, id);
       option.title = celestialDescriptions.get(id);
@@ -3388,7 +3662,7 @@
       }),
     );
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -3692,7 +3966,7 @@
     };
 
     let savedSkillFromHash = NaN;
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -4191,7 +4465,7 @@
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -4338,7 +4612,7 @@
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -4542,7 +4816,7 @@
     }
 
     // Restaurar desde hash si Additional Effects aún no estaba abierto.
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -4710,7 +4984,7 @@
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -5044,7 +5318,7 @@
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -5067,6 +5341,226 @@
       addWeightSkill();
     }
     renderStatusExtras();
+  }
+
+  function addBattleGroundFoods(itemData, form) {
+    if (
+      typeof window.Buf7SW !== "function" ||
+      typeof window.SaveDataToArray !== "function" ||
+      typeof window.LoadDataFromArray !== "function" ||
+      typeof window.CalcEquipmentBonuses !== "function" ||
+      typeof window.calc !== "function" ||
+      typeof window.Item.GetItemBonuses !== "function"
+    ) {
+      throw new Error(
+        "[XatiyaRO] Could not find the Battle Grounds food helpers.",
+      );
+    }
+
+    const saveTemplate =
+      itemData[501] ||
+      itemData[512] ||
+      Object.values(itemData).find((item) => item && typeof item.script === "string");
+    if (!saveTemplate) {
+      throw new Error("[XatiyaRO] Could not find an item template for food.");
+    }
+
+    const foods = [
+      {
+        id: "XRO_MilitaryAbrasive",
+        slot: "militaryAbrasive",
+        label: "Military Abrasive [CRIT +30]",
+        script: "bonus bCritical,30;",
+      },
+      {
+        id: "XRO_MilitaryCoating",
+        slot: "militaryCoating",
+        label: "Military Coating [PD +20]",
+        script: "bonus bFlee2,20;",
+      },
+      {
+        id: "XRO_MilitaryRationA",
+        slot: "militaryRationA",
+        label: "Military Ration A [MAX HP +5%]",
+        script: "bonus bMaxHPrate,5;",
+      },
+    ];
+    const enabled = {
+      militaryAbrasive: false,
+      militaryCoating: false,
+      militaryRationA: false,
+    };
+
+    function readFoodsFromHash() {
+      const encoded = enlaceCodificado();
+      if (!encoded || !window.JSONCrush) {
+        return;
+      }
+      try {
+        const data = JSON.parse(window.JSONCrush.uncrush(window.atob(encoded)));
+        if (!Array.isArray(data)) {
+          return;
+        }
+        for (const food of foods) {
+          enabled[food.slot] = readSaveSlot(data, food.slot) === 1;
+        }
+      } catch (error) {
+        console.error(
+          "[XatiyaRO] Could not restore Battle Grounds food from the URL.",
+          error,
+        );
+      }
+    }
+
+    function syncFoodCheckboxes() {
+      for (const food of foods) {
+        const checkbox = document.getElementById(food.id);
+        if (checkbox) {
+          checkbox.checked = enabled[food.slot];
+        }
+      }
+    }
+
+    function renameStrawberryCake() {
+      const cell = document.getElementById("EN727");
+      if (!cell) {
+        return;
+      }
+      for (const node of cell.childNodes) {
+        if (node.nodeType === Node.TEXT_NODE && node.textContent.includes("+5%")) {
+          node.textContent = node.textContent.replace(
+            "Rune Strawberry Cake [ATK, MATK +5%]",
+            "Rune Strawberry Cake [ATK, MATK +5]",
+          );
+        }
+      }
+    }
+
+    const foodCells = ["EN741", "EN747", "EN748"];
+
+    function parkCellControls(cell) {
+      for (const control of [...cell.querySelectorAll("input, select")]) {
+        control.hidden = true;
+        if (control.type === "checkbox") {
+          control.checked = false;
+        }
+        form.append(control);
+      }
+    }
+
+    function putCheckbox(cell, id, labelText, checked, onChange) {
+      parkCellControls(cell);
+      cell.hidden = false;
+      cell.replaceChildren();
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = id;
+      checkbox.name = id;
+      checkbox.checked = checked;
+      checkbox.addEventListener("change", onChange);
+      cell.append(checkbox, document.createTextNode(labelText));
+    }
+
+    function insertFoodRows() {
+      renameStrawberryCake();
+      const headerCell = document.getElementById("EN737")?.parentElement?.cells[1];
+      if (headerCell) {
+        headerCell.hidden = false;
+        headerCell.replaceChildren();
+        const font = document.createElement("font");
+        font.size = "2";
+        const bold = document.createElement("b");
+        bold.textContent = "Custom Added";
+        font.append(bold);
+        headerCell.append(font);
+      }
+      if (document.getElementById("XRO_MilitaryAbrasive")) {
+        syncFoodCheckboxes();
+        return;
+      }
+      foods.forEach((food, index) => {
+        const cell = document.getElementById(foodCells[index]);
+        if (!cell) {
+          return;
+        }
+        putCheckbox(cell, food.id, ` ${food.label}`, enabled[food.slot], () => {
+          enabled[food.slot] = checkboxChecked(food.id);
+          window.calc();
+        });
+      });
+    }
+
+    function checkboxChecked(id) {
+      const checkbox = document.getElementById(id);
+      return Boolean(checkbox && checkbox.checked);
+    }
+
+    readFoodsFromHash();
+
+    const originalBuf7SW = window.Buf7SW;
+    window.Buf7SW = function (...args) {
+      const result = originalBuf7SW.apply(this, args);
+      insertFoodRows();
+      return result;
+    };
+
+    const originalCalcEquipmentBonuses = window.CalcEquipmentBonuses;
+    window.CalcEquipmentBonuses = function (...args) {
+      const result = originalCalcEquipmentBonuses.apply(this, args);
+      const script = foods
+        .filter((food) => enabled[food.slot])
+        .map((food) => food.script)
+        .join(" ");
+      if (!script) {
+        return result;
+      }
+      const bonuses = window.Item.GetItemBonuses(
+        {
+          ...saveTemplate,
+          id: 990046,
+          name_japanese: "Battle Grounds Food",
+          script,
+        },
+        undefined,
+      );
+      const extraEffectBonuses = window.n_A_EquipBonus[20];
+      if (!Array.isArray(extraEffectBonuses)) {
+        throw new Error(
+          "[XatiyaRO] Could not apply Battle Grounds food bonuses.",
+        );
+      }
+      extraEffectBonuses.push(...bonuses);
+      return result;
+    };
+
+    const originalSaveDataToArray = window.SaveDataToArray;
+    window.SaveDataToArray = function (...args) {
+      const data = ensureSaveSlots(originalSaveDataToArray.apply(this, args));
+      for (const food of foods) {
+        data[SAVE_SLOT[food.slot]] = enabled[food.slot] ? 1 : 0;
+      }
+      return data;
+    };
+
+    const originalLoadDataFromArray = window.LoadDataFromArray;
+    window.LoadDataFromArray = function (data, ...args) {
+      const result = originalLoadDataFromArray.call(this, data, ...args);
+      for (const food of foods) {
+        enabled[food.slot] = readSaveSlot(data, food.slot) === 1;
+      }
+      insertFoodRows();
+      try {
+        window.calc();
+      } catch (error) {
+        console.error(
+          "[XatiyaRO] calc() after restoring Battle Grounds food failed.",
+          error,
+        );
+      }
+      return result;
+    };
+
+    insertFoodRows();
   }
 
   function addWitchsCandySupport(itemData, form) {
@@ -5109,25 +5603,20 @@
         }
       }
 
-      const foodHeaderCell =
-        document.getElementById("EN737")?.parentElement?.cells[1];
-      if (foodHeaderCell) {
-        foodHeaderCell.hidden = false;
-        foodHeaderCell.textContent = "Custom Added";
-        foodHeaderCell.className = "subheader";
-      }
-      for (const id of [
-        "EN741",
-        "EN747",
-        "EN748",
-        "EN749",
-        "EN750",
-        "EN751",
-      ]) {
+      for (const id of ["EN750", "EN751"]) {
         const foodCell = document.getElementById(id);
-        if (foodCell) {
-          foodCell.hidden = true;
+        if (!foodCell) {
+          continue;
         }
+        for (const control of [...foodCell.querySelectorAll("input, select")]) {
+          control.hidden = true;
+          if (control.type === "checkbox") {
+            control.checked = false;
+          }
+          form.append(control);
+        }
+        foodCell.hidden = true;
+        foodCell.replaceChildren();
       }
       // StAllCalc exige estos checkboxes aunque Food +20 esté oculto.
       for (const index of foodBuffIndices) {
@@ -5156,10 +5645,10 @@
     }
 
     function addCustomAddedSection() {
-      const candyCell = document.getElementById("EN741");
+      const cell = document.getElementById("EN749");
       if (
         !document.getElementById("A7TD") ||
-        !candyCell ||
+        !cell ||
         document.getElementById("XRO_WitchsCandy")
       ) {
         ensureHiddenFoodCheckbox(41);
@@ -5167,23 +5656,16 @@
       }
 
       // Conservar A7_Skill41 oculto: StAllCalc siempre lee c.A7_Skill41.checked.
-      const legacyFoodCheckbox = form.elements.namedItem("A7_Skill41");
-      candyCell.hidden = false;
-      candyCell.className = "dotB";
-      candyCell.replaceChildren();
       ensureHiddenFoodCheckbox(41);
-      if (
-        legacyFoodCheckbox &&
-        legacyFoodCheckbox instanceof HTMLInputElement &&
-        legacyFoodCheckbox.name === "A7_Skill41" &&
-        !document.body.contains(legacyFoodCheckbox)
-      ) {
-        legacyFoodCheckbox.hidden = true;
-        legacyFoodCheckbox.checked = false;
-        form.append(legacyFoodCheckbox);
+      for (const control of [...cell.querySelectorAll("input, select")]) {
+        control.hidden = true;
+        if (control.type === "checkbox") {
+          control.checked = false;
+        }
+        form.append(control);
       }
-
-      const label = document.createElement("label");
+      cell.hidden = false;
+      cell.replaceChildren();
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.id = "XRO_WitchsCandy";
@@ -5195,13 +5677,12 @@
         witchsCandyEnabled = checkbox.checked;
         window.calc();
       });
-      label.append(
+      cell.append(
         checkbox,
         document.createTextNode(
           " Witch's Candy (STR/INT/DEX +10; Shadow armor; +10 cap with Blessing)",
         ),
       );
-      candyCell.append(label);
     }
 
     const originalBuf7SW = window.Buf7SW;
@@ -5309,7 +5790,7 @@
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -5330,11 +5811,30 @@
   }
 
   function addCaviChangelogAndCredit() {
+    if (!document.getElementById("XRO_TopColumns")) {
+      montarColumnasDeCredito();
+    }
+    ponerFirmaDeCavi();
+  }
+
+  function montarColumnasDeCredito() {
     const changelog = document.getElementById("changelog");
     const changelogBlock =
       changelog && changelog.closest(".block-changelog");
-    if (!changelog || !changelogBlock || !changelogBlock.parentElement) {
-      throw new Error("[XatiyaRO] Could not find the original changelog.");
+    const optionsBlock =
+      changelogBlock &&
+      changelogBlock.parentElement &&
+      changelogBlock.parentElement.querySelector(".block-options");
+    const main = changelogBlock && changelogBlock.closest(".main");
+    if (
+      !changelog ||
+      !changelogBlock ||
+      !changelogBlock.parentElement ||
+      !optionsBlock ||
+      !main ||
+      !main.nextElementSibling
+    ) {
+      return;
     }
 
     let style = document.getElementById("XRO_ChangelogStyle");
@@ -5379,7 +5879,7 @@
       ],
       [
         "Pantalla",
-        "Cast variable, ATK sin el %, peso, columnas y el guardado de la URL y de los saves.",
+        "Cast variable, ATK sin el %, peso, columnas, el ASPD de katar como en el cliente y el guardado de la URL y de los saves.",
       ],
     ];
     let caviDetails = document.getElementById("XRO_CaviChangelog");
@@ -5433,12 +5933,8 @@
     }
 
     const mainSection = changelogContainer.closest(".main");
-    const optionsBlock =
-      mainSection && mainSection.querySelector(".block-options");
-    if (!mainSection || !optionsBlock) {
-      throw new Error(
-        "[XatiyaRO] Could not find the changelog/configuration columns.",
-      );
+    if (!mainSection) {
+      return;
     }
 
     let columns = document.getElementById("XRO_TopColumns");
@@ -5463,6 +5959,12 @@
       rightColumn.replaceChildren(optionsBlock);
     }
 
+  }
+
+  function ponerFirmaDeCavi() {
+    if (document.getElementById("XRO_CaviCredit")) {
+      return;
+    }
     const footer = document.getElementById("foot");
     const kurimetLink =
       footer &&
@@ -5470,13 +5972,212 @@
         (link) => link.textContent.trim().toLowerCase() === "kurimet",
       );
     if (!kurimetLink) {
-      throw new Error("[XatiyaRO] Could not find the kurimet credit.");
+      return;
     }
-    if (!document.getElementById("XRO_CaviCredit")) {
-      const credit = document.createElement("span");
-      credit.id = "XRO_CaviCredit";
-      credit.textContent = "Mejorado por Cavi";
-      kurimetLink.after(document.createElement("br"), credit);
+    const credit = document.createElement("span");
+    credit.id = "XRO_CaviCredit";
+    credit.textContent = "Mejorado por Cavi";
+    kurimetLink.after(document.createElement("br"), credit);
+  }
+
+  function vigilarCreditos() {
+    const paso = () => {
+      addCaviChangelogAndCredit();
+      if (
+        document.getElementById("XRO_TopColumns") &&
+        document.getElementById("XRO_CaviCredit")
+      ) {
+        if (window.performance && !vigilarCreditos.marca) {
+          vigilarCreditos.marca = true;
+          performance.mark("xro-creditos");
+        }
+        paso.aviso.disconnect();
+      }
+    };
+    paso.aviso = new MutationObserver(paso);
+    paso();
+    if (
+      document.documentElement &&
+      !(
+        document.getElementById("XRO_TopColumns") &&
+        document.getElementById("XRO_CaviCredit")
+      )
+    ) {
+      paso.aviso.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+      });
+    }
+  }
+
+  // 42. Ids del catálogo del analizador. Si el sim ya no tiene ese nombre
+  // en ese índice, el enlace igual deja el monstruo de Exor seleccionado.
+  const EXOR_MONSTER_NAMES = {
+    551: "Exor F2 Plasma",
+    552: "Exor F2 Mago",
+    553: "Exor F2 Masquerade",
+    554: "Exor F2 Tiyanak",
+    555: "Exor F2 Rojito",
+    556: "Exor F1 Raydric",
+    557: "Exor F1 Archer",
+    558: "Exor F1 Mago",
+    559: "Exor F1 Caballo",
+    560: "Exor F1 Muerte",
+  };
+
+  const FOOD_FROM_BONUS = [
+    { slot: SAVE_SLOT.statBonusStr, buf: 3, base: "n_A_BaseSTR", total: "n_A_STR", select: "A7_Skill3" },
+    { slot: SAVE_SLOT.statBonusAgi, buf: 4, base: "n_A_BaseAGI", total: "n_A_AGI", select: "A7_Skill4" },
+    { slot: SAVE_SLOT.statBonusVit, buf: 5, base: "n_A_BaseVIT", total: "n_A_VIT", select: "A7_Skill5" },
+    { slot: SAVE_SLOT.statBonusInt, buf: 6, base: "n_A_BaseINT", total: "n_A_INT", select: "A7_Skill6" },
+    { slot: SAVE_SLOT.statBonusDex, buf: 7, base: "n_A_BaseDEX", total: "n_A_DEX", select: "A7_Skill7" },
+    { slot: SAVE_SLOT.statBonusLuk, buf: 8, base: "n_A_BaseLUK", total: "n_A_LUK", select: "A7_Skill8" },
+  ];
+
+  let visibleStatBonuses = null;
+
+  function dataFromLocationHash() {
+    const encoded = enlaceCodificado();
+    if (!encoded || !window.JSONCrush) {
+      return null;
+    }
+    try {
+      const data = JSON.parse(window.JSONCrush.uncrush(window.atob(encoded)));
+      return Array.isArray(data) ? data : null;
+    } catch (error) {
+      console.error("[XatiyaRO] Could not read the calculator URL.", error);
+      return null;
+    }
+  }
+
+  function rememberVisibleBonuses(data) {
+    if (!Array.isArray(data) || Number(data[SAVE_SLOT.statBonusKnown]) !== 1) {
+      visibleStatBonuses = null;
+      return;
+    }
+    visibleStatBonuses = FOOD_FROM_BONUS.map((stat) => Number(data[stat.slot]) || 0);
+  }
+
+  function comidaExplicita(data) {
+    if (!Array.isArray(data)) {
+      return [0, 0, 0, 0, 0, 0];
+    }
+    return FOOD_FROM_BONUS.map((_, index) => {
+      const nivel = Number(data[172 + index]) || 0;
+      return nivel >= 1 && nivel <= 10 ? nivel : 0;
+    });
+  }
+
+  function restaurarComidaExplicita(form, data) {
+    if (!Array.isArray(window.n_A_Buf7)) {
+      return;
+    }
+    comidaExplicita(data).forEach((nivel, index) => {
+      const stat = FOOD_FROM_BONUS[index];
+      window.n_A_Buf7[stat.buf] = nivel;
+      const select = form.elements.namedItem(stat.select);
+      if (select) {
+        select.value = String(nivel);
+      }
+    });
+  }
+
+  function applyFoodFromVisibleBonuses(form) {
+    if (!visibleStatBonuses || !Array.isArray(window.n_A_Buf7)) {
+      return false;
+    }
+    let changed = false;
+    FOOD_FROM_BONUS.forEach((stat, index) => {
+      const current = Number(window.n_A_Buf7[stat.buf]) || 0;
+      if (current > 0) {
+        return;
+      }
+      const base = Number(window[stat.base]) || 0;
+      const total = Number(window[stat.total]) || 0;
+      const gap = visibleStatBonuses[index] - (total - base);
+      if (gap < 1 || gap > 10) {
+        return;
+      }
+      window.n_A_Buf7[stat.buf] = gap;
+      const select = form.elements.namedItem(stat.select);
+      if (select) {
+        select.value = String(gap);
+      }
+      changed = true;
+    });
+    return changed;
+  }
+
+  function repairExorMonster(form, data) {
+    const monsters = window.Monster && window.Monster.m_Monster;
+    if (!monsters || !form.B_Enemy) {
+      return;
+    }
+    const intended = Array.isArray(data)
+      ? Number(data[246]) || 0
+      : Number(form.B_Enemy.value) || 0;
+    const expected = EXOR_MONSTER_NAMES[intended];
+    if (!expected) {
+      return;
+    }
+    const real = monsters.findIndex((monster) => monster && monster[1] === expected);
+    if (real < 0) {
+      return;
+    }
+    const selected = monsters[Number(form.B_Enemy.value)];
+    if (selected && selected[1] === expected) {
+      return;
+    }
+    const enemy = form.B_Enemy;
+    if (![...enemy.options].some((option) => option.value === String(real))) {
+      enemy.add(new Option(expected, String(real)));
+    }
+    enemy.value = String(real);
+    if (typeof window.ClickB_Enemy === "function") {
+      window.ClickB_Enemy();
+    }
+  }
+
+  function installReplayFoodAndMonster(form) {
+    if (typeof window.LoadDataFromArray === "function" && !window.LoadDataFromArray.xroReplayStats) {
+      const originalLoad = window.LoadDataFromArray;
+      let profundidad = 0;
+      window.LoadDataFromArray = function (data, ...args) {
+        rememberVisibleBonuses(data);
+        profundidad += 1;
+        try {
+          const result = originalLoad.call(this, data, ...args);
+          if (profundidad === 1 && visibleStatBonuses) {
+            restaurarComidaExplicita(form, data);
+            window.calc();
+            if (applyFoodFromVisibleBonuses(form)) {
+              window.calc();
+            }
+          }
+          if (profundidad === 1) {
+            repairExorMonster(form, data);
+          }
+          return result;
+        } finally {
+          profundidad -= 1;
+        }
+      };
+      window.LoadDataFromArray.xroReplayStats = true;
+    }
+
+    if (typeof window.SaveDataToArray === "function" && !window.SaveDataToArray.xroReplayStats) {
+      const originalSave = window.SaveDataToArray;
+      window.SaveDataToArray = function (...args) {
+        const data = ensureSaveSlots(originalSave.apply(this, args));
+        if (visibleStatBonuses) {
+          data[SAVE_SLOT.statBonusKnown] = 1;
+          FOOD_FROM_BONUS.forEach((stat, index) => {
+            data[stat.slot] = visibleStatBonuses[index];
+          });
+        }
+        return data;
+      };
+      window.SaveDataToArray.xroReplayStats = true;
     }
   }
 
@@ -5500,10 +6201,17 @@
         console.error(
           "[XatiyaRO] Could not find the simulator monster or item data.",
         );
+        mostrarCalculadora();
       }
       return;
     }
 
+    if (addMonsters.hecho || addMonsters.corriendo) {
+      return;
+    }
+    addMonsters.corriendo = true;
+
+    try {
     const monsters = monsterData.m_Monster;
     const regionsWithMonsters = [];
 
@@ -5746,15 +6454,80 @@
     addEnlargeWeightAndCastSupport(form);
     addVariableCastReductionSupport();
     addManualElementalResistanceFix();
+    addBattleGroundFoods(window.Item.j_Items.items, form);
     addWitchsCandySupport(window.Item.j_Items.items, form);
     addInstanceDifficultySupport(window.Item.j_Items.items, form);
     addPetLoyaltySupport(form);
+    const replayData = dataFromLocationHash();
+    rememberVisibleBonuses(replayData);
+    repairExorMonster(form, replayData);
 
     window.Bskill();
     addDarknessSoulStrikeSupport(form);
     addHerculesSkillFormulaFixes(form);
     addSoulLinkerComboSkills(form);
     addHerculesStatusResistanceSupport(form);
+    installReplayFoodAndMonster(form);
+    const hayEnlace = !!enlaceCodificado();
+    if (!hayEnlace) {
+      window.calc();
+      if (visibleStatBonuses) {
+        restaurarComidaExplicita(form, replayData);
+        window.calc();
+        if (applyFoodFromVisibleBonuses(form)) {
+          window.calc();
+        }
+      }
+    }
+    addMonsters.comidaPendiente = hayEnlace && !!visibleStatBonuses;
+    addMonsters.replayData = replayData;
+      addMonsters.hecho = true;
+    } finally {
+      addMonsters.corriendo = false;
+      try {
+        if (addMonsters.hecho) {
+          aplicarEnlaceRetenido();
+          if (addMonsters.comidaPendiente) {
+            const formulario = document.forms.calcForm;
+            restaurarComidaExplicita(formulario, addMonsters.replayData);
+            window.calc();
+            if (applyFoodFromVisibleBonuses(formulario)) {
+              window.calc();
+            }
+          }
+        }
+      } finally {
+        if (addMonsters.hecho) {
+          mostrarCalculadora();
+        }
+      }
+    }
+  }
+
+  function aplicarEnlaceRetenido() {
+    const cargada = soltarUrlIn();
+    if (aplicarEnlaceRetenido.hecho || !enlaceCodificado()) {
+      return;
+    }
+    aplicarEnlaceRetenido.hecho = true;
+    const cargar = cargada || window.URLIN;
+    if (typeof cargar === "function") {
+      cargar();
+      return;
+    }
+    let data;
+    try {
+      data = JSON.parse(
+        window.JSONCrush.uncrush(window.atob(enlaceCodificado())),
+      );
+    } catch (error) {
+      console.error("[XatiyaRO] No se pudo leer el enlace.", error);
+      return;
+    }
+    if (!Array.isArray(data) || typeof window.LoadDataFromArray !== "function") {
+      return;
+    }
+    window.LoadDataFromArray(data);
     window.calc();
   }
 
@@ -5884,8 +6657,9 @@
         return false;
       }
       ensureMenblattOption();
+      document.getElementById("XRO_PetLoyaltyRow")?.remove();
 
-      // Buf8SW recrea EN800 entero: hay que reinsertar el selector cada vez.
+      // Como en 0.2.0: el desplegable del pet y, debajo, Loyalty en la misma celda.
       let wrap = document.getElementById("XRO_PetLoyaltyWrap");
       if (wrap && wrap.parentElement !== host) {
         wrap.remove();
@@ -5996,9 +6770,6 @@
       } else if (buf6[5]) {
         factor *= 1.02 + 0.03 * Number(buf6[5]);
       } else if (buf7[31]) {
-        factor *= 1.05;
-      }
-      if (buf7[17]) {
         factor *= 1.05;
       }
       if (buf2[19]) {
@@ -6113,6 +6884,11 @@
         originalSaveDataToArray.apply(this, args),
       );
       data[SAVE_SLOT.petLoyalty] = getPetLoyaltyIntimacy();
+      const shieldSkill = Number(window.n_A_ActiveSkill);
+      if (shieldSkill === 159 || shieldSkill === 384 || shieldSkill === 324) {
+        data[SAVE_SLOT.shieldWeight] =
+          Number(form.elements.namedItem("SkillSubNum")?.value) || 0;
+      }
       return data;
     };
 
@@ -6125,10 +6901,21 @@
       );
       petLoyaltyIntimacy = valid ? saved : PET_INTIMACY.loyal;
       syncLoyaltyControlState();
+      const shieldWeight = Number(readSaveSlot(data, "shieldWeight"));
+      const shieldSkill = Number(Array.isArray(data) ? data[243] : 0);
+      const weightField = form.elements.namedItem("SkillSubNum");
+      if (
+        shieldWeight > 0 &&
+        weightField &&
+        (shieldSkill === 159 || shieldSkill === 384 || shieldSkill === 324)
+      ) {
+        weightField.value = String(shieldWeight);
+        window.calc();
+      }
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -6164,11 +6951,186 @@
       typeof window.ATKbai02 !== "function" ||
       typeof window.CastAndDelay !== "function" ||
       typeof window.SkillSearch !== "function" ||
-      typeof window.CalculateCastTime !== "function"
+      typeof window.CalculateCastTime !== "function" ||
+      typeof window.ApplyModifiers !== "function" ||
+      typeof window.applyPercentageModifier !== "function" ||
+      typeof window.ClickB_Enemy !== "function"
     ) {
       throw new Error(
         "[XatiyaRO] Could not find the Hercules skill formula helpers.",
       );
+    }
+
+    // 40. Cardfix pre-re: un entero a escala 1000, un solo floor sobre el daño.
+    if (!window.ApplyModifiers.xroCardfix1000) {
+      const originalApplyModifiers = window.ApplyModifiers;
+      const cardfixPercent = (pcts) => {
+        let cardfix = 1000;
+        for (let i = 0; i < pcts.length; i++) {
+          const pct = Number(pcts[i]) || 0;
+          if (!pct) {
+            continue;
+          }
+          cardfix = Math.floor((cardfix * (100 + pct)) / 100);
+        }
+        return cardfix;
+      };
+      const ridingSizeBonus = () => {
+        const spear = window.SkillSearch(354);
+        const sword = window.SkillSearch(352);
+        const axe = window.SkillSearch(353);
+        const withStr =
+          window.n_A_BaseLV + window.n_A_STR + window.n_A_LUK + window.n_A_DEX;
+        const noStr = window.n_A_BaseLV + window.n_A_LUK + window.n_A_DEX;
+        if (window.PvP === 0) {
+          if (spear && window.SkillSearch(365)) {
+            return withStr / (12 - 3 * spear);
+          }
+          if (spear && window.n_B[4] === 2 && window.n_B[6] >= 17392) {
+            return withStr / (12 - 3 * spear);
+          }
+          if (sword && window.n_B[4] === 0) {
+            return noStr / (12 - 3 * sword);
+          }
+          if (axe && window.n_B[4] === 1 && window.n_B[6] >= 5218) {
+            return noStr / (12 - 3 * axe);
+          }
+          return 0;
+        }
+        if (spear) {
+          return withStr / (12 - 3 * spear);
+        }
+        if (sword) {
+          return noStr / (12 - 3 * sword);
+        }
+        if (axe) {
+          return noStr / (12 - 3 * axe);
+        }
+        return 0;
+      };
+      const attackCardPercents = () => {
+        const pcts = [
+          window.Etc.GetValueByTargetRace(window.n_tok[32], window.n_B),
+          window.Etc.GetValueByTargetElement(window.n_tok[50], window.n_B),
+          window.Etc.GetValueByTargetSize(window.n_tok[60], window.n_B),
+          window.Etc.GetValueByTargetBossType(window.n_tok[32], window.n_B),
+        ];
+        if (window.n_rangedAtk === 1 && window.TyouEnkakuSousa3dan !== -1) {
+          pcts.push(window.n_tok[25]);
+        }
+        if (window.wCriTyuu === 1 && window.n_A_ActiveSkill !== 401) {
+          pcts.push(window.n_tok[70]);
+        }
+        const monsterId = window.n_B[0];
+        const sub = (id) =>
+          window.Etc.GetValueBySubRace(window.n_tok[34], id);
+        if ((monsterId >= 108 && monsterId <= 115) || monsterId === 319) {
+          pcts.push(sub(window.Etc.RC2_Goblin));
+        }
+        if (monsterId >= 116 && monsterId <= 120) {
+          pcts.push(sub(window.Etc.RC2_Kobold));
+        }
+        if (
+          (monsterId >= 49 && monsterId <= 52) ||
+          monsterId === 55 ||
+          monsterId === 221
+        ) {
+          pcts.push(sub(window.Etc.RC2_Orc));
+        }
+        if (monsterId === 6 || monsterId === 73) {
+          pcts.push(sub(window.Etc.RC2_Ninja));
+        }
+        if (
+          monsterId === 106 ||
+          monsterId === 152 ||
+          monsterId === 308 ||
+          monsterId === 32 ||
+          monsterId === 541
+        ) {
+          pcts.push(sub(window.Etc.RC2_Golem));
+        }
+        pcts.push(window.Etc.GetValueByKey(window.n_tok[116], monsterId));
+        return pcts;
+      };
+      const applyCardfix = function (damage) {
+        if (window.wBCEDPch || window.not_use_card) {
+          return originalApplyModifiers(damage);
+        }
+        const cardfix = cardfixPercent(attackCardPercents());
+        let next = Math.floor((Number(damage) * cardfix) / 1000);
+        if (window.SkillSearch(258)) {
+          next *= 2;
+        }
+        const edp = window.SkillSearch(266);
+        if (edp) {
+          next = window.applyPercentageModifier(next, 50 + 50 * edp);
+        }
+        if (
+          window.n_A_ActiveSkill === 86 &&
+          window.n_B[3] >= 50 &&
+          window.n_B[3] < 60
+        ) {
+          next = window.applyPercentageModifier(
+            next,
+            30 * window.n_A_ActiveSkillLV,
+          );
+        }
+        if (window.n_A_WeaponType === 11 && window.SkillSearch(262)) {
+          const katar = window.SkillSearch(262);
+          next = window.applyPercentageModifier(next, 10 + 2 * katar);
+        }
+        next = window.applyPercentageModifier(next, ridingSizeBonus());
+        const previous = window.not_use_card;
+        window.not_use_card = 1;
+        try {
+          return originalApplyModifiers(next);
+        } finally {
+          window.not_use_card = previous;
+        }
+      };
+      applyCardfix.xroCardfix1000 = true;
+      window.ApplyModifiers = applyCardfix;
+    }
+
+    // 41. rnd(0 .. (VIT/20)^2) inclusive. El sim paraba en el cuadrado menos 1.
+    if (!window.ClickB_Enemy.xroVitDefInclusive) {
+      const originalClickBEnemy = window.ClickB_Enemy;
+      const clickBEnemy = function (...args) {
+        if (window.g_loadingData && window.n_IjyouSW && window.n_B_IJYOU) {
+          const formulario = document.forms.calcForm;
+          for (let indice = 0; indice <= 24; indice += 1) {
+            const control = formulario?.[`B_IJYOU${indice}`];
+            if (!control) {
+              continue;
+            }
+            if (control.type === "checkbox") {
+              control.checked = !!window.n_B_IJYOU[indice];
+            } else if ("value" in control) {
+              control.value = String(window.n_B_IJYOU[indice] ?? 0);
+            }
+          }
+        }
+        const result = originalClickBEnemy.apply(this, args);
+        if (window.PvP || !window.n_B) {
+          return result;
+        }
+        const vit = Number(window.n_B[7]) || 0;
+        const span = Math.floor(vit / 20) * Math.floor(vit / 20);
+        const maxDef = vit + span;
+        if (span > 1 && Number(window.n_B[24]) === maxDef - 1) {
+          window.n_B[24] = maxDef;
+          if (window.n_B_DEF2) {
+            window.n_B_DEF2[2] = window.n_B[23];
+            window.n_B_DEF2[0] = window.n_B[24];
+            window.n_B_DEF2[1] = Math.floor(
+              (Number(window.n_B[23]) + maxDef) / 2,
+            );
+          }
+        }
+        return result;
+      };
+      clickBEnemy.xroVitDefInclusive = true;
+      window.ClickB_Enemy = clickBEnemy;
     }
 
     // Hercules pre-re MO_EXTREMITYFIST:
@@ -6180,6 +7142,34 @@
     const ISSEN_SKILLS = new Set([405, 438]);
     const MUSICAL_SKILLS = new Set([199, 207]);
     const NO_SHIELD_ITEM = 305;
+    // URLIN corre antes del userscript: el peso del enlace (slot 977) se
+    // recupera aquí y calcShieldSkills lo escribe en SkillSubNum.
+    try {
+      const encoded = enlaceCodificado();
+      if (encoded && window.JSONCrush) {
+        const saved = JSON.parse(
+          window.JSONCrush.uncrush(window.atob(encoded)),
+        );
+        const savedSkill = Number(saved?.[243]);
+        const savedWeight = Number(saved?.[SAVE_SLOT.shieldWeight]) || 0;
+        if (
+          savedWeight > 0 &&
+          (savedSkill === 159 || savedSkill === 384 || savedSkill === 324)
+        ) {
+          window.XRO_shieldWeight = savedWeight;
+        }
+        const blessing = Number(saved?.[73]) || 0;
+        const blessingField = form.elements.namedItem("A2_Skill0");
+        if (blessing > 0 && blessingField) {
+          blessingField.value = String(blessing);
+          if (window.n_A_Buf2) {
+            window.n_A_Buf2[0] = blessing;
+          }
+        }
+      }
+    } catch (error) {
+      console.error("[XatiyaRO] No se pudo leer el peso del escudo.", error);
+    }
     // Hits negativos en skill_db: el |div| multiplica star crumbs / spheres.
     const NEGATIVE_HIT_MULT = {
       83: 8,
@@ -6363,15 +7353,86 @@
       return [minDmg, aveDmg, maxDmg][index] || aveDmg;
     }
 
+    // Mismo factor con el que StAllCalc pasa de ATK crudo a n_A_ATK_wo_atkRateBonus.
+    function statusAtkMultiplier() {
+      const rate = Number(window.n_tok?.[23]) || 0;
+      let factor = (100 + rate) / 100;
+      const skill = (id) => Number(window.SkillSearch(id)) || 0;
+      const buf2 = window.n_A_Buf2 || [];
+      const buf6 = window.n_A_Buf6 || [];
+      const buf7 = window.n_A_Buf7 || [];
+      if (skill(342)) {
+        factor *=
+          skill(380) <= 1 ? 1 : 1 + 0.02 * skill(342) * skill(380);
+      }
+      if (skill(256)) {
+        factor *= 1 + 0.05 * skill(256);
+      }
+      if (skill(12)) {
+        factor *= 1.32;
+      } else if (buf6[5]) {
+        factor *= 1.02 + 0.03 * Number(buf6[5]);
+      } else if (buf7[31]) {
+        factor *= 1.05;
+      }
+      if (buf2[19]) {
+        factor *= 2;
+      }
+      if (buf6[2]) {
+        factor *= 1.1;
+      }
+      if (buf6[22]) {
+        factor *= 0.75;
+      }
+      return factor - rate / 100;
+    }
+
+    function baseBeforeStatusMultiplier(shown, multiplier) {
+      const value = Math.floor(Number(shown) || 0);
+      if (!(multiplier > 0)) {
+        return value;
+      }
+      const start = Math.max(0, Math.floor(value / multiplier) - 1);
+      const end = Math.ceil((value + 1) / multiplier) + 1;
+      let raw = value;
+      for (let base = start; base <= end; base++) {
+        if (Math.floor(base * multiplier) === value) {
+          raw = base;
+        }
+      }
+      return raw;
+    }
+
+    // bonus bAtk del pet (Picky leal: +5). No es batk: en Hercules va al arma.
+    function petWeaponAtk() {
+      const list = window.n_A_PetBonus;
+      if (!Array.isArray(list)) {
+        return 0;
+      }
+      let flat = 0;
+      for (const bonus of list) {
+        if (Array.isArray(bonus) && Number(bonus[0]) === 17) {
+          flat += Number(bonus[1]) || 0;
+        }
+      }
+      return flat;
+    }
+
     function shieldBaseAtk() {
+      const multiplier = statusAtkMultiplier();
       let atk = Number(window.n_A_ATK_wo_atkRateBonus) || 0;
+      const petFlat = petWeaponAtk();
+      // 38. Quitar el bAtk del pet ya multiplicado dentro del ATK de estado.
+      if (petFlat > 0 && multiplier > 0) {
+        const raw = baseBeforeStatusMultiplier(atk, multiplier);
+        atk = Math.floor(Math.max(0, raw - petFlat) * multiplier);
+      }
       const provoke = Number(window.n_A_Buf2?.[8]) || 0;
       if (provoke) {
         atk += 0.05 * atk * provoke;
       }
-      if (window.SkillSearch(12)) {
-        atk += 0.32 * atk;
-      }
+      // 37. Auto Berserk (skill 12) ya va en n_A_ATK_wo_atkRateBonus.
+      // No repetir aquí el +32%: en la build linkeada pasaba el golpe de ~7300 a 9144.
       const blessingLike = Number(window.n_A_Buf6?.[5]) || 0;
       const gloom = Number(window.n_A_Buf7?.[31]) || 0;
       if (blessingLike && !gloom) {
@@ -6393,7 +7454,27 @@
       resetDamageSlots();
       clearCritUi();
 
-      const shieldWeight = Number(form.SkillSubNum?.value) || 0;
+      let shieldWeight = Number(form.SkillSubNum?.value) || 0;
+      if (shieldWeight <= 0) {
+        shieldWeight = Number(window.XRO_shieldWeight) || 0;
+      }
+      // 40. El enlace de Shield Boomerang deja SkillSubNum a 0. El sim
+      // vanilla, al elegir la skill, copia el peso del escudo (weight/10).
+      if (shieldWeight <= 0) {
+        const shieldId = Number(window.n_A_Equip?.[5]);
+        const shieldItem = window.Item?.j_Items?.items?.[shieldId];
+        const itemWeight = Number(shieldItem?.weight) || 0;
+        if (itemWeight > 0) {
+          shieldWeight = itemWeight / 10;
+        }
+      }
+      if (
+        shieldWeight > 0 &&
+        form.SkillSubNum &&
+        String(form.SkillSubNum.value) !== String(shieldWeight)
+      ) {
+        form.SkillSubNum.value = String(shieldWeight);
+      }
       const skillLv = Number(window.n_A_ActiveSkillLV) || 0;
       const refineBonus = 10 * (Number(window.n_A_LEFT_REFINE) || 0);
       let skillModifier2 = 1 + 0.3 * skillLv;
@@ -6541,9 +7622,6 @@
       } else if (buf6[5]) {
         f *= 1.02 + 0.03 * buf6[5];
       } else if (buf7[31]) {
-        f *= 1.05;
-      }
-      if (buf7[17]) {
         f *= 1.05;
       }
       if (buf2[19]) {
@@ -6829,14 +7907,35 @@
       row.style.display = "";
     }
 
+    function pintarDanoVisible() {
+      if (typeof window.myInnerHtml === "function" && window.InnStr) {
+        for (let index = 0; index < 3; index += 1) {
+          if (window.InnStr[index] != null) {
+            window.myInnerHtml("strID_" + index, window.InnStr[index], 0);
+          }
+        }
+      }
+      const celdaDef = document.getElementById("B_23");
+      const vitDef = window.n_B?.[23];
+      if (celdaDef && vitDef != null) {
+        const texto = celdaDef.textContent.trim();
+        if (!texto || texto === "undefined") {
+          celdaDef.textContent = String(vitDef);
+        }
+      }
+    }
+
     const originalCalcForScreenMax = window.calc;
     window.calc = function (...args) {
       screenMaxDamage = null;
-      const result = originalCalcForScreenMax.apply(this, args);
-      renderScreenMaxDamage();
-      window.XRO_renderRawAtk?.();
-      window.XRO_renderStatusExtras?.();
-      return result;
+      try {
+        return originalCalcForScreenMax.apply(this, args);
+      } finally {
+        pintarDanoVisible();
+        renderScreenMaxDamage();
+        window.XRO_renderRawAtk?.();
+        window.XRO_renderStatusExtras?.();
+      }
     };
 
     function fixSoulDestroyerFlat() {
@@ -7760,7 +8859,7 @@
       return result;
     };
 
-    const encodedState = window.location.hash.slice(1);
+    const encodedState = enlaceCodificado();
     if (encodedState && window.JSONCrush) {
       try {
         const data = JSON.parse(
@@ -8007,16 +9106,114 @@
     };
   }
 
-  // Changelog primero: visible antes de esperar datos de monstruos/ítems.
-  try {
-    addCaviChangelogAndCredit();
-  } catch (error) {
-    console.error(error);
+  function arrancarInterfaz() {
+    if (
+      typeof window.LoadLocal !== "function" ||
+      !document.getElementById("changelog")
+    ) {
+      window.setTimeout(arrancarInterfaz, 50);
+      return;
+    }
+    try {
+      fixDeleteLocalSave();
+    } catch (error) {
+      console.error(error);
+    }
   }
-  try {
-    fixDeleteLocalSave();
-  } catch (error) {
-    console.error(error);
-  }
+
+  arrancarInterfaz();
   addMonsters();
+
+  function fixAspdEdpYKatar() {
+    if (typeof window.StAllCalc !== "function" || typeof window.Etc === "undefined") {
+      window.setTimeout(fixAspdEdpYKatar, 50);
+      return;
+    }
+    if (window.__xatiyaAspdKatar) {
+      return;
+    }
+    window.__xatiyaAspdKatar = true;
+    patchRuneStrawberryCake();
+
+    const KATAR = 11;
+    const POCION_BERSERK = 3;
+    let aplicando = false;
+    const previo = window.StAllCalc;
+
+    function aspdDelCliente(valor) {
+      return Math.floor(Number(valor) + 0.1);
+    }
+
+    function mostrarAspdDeKatar() {
+      if (Number(window.n_A_WeaponType) !== KATAR) {
+        return;
+      }
+      const celda = document.getElementById("A_ASPD");
+      if (!celda) {
+        return;
+      }
+      const valor = Number(String(celda.textContent).trim().replace(",", "."));
+      if (!Number.isFinite(valor)) {
+        return;
+      }
+      const mostrado = aspdDelCliente(valor);
+      celda.textContent = String(mostrado);
+      const retraso = (200 - mostrado) / 50;
+      window.n_A_ASPD = retraso;
+      if (window.n_Delay) {
+        window.n_Delay[1] = Math.floor(retraso * 1000) / 1000;
+      }
+    }
+
+    window.StAllCalc = function (...args) {
+      if (aplicando) {
+        return previo.apply(this, args);
+      }
+
+      aplicando = true;
+      let resultado;
+      try {
+        resultado = previo.apply(this, args);
+      } finally {
+        aplicando = false;
+      }
+
+      const edp =
+        Number(window.SRV) >= 50 ? 0 : Number(window.SkillSearch(266)) || 0;
+      const pocion = document.calcForm && document.calcForm.A_SpeedPOT;
+      const actual = pocion
+        ? Number(pocion.value) || 0
+        : Number(window.n_A_Buf7 && window.n_A_Buf7[35]) || 0;
+      if (edp > 0 && actual !== POCION_BERSERK) {
+        const guardada = pocion ? pocion.value : String(actual);
+        if (pocion) {
+          pocion.value = String(POCION_BERSERK);
+        }
+        if (window.n_A_Buf7) {
+          window.n_A_Buf7[35] = POCION_BERSERK;
+        }
+        aplicando = true;
+        try {
+          resultado = previo.apply(this, args);
+        } finally {
+          aplicando = false;
+          if (pocion) {
+            pocion.value = guardada;
+          }
+          if (window.n_A_Buf7) {
+            window.n_A_Buf7[35] = Number(guardada) || 0;
+          }
+        }
+      }
+
+      mostrarAspdDeKatar();
+      return resultado;
+    };
+
+    if (typeof window.calc === "function") {
+      window.calc();
+    }
+  }
+
+  fixAspdEdpYKatar();
 })();
