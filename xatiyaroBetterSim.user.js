@@ -2,7 +2,7 @@
 // @name         XatiyaRO - BetterSim
 // @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
-// @version      0.3.0
+// @version      0.4.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
@@ -267,6 +267,21 @@
 //     en la primera pintada y la lealtad del pet.
 // 61. El enlace se aplaza sin descargar rocalc. Al declararse, URLIN queda
 //     guardada y la llamada de arranque no carga la build.
+// 62. Additional Effects → Temporary Card/Item active Effects: Pet Skill
+//     Bonus (petskillbonus Hercules pre-re) en los cuatro desplegables
+//     nativos (A8_Skill8–11 / n_TempEffects). ChonChon AGI+4, Steel
+//     ChonChon AGI/VIT+4, Picky STR+3, Rocker All Stats+1, Lunatic LUK+3,
+//     Deviruchi STR/AGI/DEX+6, Savage Babe VIT+4. Sin PecoPeco (movement)
+//     ni Smokie (Perfect Hide). Solo aparece la opción del pet seleccionado
+//     en Pets; se guarda con Buf8 como el resto de temporary effects.
+// 63. Al cambiar de pet, CalcAutobonuses ya no llama a Buf8SW completo (eso
+//     reconstruía Pets y Loyalty). Solo se refrescan A8_Skill8–11.
+// 64. HIT y FLEE del enemigo (B_21/B_22) ya no se pintan en rojo ni azul,
+//     esté o no definido el valor en el monstruo. El sim compara n_B (con
+//     +20/+75) contra n_B2 (valor crudo) y marcaba como "subido" algo que no
+//     es un debuff ni un buff.
+// 65. Versión 0.3.6. Load de una build guardada ya no deja todo a 1 cuando el
+//     filtro de región de enemigos excluye el monstruo 144 (ResetState/Bskill).
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
@@ -464,7 +479,7 @@
           mdef: 80,
           baseExp: 1400010,
           jobExp: 1010020,
-          hit: 151,
+          hit: 191,
           flee: 92,
           race: 0,
         },
@@ -481,6 +496,8 @@
           maxAtk: 3830,
           def: 22,
           mdef: 75,
+          hit: 278,
+          flee: 108,
           baseExp: 4008000,
           jobExp: 3808000,
         },
@@ -497,6 +514,8 @@
           maxAtk: 7000,
           def: 43,
           mdef: 50,
+          hit: 258,
+          flee: 188,
           baseExp: 2002000,
           jobExp: 3571000,
         },
@@ -513,6 +532,8 @@
           maxAtk: 8190,
           def: 29,
           mdef: 38,
+          hit: 270,
+          flee: 215,
           baseExp: 1601000,
           jobExp: 923000,
         },
@@ -529,6 +550,8 @@
           maxAtk: 4400,
           def: 32,
           mdef: 41,
+          hit: 156,
+          flee: 97,
           baseExp: 2100010,
           jobExp: 2100200,
         },
@@ -5810,6 +5833,294 @@
     removeStat20Food();
   }
 
+  // petskillbonus de Hercules pre-re → Temporary Card/Item active Effects.
+  function addPetSkillBonusSupport(itemData, form) {
+    if (
+      typeof window.CalcAutobonuses !== "function" ||
+      typeof window.IterateOverAllEquipBonuses !== "function" ||
+      typeof window.Item.GetItemBonuses !== "function"
+    ) {
+      throw new Error(
+        "[XatiyaRO] Could not find the Pet Skill Bonus helpers.",
+      );
+    }
+
+    const saveTemplate =
+      itemData[501] ||
+      itemData[512] ||
+      Object.values(itemData).find(
+        (item) => item && typeof item.script === "string",
+      );
+    if (!saveTemplate) {
+      throw new Error(
+        "[XatiyaRO] Could not find an item template for Pet Skill Bonus.",
+      );
+    }
+
+    // pet_db.conf PetScript petskillbonus(...). Un efecto por pet.
+    const petSkillBonuses = [
+      {
+        petId: 1011,
+        label: "ChonChon [AGI +4]",
+        script: "bonus bAgi,4;",
+      },
+      {
+        petId: 1042,
+        label: "Steel ChonChon [AGI/VIT +4]",
+        script: "bonus bAgi,4; bonus bVit,4;",
+      },
+      {
+        petId: 1049,
+        label: "Picky [STR +3]",
+        script: "bonus bStr,3;",
+      },
+      {
+        petId: 1052,
+        label: "Rocker [All Stats +1]",
+        script:
+          "bonus bStr,1; bonus bAgi,1; bonus bVit,1; " +
+          "bonus bInt,1; bonus bDex,1; bonus bLuk,1;",
+      },
+      {
+        petId: 1063,
+        label: "Lunatic [LUK +3]",
+        script: "bonus bLuk,3;",
+      },
+      {
+        petId: 1109,
+        label: "Deviruchi [STR/AGI/DEX +6]",
+        script: "bonus bStr,6; bonus bAgi,6; bonus bDex,6;",
+      },
+      {
+        petId: 1167,
+        label: "Savage Babe [VIT +4]",
+        script: "bonus bVit,4;",
+      },
+    ];
+
+    const petTempEntries = petSkillBonuses.map((entry) => {
+      const bonuses = window.Item.GetItemBonuses(
+        {
+          ...saveTemplate,
+          id: entry.petId,
+          name_japanese: entry.label,
+          script: entry.script,
+        },
+        undefined,
+      );
+      return {
+        petId: entry.petId,
+        label: entry.label,
+        // Tipo 500 = autobonus; CalcAutobonuses lo mete en n_TempEffects.
+        token: [500, entry.petId, bonuses],
+      };
+    });
+    const labelByPetId = new Map(
+      petTempEntries.map((entry) => [entry.petId, entry.label]),
+    );
+    const petIdSet = new Set(petTempEntries.map((entry) => entry.petId));
+
+    function selectedPetId() {
+      const petSelect = form.elements.namedItem("A8_Pet");
+      if (petSelect) {
+        return Number(petSelect.value) || 0;
+      }
+      return Number(window.n_A_Pet) || Number(window.n_A_Buf8?.[0]) || 0;
+    }
+
+    function activePetTempEntry() {
+      const petId = selectedPetId();
+      return petTempEntries.find((entry) => entry.petId === petId) || null;
+    }
+
+    function tempEffectPetId(encodedId) {
+      const value = Number(encodedId) || 0;
+      if (!value) {
+        return 0;
+      }
+      // Mismo decode que GetBonusesFromTemporaryEffects: (id - (id&15)) >> 4.
+      return (value - (value & 15)) >> 4;
+    }
+
+    function optionLabelForTempEffect(itemId, effectIndex) {
+      const petLabel = labelByPetId.get(Number(itemId));
+      if (petLabel) {
+        return petLabel;
+      }
+      const name =
+        typeof window.Item.GetItemCardPetAmmoName === "function"
+          ? window.Item.GetItemCardPetAmmoName(itemId)
+          : String(itemId);
+      return `${name} [Temporary Effect #${effectIndex + 1}]`;
+    }
+
+    function renamePetTempEffectOptions() {
+      for (const name of [
+        "A8_Skill8",
+        "A8_Skill9",
+        "A8_Skill10",
+        "A8_Skill11",
+      ]) {
+        const select = form.elements.namedItem(name);
+        if (!select || select.tagName !== "SELECT") {
+          continue;
+        }
+        for (const option of select.options) {
+          const petId = tempEffectPetId(option.value);
+          const label = labelByPetId.get(petId);
+          if (label) {
+            option.textContent = label;
+          }
+        }
+      }
+    }
+
+    // Solo A8_Skill8–11: no tocar EN800 (Pets) ni Loyalty.
+    function refreshTemporaryEffectSelects() {
+      if (!window.n_Skill8SW) {
+        return;
+      }
+      const tempEffects = window.n_TempEffects || {};
+      for (const skillIndex of [8, 9, 10, 11]) {
+        const select = form.elements.namedItem(`A8_Skill${skillIndex}`);
+        if (!select || select.tagName !== "SELECT") {
+          continue;
+        }
+        select.replaceChildren();
+        const none = document.createElement("option");
+        none.value = "0";
+        none.textContent = "(No Temporary Effect)";
+        select.append(none);
+
+        for (const itemId of Object.keys(tempEffects)) {
+          const effects = tempEffects[itemId];
+          if (!Array.isArray(effects)) {
+            continue;
+          }
+          for (let effectIndex = 0; effectIndex < effects.length; effectIndex++) {
+            const effect = effects[effectIndex];
+            if (!effect || effect.id == null) {
+              continue;
+            }
+            const option = document.createElement("option");
+            option.value = String(effect.id);
+            option.textContent = optionLabelForTempEffect(
+              itemId,
+              effectIndex,
+            );
+            select.append(option);
+          }
+        }
+
+        const saved = Number(window.n_A_Buf8?.[skillIndex]) || 0;
+        select.value = String(saved);
+        if (select.value !== String(saved)) {
+          select.value = "0";
+          if (Array.isArray(window.n_A_Buf8)) {
+            window.n_A_Buf8[skillIndex] = 0;
+          }
+        }
+      }
+      clearStalePetTempSelections();
+    }
+
+    function clearStalePetTempSelections() {
+      const active = activePetTempEntry();
+      const allowedPetId = active ? active.petId : 0;
+      if (!Array.isArray(window.n_A_Buf8)) {
+        return;
+      }
+      for (let index = 8; index <= 11; index++) {
+        const encoded = Number(window.n_A_Buf8[index]) || 0;
+        if (!encoded) {
+          continue;
+        }
+        const petId = tempEffectPetId(encoded);
+        if (petIdSet.has(petId) && petId !== allowedPetId) {
+          window.n_A_Buf8[index] = 0;
+          const select = form.elements.namedItem(`A8_Skill${index}`);
+          if (select) {
+            select.value = "0";
+          }
+        }
+      }
+    }
+
+    // Quitar la fila vieja bajo Food/Speed si quedó de 0.3.1.
+    document.getElementById("XRO_PetSkillBonusRow")?.remove();
+
+    const originalIterateOverAllEquipBonuses =
+      window.IterateOverAllEquipBonuses;
+    const originalCalcAutobonuses = window.CalcAutobonuses;
+    window.CalcAutobonuses = function (...args) {
+      // Solo durante CalcAutobonuses: no filtrar a StPlusCalc / ActiveSkill.
+      window.IterateOverAllEquipBonuses = function (
+        callback,
+        skipCards,
+        skipTemp,
+      ) {
+        const result = originalIterateOverAllEquipBonuses.call(
+          this,
+          callback,
+          skipCards,
+          skipTemp,
+        );
+        // Solo el petskillbonus del pet actualmente seleccionado.
+        const active = activePetTempEntry();
+        if (active) {
+          callback(active.token);
+        }
+        return result;
+      };
+
+      // CalcAutobonuses llama Buf8SW al cambiar n_TempEffects y reconstruye
+      // todo Additional Effects (Pets + Loyalty). Sustituir por un refresco
+      // solo de Temporary Card/Item.
+      const buf8DuringAuto = window.Buf8SW;
+      window.Buf8SW = function (...bufArgs) {
+        if (window.n_Skill8SW && Number(bufArgs[0]) === 1) {
+          refreshTemporaryEffectSelects();
+          return;
+        }
+        return buf8DuringAuto.apply(this, bufArgs);
+      };
+      try {
+        const result = originalCalcAutobonuses.apply(this, args);
+        clearStalePetTempSelections();
+        return result;
+      } finally {
+        window.Buf8SW = buf8DuringAuto;
+        window.IterateOverAllEquipBonuses =
+          originalIterateOverAllEquipBonuses;
+      }
+    };
+
+    if (typeof window.Buf8SW === "function") {
+      const originalBuf8SW = window.Buf8SW;
+      window.Buf8SW = function (...args) {
+        const result = originalBuf8SW.apply(this, args);
+        if (Number(args[0]) === 1) {
+          renamePetTempEffectOptions();
+          clearStalePetTempSelections();
+        }
+        return result;
+      };
+    }
+
+    // Primera pasada según el pet ya cargado en Buf8 / URL.
+    try {
+      window.CalcAutobonuses();
+    } catch (error) {
+      console.error(
+        "[XatiyaRO] CalcAutobonuses after Pet Skill Bonus inject failed.",
+        error,
+      );
+    }
+    if (window.n_Skill8SW) {
+      refreshTemporaryEffectSelects();
+    }
+  }
+
   function addCaviChangelogAndCredit() {
     if (!document.getElementById("XRO_TopColumns")) {
       montarColumnasDeCredito();
@@ -5875,7 +6186,7 @@
       ],
       [
         "Estados",
-        "Resistencias, debuffs, dificultad de instancia y reducción de daño recibido.",
+        "Resistencias, debuffs, dificultad de instancia, Pet Skill Bonus (Picky y demás) y reducción de daño recibido.",
       ],
       [
         "Pantalla",
@@ -6456,6 +6767,7 @@
     addManualElementalResistanceFix();
     addBattleGroundFoods(window.Item.j_Items.items, form);
     addWitchsCandySupport(window.Item.j_Items.items, form);
+    addPetSkillBonusSupport(window.Item.j_Items.items, form);
     addInstanceDifficultySupport(window.Item.j_Items.items, form);
     addPetLoyaltySupport(form);
     const replayData = dataFromLocationHash();
@@ -8780,6 +9092,25 @@
             : String(shown);
     }
 
+    // 0.3.5 (entrada 64): HIT/FLEE del enemigo sin color. El sim pinta en rojo
+    // n_B[21]/[22] (con +20/+75) porque los compara con n_B2 (valor crudo).
+    const originalCalcEnemyHitFleeColor = window.calc;
+    window.calc = function (...args) {
+      const result = originalCalcEnemyHitFleeColor.apply(this, args);
+      if (Array.isArray(window.n_B)) {
+        for (const [id, index] of [
+          ["B_21", 21],
+          ["B_22", 22],
+        ]) {
+          const cell = document.getElementById(id);
+          if (cell) {
+            cell.textContent = String(window.n_B[index]);
+          }
+        }
+      }
+      return result;
+    };
+
     const originalClickB_Enemy = window.ClickB_Enemy;
     window.ClickB_Enemy = function (...args) {
       const result = originalClickB_Enemy.apply(this, args);
@@ -9106,6 +9437,32 @@
     };
   }
 
+  // 65. ResetState fija B_Enemy=144 y Bskill() lee Monster[B_Enemy.value]. Si
+  // el filtro de región (ENEMY_SORT2) deja fuera ese monstruo, el select queda
+  // vacío, Bskill revienta y LoadLocal deja todo a 1. Se quita el filtro antes.
+  function fixResetStateEnemigo() {
+    if (typeof window.ResetState !== "function") {
+      return;
+    }
+    const originalResetState = window.ResetState;
+    window.ResetState = function (...args) {
+      const form = document.calcForm;
+      const enemigo = form && form.B_Enemy;
+      if (
+        enemigo &&
+        ![...enemigo.options].some((option) => option.value === "144")
+      ) {
+        if (form.ENEMY_SORT2) {
+          form.ENEMY_SORT2.value = "0";
+        }
+        if (typeof window.EnemySort === "function") {
+          window.EnemySort();
+        }
+      }
+      return originalResetState.apply(this, args);
+    };
+  }
+
   function arrancarInterfaz() {
     if (
       typeof window.LoadLocal !== "function" ||
@@ -9116,6 +9473,7 @@
     }
     try {
       fixDeleteLocalSave();
+      fixResetStateEnemigo();
     } catch (error) {
       console.error(error);
     }
