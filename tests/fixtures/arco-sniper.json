@@ -1,0 +1,157 @@
+{
+  "casos": [
+    {
+      "id": "double-bound",
+      "replay": "snip5.rrf",
+      "arma": "Double Bound +0",
+      "monstruo": "Blazer",
+      "skill": "0",
+      "nivel": "1",
+      "n": 23,
+      "min": 113,
+      "media": 120,
+      "max": 129,
+      "url": "https://www.xatiyaro.net/sim/#WzEoMjQsNzAtKDEtLDItLDI1LDEqMTczNiEsMTQyLjI0MygyNjgsMzA1LjI3OS4zMTEuMzE3LjMyNigzMjYpKjEwKjUsNiEhISEhISEhISEhISEhLDEoMjU5ISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhKSldISkpLDAnKDAoLDAsKScnJyooMTAsLSw5OS4nLAEuLSopKCchXw=="
+    },
+    {
+      "id": "double-bound-7",
+      "replay": "snip5.rrf",
+      "arma": "Double Bound +7",
+      "monstruo": "Blazer",
+      "skill": "0",
+      "nivel": "1",
+      "n": 15,
+      "min": 149,
+      "media": 155.1,
+      "max": 162,
+      "url": "https://www.xatiyaro.net/sim/#WzEpMjQsNzAuKTEuLDIuLDI1LDEtMTczNiw3ISwxNDInMjQzKTI2OCwzMDUnMjc5JzMxMSczMTcnMzI2KTMyNiotMTAtNSw2KCgoKCgoKCEnMSkyNTkoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKicwXSEqKicpMCwoISEpLDAsKicwJzAtKTEwLC4sOTkBLi0qKSgnIV8="
+    },
+    {
+      "id": "nepenthes",
+      "replay": "snip5.rrf",
+      "arma": "Nepenthes Bow +0",
+      "monstruo": "Blazer",
+      "skill": "0",
+      "nivel": "1",
+      "n": 11,
+      "min": 137,
+      "media": 141.9,
+      "max": 149,
+      "url": "https://www.xatiyaro.net/sim/#WzEqMjQsNyg5OSoxLS01LDEqMSgxNzQhMTQyLjI0MyoyNjgsMzA1LjI3OS4zMTEuMzE3LjMyNiozMjYsKScoMSgxJzEoNSw2LCEhISEhISEhISEhISExKjI1OSwhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISkpJzBdISkpKSkoKCgwLCknJyosKC0sOTksMi4sJwEuLSopKCchXw=="
+    },
+    {
+      "id": "composite-10",
+      "replay": "snip3.rrf",
+      "arma": "Composite Bow +10",
+      "monstruo": "Blazer",
+      "skill": "0",
+      "nivel": "1",
+      "n": 38,
+      "min": 110,
+      "media": 120.2,
+      "max": 132,
+      "url": "https://www.xatiyaro.net/sim/#WzEoMjQsNzBBKDFBLDJBLDJCMS4xNzBCMTApKSkpKi0xNDItMjQzKDI2OCwzMDUtMjc5LTMxMS0zMTctMzI2KDMyNiouMTAuQjYhISEhISEhISEtMSgyNTkhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEnKDEsOCwyNCxCMywxMSw0IS0wXSEqKionJygwKCwwLCksNDA4NSonJyctJywuKDEwLEEsOTlCNSwBQkEuLSopKCchXw=="
+    },
+    {
+      "id": "blitz-beat",
+      "replay": "snip5.rrf",
+      "arma": "Double Bound +7",
+      "monstruo": "Blazer",
+      "skill": "118",
+      "nivel": "5",
+      "n": 1,
+      "min": 850,
+      "media": 850,
+      "max": 850,
+      "url": "https://www.xatiyaro.net/sim/#WzEnMjQsNzBBJzFBLDJBLDI1LDEqMTczNiw3ISwxNDIuMjQzJzI2OCwzMDUuMjc5LjMxMS4zMTcuMzI2JzMyNi0qMTAqNSw2KCgoKCgoKCEnMTE4LDUnMjU5KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKC0uMF0hLS0nLDAsKCEhKScwKicxMCwtKSkpLiksQSw5OQFBLi0qKSgnIV8="
+    }
+  ],
+  "critico": {
+    "replay": "snip1.rrf",
+    "arma": "Frozen Bow +5",
+    "monstruo": "Ant Egg",
+    "skill": "272",
+    "nivel": "5",
+    "normal": {
+      "n": 20,
+      "min": 1356,
+      "max": 1438
+    },
+    "critico": {
+      "n": 3,
+      "dano": 1798
+    },
+    "url": "https://www.xatiyaro.net/sim/#WzEoMjQsNzAtKDEtLDItLDI1LDEqMTczMSw1LDQwNDkuKScxNDInMjQzKDI2OCwzMDUnMjc5JzMxMSczMTcnMzI2KDMyNi4qMTAqNSw2ISEhISEhISEhISEhKDI3Miw1KDE0ISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEpXSEuLiknKDAsKCwwLCknMCooMTAsLSw5OS4pKQEuLSopKCchXw=="
+  },
+  "sharpShooting": [
+    {
+      "replay": "snip8.rrf",
+      "arma": "Nepenthes Bow +0",
+      "flecha": "Crystal Arrow",
+      "bufos": "Bendición 10, Impositio 5, Improve Concentration 10 y True Sight 10",
+      "monstruo": "Ant Egg",
+      "skill": "272",
+      "nivel": "5",
+      "normal": {
+        "n": 20,
+        "min": 2387,
+        "max": 2504
+      },
+      "formula": {
+        "min": 2383,
+        "max": 2507
+      },
+      "critico": {
+        "n": 10,
+        "dano": 3142
+      },
+      "url": "https://www.xatiyaro.net/sim/#WzEsJzI0LDcnLiosLjIsLjJBMSwqKjc0IUI0LDE0Mi0yNDMsJzI2OCwzMDUtMjc5LTMxMS0zMTctMzI2LCczMjYtQyoqKionQTYsMSohMSonQSgoKCgoKCgoQ0IyNzIsQSo0LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCghKTBdIUNDQjAsKCEhQicqJzEtLCkuOTksQTUsQiknQykpAUNCQS4tKikoJyFf"
+    },
+    {
+      "replay": "snip9.rrf",
+      "arma": "Nepenthes Bow +0",
+      "flecha": "Crystal Arrow",
+      "bufos": "True Sight 10",
+      "monstruo": "Ant Egg",
+      "skill": "272",
+      "nivel": "5",
+      "normal": {
+        "n": 21,
+        "min": 1683,
+        "max": 1791
+      },
+      "formula": {
+        "min": 1666,
+        "max": 1791
+      },
+      "critico": {
+        "n": 8,
+        "dano": 2246
+      },
+      "url": "https://www.xatiyaro.net/sim/#WzEtMjQsNyk5OS0xLi41LDEtMSkxNzQhKTQsMTQyQTI0My0yNjgsMzA1QTI3OUEzMTFBMzE3QTMyNi0zMjYsKikxKTEnMSk1LDYsMSgoKCgoKCghKTI3Miw1LTE0LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgqJzBdISoqJykpKCEhKTAsKicnJy0sKS4sOTksMkEsJwFBLi0qKSgnIV8="
+    },
+    {
+      "replay": "snip10.rrf",
+      "arma": "Nepenthes Bow +0",
+      "flecha": "Arrow",
+      "bufos": "True Sight 10",
+      "monstruo": "Ant Egg",
+      "skill": "272",
+      "nivel": "5",
+      "normal": {
+        "n": 24,
+        "min": 1670,
+        "max": 1770
+      },
+      "formula": {
+        "min": 1666,
+        "max": 1770
+      },
+      "critico": {
+        "n": 6,
+        "dano": 2218
+      },
+      "url": "https://www.xatiyaro.net/sim/#WzEtMjQsNyk5OS0xLi41LDEtMSkxNzQhJzE0MkEyNDMtMjY4LDMwNUEyNzlBMzExQTMxN0EzMjYtMzI2LCopMSkxJzEpNSw2LDEoKCgoKCgoISkyNzIsNS0xNCwoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKicwXSEqKicpKSghISkwLConJyctLCkuLDk5LDJBLCcBQS4tKikoJyFf"
+    }
+  ]
+}

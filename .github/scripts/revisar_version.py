@@ -15,6 +15,7 @@ from pathlib import Path
 RAIZ = Path(os.environ.get("RAIZ", Path.cwd()))
 VERSION = re.compile(r"^//\s*@version\s+(\S+)\s*$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+CONSTANTE = re.compile(r'^\s*const VERSION_DEL_SCRIPT = "([^"]*)";\s*$', re.M)
 
 
 def versiones_de(texto: str) -> list[str]:
@@ -69,6 +70,11 @@ def revisar_par(relativo: str, nuevo: str, anterior: str | None, fallos: list[st
     destino = parsear(encontradas[0])
     if destino is None:
         fallos.append(f"{relativo}: @version {encontradas[0]} no es major.minor.patch")
+        return
+    if CONSTANTE.findall(nuevo) != [encontradas[0]]:
+        fallos.append(
+            f"{relativo}: VERSION_DEL_SCRIPT tiene que ser igual que @version ({encontradas[0]})"
+        )
         return
     if anterior is None:
         print(f"{relativo}: archivo nuevo, versión {encontradas[0]}")

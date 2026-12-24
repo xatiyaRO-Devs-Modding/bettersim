@@ -2,7 +2,7 @@
 // @name         XatiyaRO - BetterSim
 // @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
-// @version      0.4.0
+// @version      0.5.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
@@ -282,11 +282,56 @@
 //     es un debuff ni un buff.
 // 65. Versión 0.3.6. Load de una build guardada ya no deja todo a 1 cuando el
 //     filtro de región de enemigos excluye el monstruo 144 (ResetState/Bskill).
+// 66. Versión 0.4.1. Monstruos: añade Brasilis (Dungeon y Field) y Dewata
+//     (Field, Cave y Volcano), con los MVP Boitata y Leak. Son 13 monstruos
+//     nuevos y 5 que el sim ya tenía.
+// 67. Sharp Shooting (272, "Focused Arrow Strike" en el servidor): el crítico
+//     partía del ATK normal (tirada del arma y flecha-1). En Hercules pre-re
+//     (battle_calc_base_damage2, flag&1) el crítico usa el ATK máximo del arma
+//     y la flecha entera; solo varía el over-refine. Replay snip1.rrf: los tres
+//     críticos hacen 1798 y el sim daba 1685~1793.
+// 68. Arcos: base de daño como battle_calc_base_damage2. Impositio va dentro
+//     del ATK del arma (que se multiplica por sí mismo pasado 100), el crítico
+//     también usa ese máximo, y True Sight se aplica tras redondear el ratio.
+//     Replays snip8, snip9 y snip10.rrf: críticos 3142, 2246 y 2218 (el sim
+//     daba 2967, 2219 y 2192) y los 71 golpes normales caen en valores posibles.
+// 69. Versión 0.5.0. El título del Cavi Changelog muestra la versión del script. Con @grant
+//     none se repite en VERSION_DEL_SCRIPT, que tiene que ser igual que
+//     @version (lo comprueban el CI y tests/version-changelog.spec.mjs).
+// 70. Asura Strike: la base sale de battle_calc_base_damage2. Entran el ATK%
+//     (sobre batk + arma + over-refine), el over-refine como tirada y
+//     Impositio en el arma, con el mínimo por DEX. Se suma Demon Bane y se
+//     quitan las esferas y el segundo Provoke. Corrige el punto 13. El sim daba
+//     un único valor, entre un 9% y un 17% corto. Replays asuraNavidad.rrf y
+//     "Satan compe MVP 2025-2-23.rrf": 49 de 50 golpes caen en el mín/máx; el
+//     otro es la mitad exacta de uno posible (Assumptio puesto fuera de vista).
+// 71. Asura Strike suma Iron Hand (+3 por nivel) sin arma o con knuckle.
+//     Hercules lo mete en battle_calc_masteryfix antes de salir para Asura.
+//     Replay asura1.rrf, sin arma: 26782 y el sim daba 26752.
+// 72. Monstruos: los cuatro Slave Incarnation (Angel, Golem, Human y Spirit) en
+//     Dimensional Crack, con los datos de @mi 1922 a 1925. Son los que invoca
+//     Satan Morroc: 1.200.000 HP y ATK 16000. Los Incarnation of Morroc que ya
+//     traía el sim (491 a 494) son los normales y siguen en la región.
+// 73. Quve (325 en el sim, 1508 en el servidor) con los datos de @mi: nivel
+//     40, HP 4559, Small y el resto de stats. El sim traía los antiguos (nivel
+//     24, Medium) y Estin, que solo pega completo en Small, daba 1.
+//     Seis golpes de los replays de Halloween, de 2199 a 2954, caen en rango.
+// 74. Parche 121 del cliente (Christmas 2026 Headgear Box): Azure Oath, Cat Ear
+//     Receivers y su set con los Wavelength Visors, Horns of Aries, Surveyor's
+//     Binoculars, Appraiser's Shades, Little Fox Guardian y cinco costumes
+//     estéticos. Los efectos salen del texto del ítem y no están medidos en el
+//     servidor. Supuestos: los % de daño de estos ítems y de los visores se
+//     suman entre sí y van al final; los tramos se redondean hacia abajo; el
+//     Crit de Azure Oath es 1 + LUK/3 + equipo; la resistencia de Cat Ear
+//     Receivers es solo la del equipo, incluida la de su set.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
 (() => {
   "use strict";
+
+  // Cambiar junto con @version.
+  const VERSION_DEL_SCRIPT = "0.5.0";
 
   // El sim aplica el hash en URLIN, antes de que existan los slots nuevos.
   // La barra no se toca: se guarda una copia y se aplaza esa llamada.
@@ -1558,6 +1603,495 @@
         },
       ],
     },
+    {
+      name: "Brasilis Dungeon",
+      monsters: [
+        {
+          name: "Piranha",
+          level: 75,
+          hp: 4522,
+          vit: 30,
+          agi: 45,
+          int: 30,
+          dex: 66,
+          luk: 35,
+          minAtk: 182,
+          maxAtk: 223,
+          def: 2,
+          mdef: 10,
+          baseExp: 8990,
+          jobExp: 10230,
+          hit: 141,
+          flee: 120,
+          race: 5,
+          element: 13,
+          size: 1,
+        },
+        {
+          name: "Iara",
+          level: 79,
+          hp: 5890,
+          vit: 31,
+          agi: 14,
+          int: 60,
+          dex: 69,
+          luk: 20,
+          minAtk: 171,
+          maxAtk: 270,
+          def: 0,
+          mdef: 39,
+          baseExp: 10700,
+          jobExp: 8300,
+          hit: 148,
+          flee: 93,
+          race: 5,
+          element: 13,
+          size: 1,
+        },
+        {
+          name: "Boitata",
+          isMVP: true,
+          level: 93,
+          hp: 1283990,
+          vit: 30,
+          agi: 99,
+          int: 109,
+          dex: 100,
+          luk: 90,
+          minAtk: 1060,
+          maxAtk: 2022,
+          def: 32,
+          mdef: 66,
+          baseExp: 742880,
+          jobExp: 779500,
+          hit: 193,
+          flee: 192,
+          race: 2,
+          element: 33,
+          size: 2,
+        },
+      ],
+    },
+    {
+      name: "Brasilis Field",
+      monsters: [
+        {
+          name: "Headless Mule",
+          level: 90,
+          hp: 6620,
+          vit: 50,
+          agi: 51,
+          int: 35,
+          dex: 67,
+          luk: 20,
+          minAtk: 210,
+          maxAtk: 267,
+          def: 7,
+          mdef: 27,
+          baseExp: 10110,
+          jobExp: 11200,
+          hit: 147,
+          flee: 131,
+          race: 6,
+          element: 33,
+          size: 2,
+        },
+        {
+          name: "Jaguar",
+          level: 71,
+          hp: 3914,
+          vit: 40,
+          agi: 40,
+          int: 5,
+          dex: 59,
+          luk: 5,
+          minAtk: 192,
+          maxAtk: 234,
+          def: 9,
+          mdef: 12,
+          baseExp: 7200,
+          jobExp: 5120,
+          hit: 130,
+          flee: 101,
+          race: 2,
+          element: 22,
+          size: 1,
+        },
+        {
+          name: "Toucan",
+          level: 70,
+          hp: 3640,
+          vit: 40,
+          agi: 14,
+          int: 35,
+          dex: 44,
+          luk: 10,
+          minAtk: 166,
+          maxAtk: 201,
+          def: 3,
+          mdef: 10,
+          baseExp: 6590,
+          jobExp: 5440,
+          hit: 114,
+          flee: 84,
+          race: 2,
+          element: 43,
+          size: 0,
+        },
+        {
+          name: "Curupira",
+          level: 68,
+          hp: 3096,
+          vit: 38,
+          agi: 23,
+          int: 20,
+          dex: 45,
+          luk: 10,
+          minAtk: 140,
+          maxAtk: 175,
+          def: 9,
+          mdef: 10,
+          baseExp: 6220,
+          jobExp: 4500,
+          hit: 113,
+          flee: 91,
+          race: 6,
+          element: 21,
+          size: 1,
+        },
+      ],
+    },
+    {
+      name: "Dewata Field",
+      monsters: [
+        {
+          name: "Alnoldi",
+          level: 80,
+          hp: 15200,
+          vit: 34,
+          agi: 32,
+          int: 61,
+          dex: 115,
+          luk: 30,
+          minAtk: 1500,
+          maxAtk: 2044,
+          def: 48,
+          mdef: 14,
+          baseExp: 87800,
+          jobExp: 63530,
+          hit: 195,
+          flee: 112,
+          race: 3,
+          element: 21,
+          size: 1,
+        },
+        {
+          name: "Cendrawasih",
+          level: 84,
+          hp: 18220,
+          vit: 51,
+          agi: 77,
+          int: 58,
+          dex: 92,
+          luk: 45,
+          minAtk: 1200,
+          maxAtk: 1840,
+          def: 17,
+          mdef: 33,
+          baseExp: 120500,
+          jobExp: 81000,
+          hit: 176,
+          flee: 161,
+          race: 8,
+          element: 31,
+          size: 1,
+        },
+        {
+          name: "Argiope",
+          level: 41,
+          hp: 4382,
+          vit: 31,
+          agi: 41,
+          int: 10,
+          dex: 56,
+          luk: 30,
+          minAtk: 395,
+          maxAtk: 480,
+          def: 30,
+          mdef: 0,
+          baseExp: 17970,
+          jobExp: 8490,
+          hit: 97,
+          flee: 82,
+          race: 4,
+          element: 51,
+          size: 2,
+        },
+      ],
+    },
+    {
+      name: "Dewata Cave",
+      monsters: [
+        {
+          name: "Banaspaty",
+          level: 85,
+          hp: 34680,
+          vit: 35,
+          agi: 78,
+          int: 77,
+          dex: 79,
+          luk: 20,
+          minAtk: 1666,
+          maxAtk: 3609,
+          def: 70,
+          mdef: 50,
+          baseExp: 98000,
+          jobExp: 156880,
+          hit: 164,
+          flee: 163,
+          race: 0,
+          element: 33,
+          size: 0,
+        },
+        {
+          name: "Butoijo",
+          level: 88,
+          hp: 37524,
+          vit: 30,
+          agi: 65,
+          int: 30,
+          dex: 106,
+          luk: 44,
+          minAtk: 2000,
+          maxAtk: 3300,
+          def: 55,
+          mdef: 32,
+          baseExp: 170000,
+          jobExp: 87520,
+          hit: 194,
+          flee: 153,
+          race: 6,
+          element: 32,
+          size: 2,
+        },
+        {
+          name: "Am Mut",
+          level: 61,
+          hp: 12099,
+          vit: 40,
+          agi: 65,
+          int: 35,
+          dex: 83,
+          luk: 45,
+          minAtk: 1040,
+          maxAtk: 1121,
+          def: 50,
+          mdef: 10,
+          baseExp: 77090,
+          jobExp: 26900,
+          hit: 144,
+          flee: 126,
+          race: 6,
+          element: 71,
+          size: 0,
+        },
+        {
+          name: "Gajomart",
+          level: 63,
+          hp: 13669,
+          vit: 10,
+          agi: 34,
+          int: 5,
+          dex: 75,
+          luk: 140,
+          minAtk: 917,
+          maxAtk: 950,
+          def: 85,
+          mdef: 50,
+          baseExp: 66250,
+          jobExp: 29000,
+          hit: 138,
+          flee: 97,
+          race: 0,
+          element: 34,
+          size: 0,
+        },
+      ],
+    },
+    {
+      name: "Dewata Volcano",
+      monsters: [
+        {
+          name: "Leak",
+          isMVP: true,
+          level: 94,
+          hp: 866000,
+          vit: 35,
+          agi: 125,
+          int: 105,
+          dex: 146,
+          luk: 55,
+          minAtk: 3723,
+          maxAtk: 5007,
+          def: 50,
+          mdef: 38,
+          baseExp: 33562000,
+          jobExp: 3126020,
+          hit: 240,
+          flee: 219,
+          race: 6,
+          element: 72,
+          size: 2,
+        },
+        {
+          name: "Comodo",
+          level: 81,
+          hp: 54002,
+          vit: 35,
+          agi: 52,
+          int: 20,
+          dex: 94,
+          luk: 128,
+          minAtk: 1727,
+          maxAtk: 2569,
+          def: 40,
+          mdef: 55,
+          baseExp: 200000,
+          jobExp: 161100,
+          hit: 175,
+          flee: 133,
+          race: 2,
+          element: 53,
+          size: 1,
+        },
+        {
+          name: "Ancient Worm",
+          level: 67,
+          hp: 22598,
+          vit: 56,
+          agi: 35,
+          int: 55,
+          dex: 31,
+          luk: 72,
+          minAtk: 948,
+          maxAtk: 1115,
+          def: 35,
+          mdef: 30,
+          baseExp: 81740,
+          jobExp: 37820,
+          hit: 148,
+          flee: 102,
+          race: 4,
+          element: 51,
+          size: 2,
+        },
+        {
+          name: "Gullinbursti",
+          level: 62,
+          hp: 21331,
+          vit: 60,
+          agi: 35,
+          int: 11,
+          dex: 70,
+          luk: 45,
+          minAtk: 699,
+          maxAtk: 1431,
+          def: 10,
+          mdef: 15,
+          baseExp: 58140,
+          jobExp: 23760,
+          hit: 132,
+          flee: 87,
+          race: 2,
+          element: 22,
+          size: 2,
+        },
+      ],
+    },
+    // Los que invoca Satan Morroc (clases 1922 a 1925). Van los últimos para no
+    // mover los ids de los enlaces guardados.
+    {
+      name: "Dimensional Crack",
+      isMVP: true,
+      monsters: [
+        {
+          name: "Slave Incarnation (Angel)",
+          level: 97,
+          hp: 1200000,
+          vit: 30,
+          agi: 152,
+          int: 180,
+          dex: 186,
+          luk: 70,
+          minAtk: 16000,
+          maxAtk: 16001,
+          def: 20,
+          mdef: 35,
+          baseExp: 0,
+          jobExp: 0,
+          race: 8,
+          element: 71,
+          size: 2,
+        },
+        {
+          name: "Slave Incarnation (Golem)",
+          level: 97,
+          hp: 1200000,
+          vit: 20,
+          agi: 83,
+          int: 10,
+          dex: 166,
+          luk: 50,
+          minAtk: 16000,
+          maxAtk: 16001,
+          def: 20,
+          mdef: 5,
+          baseExp: 0,
+          jobExp: 0,
+          race: 6,
+          element: 73,
+          size: 1,
+        },
+        {
+          name: "Slave Incarnation (Human)",
+          level: 96,
+          hp: 1200000,
+          vit: 20,
+          agi: 200,
+          int: 60,
+          dex: 100,
+          luk: 37,
+          minAtk: 16000,
+          maxAtk: 16001,
+          def: 15,
+          mdef: 37,
+          baseExp: 0,
+          jobExp: 0,
+          race: 6,
+          element: 93,
+          size: 1,
+        },
+        {
+          name: "Slave Incarnation (Spirit)",
+          level: 98,
+          hp: 1200000,
+          vit: 30,
+          agi: 60,
+          int: 220,
+          dex: 125,
+          luk: 20,
+          minAtk: 16000,
+          maxAtk: 16001,
+          def: 18,
+          mdef: 54,
+          baseExp: 0,
+          jobExp: 0,
+          race: 6,
+          element: 83,
+          size: 1,
+        },
+      ],
+    },
   ];
 
   const detailedMonsterDefinitions = new Map(
@@ -1567,6 +2101,64 @@
         .map((monster) => [monster.name, monster]),
     ),
   );
+
+  // Monstruos que el sim ya trae con datos antiguos. Se corrigen en su sitio:
+  // el id va en los enlaces guardados.
+  const monsterCorrections = [
+    {
+      name: "Quve",
+      level: 40,
+      hp: 4559,
+      vit: 24,
+      agi: 61,
+      int: 19,
+      dex: 37,
+      luk: 24,
+      minAtk: 299,
+      maxAtk: 469,
+      def: 12,
+      mdef: 12,
+      baseExp: 4140,
+      jobExp: 3060,
+      race: 1,
+      element: 91,
+      size: 0,
+    },
+  ];
+
+  function correctMonsters(monsters) {
+    for (const fix of monsterCorrections) {
+      const monster = monsters.find((row) => row?.[1] === fix.name);
+      if (!monster) {
+        console.error(`[XatiyaRO] Could not find monster ${fix.name}.`);
+        continue;
+      }
+      const values = [
+        fix.race,
+        fix.element,
+        fix.size,
+        fix.level,
+        fix.hp,
+        fix.vit,
+        fix.agi,
+        fix.int,
+        fix.dex,
+        fix.luk,
+        fix.minAtk,
+        fix.maxAtk,
+        fix.def,
+        fix.mdef,
+        fix.baseExp,
+        fix.jobExp,
+      ];
+      values.forEach((value, i) => {
+        monster[i + 2] = value;
+      });
+      // Flee para el 95 % y hit para el 100 %, como el resto de la tabla.
+      monster[21] = fix.level + fix.agi + 20;
+      monster[22] = fix.level + fix.dex + 75;
+    }
+  }
 
   const underworldBonusItems = [
     { id: 28048, reduction: 50 },
@@ -1904,6 +2496,61 @@
           "bonus bInt,3; bonus bDex,3; " +
           "bonus2 bSkillAtk,MG_SOULSTRIKE,20;",
       },
+      // Parche 121. Peso en décimas, como en los ítems del sim.
+      {
+        id: 30317,
+        name: "Horns of Aries",
+        locations: equipmentSlots.middle,
+        slots: 1,
+        weight: 100,
+        level: 0,
+        defence: 0,
+        jobs: allJobs,
+        ownScript: true,
+        note:
+          "For every 15 base STR (base DEX for bows, firearms, instruments and whips), restores 6% of the damage lost to the weapon's size penalty, up to 36%. For every 33 base INT, minimum MATK gains 4% of the gap to maximum MATK, up to 12%. From the item text; not verified on the server.",
+        script: "bonus bAtkRate,3; bonus bMatkRate,3;",
+      },
+      {
+        id: 30318,
+        name: "Surveyor's Binoculars",
+        locations: equipmentSlots.middle,
+        slots: 1,
+        weight: 100,
+        level: 0,
+        defence: 0,
+        jobs: allJobs,
+        ownScript: true,
+        script: "bonus bDex,1;",
+      },
+      {
+        id: 30319,
+        name: "Cat Ear Receivers",
+        locations: equipmentSlots.upper,
+        slots: 1,
+        weight: 200,
+        level: 50,
+        defence: 3,
+        jobs: allJobs,
+        ownScript: true,
+        note:
+          "For every 10% equipment resistance to the target's property, physical and magical damage +2%, up to 1% per refine. With a Wavelength Visor: 2% resistance to its element per refine, and +4% damage of that element per 2 refines. Resistance typed in Additional Effects does not count. From the item text; not verified on the server.",
+        script: "bonus bDex,3;",
+      },
+      {
+        id: 30320,
+        name: "Azure Oath",
+        locations: equipmentSlots.upper,
+        slots: 1,
+        weight: 300,
+        level: 50,
+        defence: 4,
+        jobs: allJobs,
+        ownScript: true,
+        note:
+          "For every 3 Crit from LUK and equipment (before the katar bonus), basic attacks and noncritical skill hits deal +1% physical damage, up to 3% per refine. Crit from skills, buffs or Additional Effects does not count. From the item text; not verified on the server.",
+        script: "bonus bCritical,getrefine();",
+      },
       {
         id: 29544,
         name: "Sigrun's Wings",
@@ -2097,6 +2744,58 @@
         script: "bonus2 bResEff,Eff_Bleeding,1000;",
       },
       {
+        id: 30315,
+        name: "Costume: Appraiser's Shades",
+        locations: costumeSlots.middle,
+        note:
+          "For every 11 hard DEF of the target, +1% damage on physical attacks that use the weapon or ammunition property (not Asura Strike, shield skills, Holy Cross, Acid Terror and the like). For every 11 hard MDEF, +1% magical damage. From the item text; not verified on the server.",
+        script: "",
+      },
+      {
+        id: 30316,
+        name: "Costume: Little Fox Guardian",
+        locations: costumeSlots.lower,
+        level: 50,
+        note:
+          "Fox's Vigil (30% less damage from monsters for 0.6 seconds after being hit) is not calculated.",
+        script: "bonus bBaseAtk,5; bonus bMatk,5; bonus bMaxHP,300;",
+      },
+      {
+        id: 30321,
+        name: "Costume: Jerboa Ears",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30322,
+        name: "Costume: Cool Cat Nap",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper and middle costume. No combat bonus.",
+      },
+      {
+        id: 30323,
+        name: "Costume: Honey Blonde Braid",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30324,
+        name: "Costume: Aurora Waves",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
+        id: 30325,
+        name: "Costume: One More Acorn",
+        locations: costumeSlots.upper,
+        script: "",
+        note: "Upper costume. No combat bonus.",
+      },
+      {
         id: 30310,
         name: "Costume: Cat Eyes",
         locations: costumeSlots.middle,
@@ -2180,12 +2879,17 @@
     }
 
     for (const definition of headgearDefinitions) {
-      addItemRecord(
+      const item = addItemRecord(
         definition,
         definition.locations,
         definition.jobs,
         false,
       );
+      // Parte del efecto se calcula aquí: si el sim añade el ítem con su
+      // propio script, el nuestro lo sustituye para no contarlo dos veces.
+      if (definition.ownScript) {
+        item.script = definition.script;
+      }
     }
     for (const definition of costumeDefinitions) {
       const item = addItemRecord(
@@ -2365,7 +3069,16 @@
     const lowerCostumeSelect = costumeFields.find(
       (field) => field.slotName === "lower",
     ).select;
+    const upperCostumeSelect = costumeFields.find(
+      (field) => field.slotName === "upper",
+    ).select;
     function syncCostumeSlotRestrictions() {
+      // Cool Cat Nap ocupa upper y middle.
+      const coolCatNapSelected = Number(upperCostumeSelect.value) === 30322;
+      if (coolCatNapSelected) {
+        middleCostumeSelect.value = "0";
+      }
+      middleCostumeSelect.disabled = coolCatNapSelected;
       const scratchingCatSelected =
         Number(middleCostumeSelect.value) === 30267;
       if (scratchingCatSelected) {
@@ -2470,6 +3183,14 @@
           }
           if (selectedAccessoryIds.includes(28060)) {
             script += " bonus bAtkRate,5;";
+          }
+        }
+        if (id === 30319 && Number(form.A_head1.value) === id && refine > 0) {
+          const element = wavelengthVisorElements.get(
+            Number(middleCostumeSelect.value),
+          );
+          if (element !== undefined) {
+            script += ` bonus2 bSubEle,${element},${2 * refine};`;
           }
         }
         if (id === 30287) {
@@ -2630,9 +3351,62 @@
       }
     }
 
+    // Horns of Aries. calc() lee m_WeaponSize después de StAllCalc, así que la
+    // tabla se ajusta aquí, siempre desde los valores originales.
+    const originalWeaponSizes = window.Etc.m_WeaponSize.map((row) => [...row]);
+    // Arco, instrumento, látigo y armas de fuego.
+    const dexWeaponTypes = new Set([10, 14, 15, 17, 18, 19, 20, 21]);
+    function applyHornsOfAriesSizePenalty() {
+      const equipped = Number(form.A_head2.value) === 30317;
+      const restored = (stat) =>
+        equipped ? Math.min(36, 6 * Math.floor((Number(stat) || 0) / 15)) : 0;
+      const byStr = restored(form.A_STR.value);
+      const byDex = restored(form.A_DEX.value);
+      originalWeaponSizes.forEach((row, weaponType) => {
+        const percent = dexWeaponTypes.has(weaponType) ? byDex : byStr;
+        row.forEach((rate, size) => {
+          window.Etc.m_WeaponSize[weaponType][size] =
+            Math.round(100 * rate * 100 + (1 - rate) * 100 * percent) / 10000;
+        });
+      });
+    }
+
+    function raiseHornsOfAriesMinimumMatk() {
+      if (Number(form.A_head2.value) !== 30317) {
+        return;
+      }
+      const percent = Math.min(
+        12,
+        4 * Math.floor((Number(form.A_INT.value) || 0) / 33),
+      );
+      if (percent <= 0) {
+        return;
+      }
+      // El sim guarda el máximo menos 1 cuando mínimo y máximo difieren.
+      for (const matk of [window.n_A_MATK, window.BK_n_A_MATK]) {
+        if (!Array.isArray(matk) || matk[0] === matk[2]) {
+          continue;
+        }
+        matk[0] += Math.floor(((matk[2] + 1 - matk[0]) * percent) / 100);
+        matk[1] = (matk[0] + matk[2]) / 2;
+      }
+      const [minimum, , maximum] = window.n_A_MATK;
+      if (minimum !== maximum) {
+        window.myInnerHtml("A_MATK", `${minimum}~${maximum + 1}`, 0);
+      }
+    }
+
+    const originalStAllCalc = window.StAllCalc;
+    window.StAllCalc = function (...args) {
+      const result = originalStAllCalc.apply(this, args);
+      raiseHornsOfAriesMinimumMatk();
+      return result;
+    };
+
     const originalCalcEquipmentBonuses = window.CalcEquipmentBonuses;
     window.CalcEquipmentBonuses = function (...args) {
       updateHeadgearScripts();
+      applyHornsOfAriesSizePenalty();
       const result = originalCalcEquipmentBonuses.apply(this, args);
       appendCursedTargetDamageBonus();
       appendCostumeBonuses();
@@ -2731,10 +3505,85 @@
       return 5;
     }
 
-    costumePhysicalDamagePercent = wavelengthVisorBonusPercent;
+    function headRefine() {
+      return Number(form.A_HEAD_REFINE.value) || 0;
+    }
 
-    function applyCostumeDamagePercent(damage, extraPercent) {
-      const percent = wavelengthVisorBonusPercent() + extraPercent;
+    // Solo equipo, cartas incluidas: ni buffs ni Additional Effects.
+    function sumEquipmentBonuses(callback) {
+      window.IterateOverAllEquipBonuses(callback, false, true);
+    }
+
+    function catEarReceiversBonusPercent() {
+      if (Number(form.A_head1.value) !== 30319) {
+        return 0;
+      }
+      const refine = headRefine();
+      const targetElement = Math.floor(Number(window.n_B[3]) / 10);
+      const resistances = {};
+      sumEquipmentBonuses((bonus) => {
+        if (bonus[0] === 51) {
+          window.Etc.SetPlusValueByElement(resistances, bonus[1], bonus[2]);
+        }
+      });
+      const resistance =
+        Number(window.Etc.GetValueByElement(resistances, targetElement)) || 0;
+      const byResistance = Math.min(
+        refine,
+        2 * Math.max(0, Math.floor(resistance / 10)),
+      );
+      // Mismo elemento y visor que el 5% propio del Wavelength Visor.
+      const bySet =
+        wavelengthVisorBonusPercent() > 0 ? 4 * Math.floor(refine / 2) : 0;
+      return byResistance + bySet;
+    }
+
+    function azureOathBonusPercent() {
+      const isSkillCritical =
+        Number(window.n_A_ActiveSkill) !== 0 && Number(window.wCriTyuu) === 1;
+      if (Number(form.A_head1.value) !== 30320 || isSkillCritical) {
+        return 0;
+      }
+      let equipmentCrit = 0;
+      sumEquipmentBonuses((bonus) => {
+        if (bonus[0] === 10) {
+          equipmentCrit += Number(bonus[1]) || 0;
+        }
+      });
+      const luk = Number(window.n_A_LUK) || 0;
+      // En décimas, como status.cri en Hercules.
+      const crit = 10 + Math.floor((luk * 10) / 3) + 10 * equipmentCrit;
+      return Math.min(3 * headRefine(), Math.max(0, Math.floor(crit / 30)));
+    }
+
+    // Skills físicas con elemento propio en skill_db.conf pre-re.
+    const ownElementSkills = new Set([
+      7, 17, 19, 86, 158, 159, 161, 193, 197, 244, 248, 284, 306, 307, 321,
+      324, 384, 405, 423, 438,
+    ]);
+    function appraisersShadesBonusPercent(isMagic) {
+      if (
+        Number(middleCostumeSelect.value) !== 30315 ||
+        (!isMagic && ownElementSkills.has(Number(window.n_A_ActiveSkill)))
+      ) {
+        return 0;
+      }
+      const defence = Number(window.n_B[isMagic ? 15 : 14]) || 0;
+      return Math.max(0, Math.floor(defence / 11));
+    }
+
+    function physicalGearBonusPercent() {
+      return (
+        wavelengthVisorBonusPercent() +
+        catEarReceiversBonusPercent() +
+        azureOathBonusPercent() +
+        appraisersShadesBonusPercent(false)
+      );
+    }
+
+    costumePhysicalDamagePercent = physicalGearBonusPercent;
+
+    function applyCostumeDamagePercent(damage, percent) {
       if (percent <= 0) {
         return damage;
       }
@@ -2744,13 +3593,16 @@
     window.BattleCalc = function (...args) {
       return applyCostumeDamagePercent(
         originalBattleCalc.apply(this, args),
-        0,
+        physicalGearBonusPercent(),
       );
     };
     window.BattleMagicCalc = function (...args) {
       return applyCostumeDamagePercent(
         originalBattleMagicCalc.apply(this, args),
-        azureMageScarfBonusPercent(),
+        wavelengthVisorBonusPercent() +
+          azureMageScarfBonusPercent() +
+          catEarReceiversBonusPercent() +
+          appraisersShadesBonusPercent(true),
       );
     };
 
@@ -6170,11 +7022,11 @@
     const caviEntries = [
       [
         "Monstruos",
-        "Izlude, Exor, Malaya y Halloween, con sus MVP. El ordenado añade tamaño, DEF, MDEF y tipo.",
+        "Izlude, Exor, Malaya, Halloween, Brasilis y Dewata, con sus MVP, y los Slave Incarnation de Satan Morroc. Quve lleva los stats del servidor. El ordenado añade tamaño, DEF, MDEF y tipo.",
       ],
       [
         "Equipo",
-        "Headgears, accesorios, costumes, pets y sets que faltaban, incluidos Izlude, Exor y Bayani.",
+        "Headgears, accesorios, costumes, pets y sets que faltaban, incluidos Izlude, Exor y Bayani. Headgears y costumes de Navidad 2026: sus efectos salen del texto del ítem y están sin contrastar con el servidor.",
       ],
       [
         "Encantamientos",
@@ -6182,7 +7034,7 @@
       ],
       [
         "Skills",
-        "Daño, cast y delay alineados con el servidor: físicas, mágicas y los combos de Soul Linker.",
+        "Daño, cast y delay alineados con el servidor: físicas, mágicas y los combos de Soul Linker. Asura suma Iron Hand sin arma o con knuckle.",
       ],
       [
         "Estados",
@@ -6198,7 +7050,7 @@
       caviDetails = document.createElement("details");
       caviDetails.id = "XRO_CaviChangelog";
       const summary = document.createElement("summary");
-      summary.textContent = "Cavi Changelog";
+      summary.textContent = `Cavi Changelog ${VERSION_DEL_SCRIPT}`;
       caviDetails.append(summary, document.createElement("ul"));
     }
     let list = caviDetails.querySelector("ul");
@@ -6524,6 +7376,7 @@
 
     try {
     const monsters = monsterData.m_Monster;
+    correctMonsters(monsters);
     const regionsWithMonsters = [];
 
     for (const region of regionDefinitions) {
@@ -6626,7 +7479,12 @@
         regionIndex = regions.length;
         regions.push(region.name);
       }
+      // Una región del sim conserva los monstruos que ya traía.
+      const previos = (
+        monsterData.j_Monsters.regionidx2mobs[regionIndex] || []
+      ).filter((id) => id !== "N" && !region.monsterIds.includes(id));
       monsterData.j_Monsters.regionidx2mobs[regionIndex] = [
+        ...previos,
         ...region.monsterIds,
         "N",
       ];
@@ -6753,6 +7611,8 @@
       form,
       exorMonsterIds,
     );
+    // Antes que los cascos: lee el código de StAllCalc, y Horns of Aries lo envuelve.
+    patchRuneStrawberryCake();
     addHeadgearAndCostumeSupport(window.Item.j_Items.items, form);
     addAegirEnchantSupport(window.Item.j_Items.items, form);
     addBayaniEnchantSupport(
@@ -7536,6 +8396,87 @@
       window.n_A_DMG[1] = (window.n_A_DMG[0] + window.n_A_DMG[2]) / 2;
     }
 
+    // Arcos, battle_calc_base_damage2 (pre-re). El ATK del arma (Impositio
+    // incluido) es a la vez tirada y tope: mín = min(DEX·nivel, ATK)·ATK/100, y
+    // si pasa del ATK sube también el máximo, en el golpe normal y en el crítico.
+    // El crítico usa el máximo y la flecha entera; el normal, flecha-1.
+    function bowBaseDamage() {
+      const num = (value) => Number(value) || 0;
+      const size = Number(window.wCSize);
+      if (
+        !window.SRV ||
+        Number(window.n_A_WeaponType) !== 10 ||
+        !Number.isFinite(size) ||
+        isBowBackstab()
+      ) {
+        return null;
+      }
+      const watk = Math.floor(num(window.n_A_Weapon_ATK) + num(window.wImp));
+      const arrow = num(window.m_Arrow?.[window.n_A_Arrow]?.atk);
+      const maximize = window.SkillSearch(155) > 0;
+      const roll = maximize ? watk : Math.min(num(window.n_A_workDEX), watk);
+      const top = Math.max(watk, Math.floor((roll * watk) / 100));
+      const low = maximize ? top : Math.floor((roll * watk) / 100);
+      const high = top > low ? top - 1 : top;
+      const total = (weapon) =>
+        num(window.n_A_ATK) + Math.floor(weapon * size + 1e-9);
+      const overMin = num(window.n_A_WeaponLV_Minplus);
+      const overMax = num(window.n_A_WeaponLV_Maxplus);
+      const min = total(low) + overMin;
+      const max = total(high + Math.max(0, arrow - 1)) + overMax;
+      const crit = total(top + arrow);
+      return {
+        normal: [min, (min + max) / 2, max],
+        crit: [crit + overMin, crit + (overMin + overMax) / 2, crit + overMax],
+      };
+    }
+
+    // True Sight es ATK_ADDRATE: va después del ratio y del redondeo del ratio.
+    // El sim lo aplica en ATKbai01, antes del ratio. Se guarda la base sin él
+    // para que ATKbai02 lo ponga en su sitio.
+    let bowBase = null;
+    const withTrueSight = (value) =>
+      (value * (100 + 2 * window.SkillSearch(270))) / 100;
+
+    const originalATKbai01 = window.ATKbai01;
+    if (typeof originalATKbai01 === "function") {
+      window.ATKbai01 = function (...args) {
+        bowBase = bowBaseDamage();
+        if (bowBase) {
+          for (let i = 0; i < 3; i++) {
+            window.n_A_DMG[i] = bowBase.normal[i];
+            window.n_A_CriATK[i] = bowBase.crit[i];
+          }
+        }
+        return originalATKbai01.apply(this, args);
+      };
+    }
+
+    function applyBowRatio(self, modifier, critFlag) {
+      const target = critFlag === 1 ? window.n_A_CriATK : window.n_A_DMG;
+      const source = critFlag === 1 ? bowBase?.crit : bowBase?.normal;
+      if (!source) {
+        return false;
+      }
+      if (critFlag === 1) {
+        // Con ratio, solo Sharp Shooting: el sim copia antes n_A_DMG en n_A_CriATK.
+        if (modifier !== 1 && Number(window.n_A_ActiveSkill) !== 272) {
+          return false;
+        }
+      } else if (source.some((value, i) => target[i] !== withTrueSight(value))) {
+        // Otra función ya ha tocado la base: se deja como está.
+        return false;
+      }
+      for (let i = 0; i < 3; i++) {
+        target[i] = source[i];
+      }
+      originalATKbai02.call(self, modifier, critFlag);
+      for (let i = 0; i < 3; i++) {
+        target[i] = Math.floor(withTrueSight(target[i]));
+      }
+      return true;
+    }
+
     const originalATKbai02 = window.ATKbai02;
     if (typeof originalATKbai02 === "function") {
       window.ATKbai02 = function (modifier, critFlag) {
@@ -7543,6 +8484,9 @@
           applyBowBackstabMeleeBaseDamage();
           const lv = Number(window.n_A_ActiveSkillLV) || 0;
           modifier = (200 + 20 * lv) / 100;
+        }
+        if (applyBowRatio(this, modifier, critFlag)) {
+          return undefined;
         }
         return originalATKbai02.call(this, modifier, critFlag);
       };
@@ -7559,14 +8503,6 @@
         }
         return result;
       };
-    }
-
-    function spiritSphereCount() {
-      const fromBuf = Number(window.n_A_Buf2?.[12]);
-      if (Number.isFinite(fromBuf) && fromBuf > 0) {
-        return fromBuf;
-      }
-      return Math.max(0, Number(form.A2_Skill12?.value) || 0);
     }
 
     function asuraRemainingSp(skill) {
@@ -7641,28 +8577,37 @@
       }
     }
 
-    // Base Asura: batk+watk sin size, sin ATK%, sin refine (Hercules flag 8 + skips).
-    function asuraBaseDamage(index) {
-      const statusAtk = Number(window.n_A_ATK_wo_atkRateBonus) || 0;
-      const weaponAtk = Number(window.n_A_Weapon_ATK) || 0;
-      const imp = Number(window.wImp) || 0;
-      const workDex = Number(window.n_A_workDEX) || 0;
-      const maximize = window.SkillSearch(155) > 0;
+    // Base de Asura (battle_calc_base_damage2, flag 8, y el ATK% de después):
+    // (batk + tirada del arma con Impositio + over-refine) × (1 + ATK%).
+    // Sin size ni refine. El sim guarda batk, arma y over-refine ya
+    // multiplicados: se deshace para aplicar el ATK% una vez y a la suma.
+    // Provoke y similares sí multiplican batk y arma por separado.
+    function asuraBaseDamage() {
+      const f = simAtkFactor();
+      const atkRate = Number(window.n_tok?.[23]) || 0;
+      const statusFactor = f / ((100 + atkRate) / 100);
+      const raw = (value) => {
+        const scaled = Number(value) || 0;
+        return unscaleFloor(scaled, f) ?? Math.round(scaled / f);
+      };
+      const apply = (value) => Math.floor(value * statusFactor + 1e-9);
 
-      let maxWeapon = Math.floor(
-        (maximize || workDex >= weaponAtk ? weaponAtk : Math.max(0, weaponAtk - 1)) +
-          imp,
+      const statusAtk = apply(raw(window.n_A_ATK));
+      const weaponAtk = apply(
+        raw(window.n_A_Weapon_ATK) + (Number(window.wImp) || 0),
       );
-      let minWeapon = maximize
-        ? maxWeapon
-        : Math.floor(Math.min(workDex, weaponAtk) + imp);
-      if (minWeapon > maxWeapon) {
-        minWeapon = maxWeapon;
-      }
-      const minDmg = statusAtk + minWeapon;
-      const maxDmg = statusAtk + maxWeapon;
-      const aveDmg = Math.floor((minDmg + maxDmg) / 2);
-      return [minDmg, aveDmg, maxDmg][index] || aveDmg;
+      const overrefine = raw(window.n_A_WeaponLV_Maxplus);
+      const maximize = window.SkillSearch(155) > 0;
+      const roll = maximize
+        ? weaponAtk
+        : Math.min(Math.floor(Number(window.n_A_workDEX) || 0), weaponAtk);
+
+      const min = statusAtk + roll + (overrefine > 0 ? 1 : 0);
+      const max =
+        statusAtk + (weaponAtk > roll ? weaponAtk - 1 : weaponAtk) + overrefine;
+      return [min, Math.floor((min + max) / 2), max].map((base) =>
+        Math.floor((base * (100 + atkRate)) / 100),
+      );
     }
 
     // Mismo factor con el que StAllCalc pasa de ATK crudo a n_A_ATK_wo_atkRateBonus.
@@ -7870,8 +8815,9 @@
         typeof originalGetWeaponStarCrumbsBonus === "function"
           ? originalGetWeaponStarCrumbsBonus.call(window)
           : 0;
-      const sphereBonus = 3 * spiritSphereCount();
-      const flatExtras = flatBonus + starBonus + sphereBonus;
+      // Las esferas no suman: Asura las gasta antes de pegar.
+      const flatExtras = flatBonus + starBonus;
+      const base = asuraBaseDamage();
 
       window.wCast = window.CalculateCastTime(
         4.5 - 0.5 * (Number(window.n_A_ActiveSkillLV) || 0),
@@ -7881,27 +8827,20 @@
 
       for (let a = 0; a <= 2; a++) {
         let damage =
-          Math.floor(asuraBaseDamage(a) * window.wSkillModifier) +
-          flatExtras;
+          Math.floor(base[a] * window.wSkillModifier + 1e-9) + flatExtras;
         if (typeof window.ApplySkillDamageBonus === "function") {
           damage = window.ApplySkillDamageBonus(damage);
         }
+        damage += demonBaneFlat() + ironHandFlat();
         if (typeof window.ApplyModifiers === "function") {
           damage = window.ApplyModifiers(damage);
         }
         damage = Math.floor(
           damage * Number(window.Etc.element[window.n_B[3]][0]),
         );
-        if (window.SRV) {
-          const buf65 = Number(window.n_A_Buf6?.[5]) || 0;
-          const buf731 = Number(window.n_A_Buf7?.[31]) || 0;
-          if (buf65) {
-            damage += Math.floor((0.02 + 0.03 * buf65) * damage);
-          }
-          if (!(buf65 && buf731) && buf731) {
-            damage += Math.floor(0.05 * damage);
-          }
-        }
+        damage = Math.floor(
+          (damage * (100 + costumePhysicalDamagePercent())) / 100,
+        );
         const edp =
           typeof window.EDP_DMG === "function" ? window.EDP_DMG(a) : 0;
         window.w_DMG[a] = damage;
@@ -8003,6 +8942,25 @@
       return 0;
     }
 
+    // Demon Bane: solo contra raza Demon o elemento Undead.
+    function demonBaneFlat() {
+      const n_B = window.n_B;
+      if (n_B[2] !== 6 && !(n_B[3] >= 90 && n_B[3] <= 99)) {
+        return 0;
+      }
+      const level = Number(window.SkillSearch(24)) || 0;
+      return Math.floor((3 + 0.05 * Number(window.n_A_BaseLV)) * level);
+    }
+
+    // MO_IRONHAND (183 en el sim): puño (0) y knuckle (13).
+    function ironHandFlat() {
+      const type = Number(window.n_A_WeaponType);
+      if (type !== 0 && type !== 13) {
+        return 0;
+      }
+      return 3 * (Number(window.SkillSearch(183)) || 0);
+    }
+
     function sonicMasteryFlat() {
       const ss = (id) => Number(window.SkillSearch(id)) || 0;
       const n_B = window.n_B;
@@ -8011,9 +8969,7 @@
       if (buf3_10 && Number(window.n_A_WeaponLV) === 4) {
         flat += 50 + 25 * buf3_10;
       }
-      if (n_B[2] === 6 || (n_B[3] >= 90 && n_B[3] <= 99)) {
-        flat += Math.floor((3 + 0.05 * Number(window.n_A_BaseLV)) * ss(24));
-      }
+      flat += demonBaneFlat();
       if (n_B[2] === 2 || n_B[2] === 4) {
         flat += 4 * ss(116);
         if (ss(390) > 0) {
@@ -8399,6 +9355,10 @@
       }
       damage = Math.floor(
         damage * Number(window.Etc.element[window.n_B[3]][0]),
+      );
+      window.n_A_Weapon_element = 0;
+      damage = Math.floor(
+        (damage * (100 + costumePhysicalDamagePercent())) / 100,
       );
       for (let a = 0; a < 3; a++) {
         window.w_DMG[a] = damage;
