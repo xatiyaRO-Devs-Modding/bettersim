@@ -1,0 +1,134 @@
+{
+  "casos": [
+    {
+      "id": "asura-30710",
+      "replay": "asuraNavidad.rrf",
+      "monstruo": 245,
+      "caso": "Neutral, ATK 9 %",
+      "golpe": 186550,
+      "min": 179200,
+      "max": 191100,
+      "url": "https://www.xatiyaro.net/sim/#WzEsJzI5LDcnOTksJzk4LS0xLDY1LDc1LSwnOC01NDQsOS5CQ0JDQkZGKTIyMDkuMjg4LDkqOTUwQzI2OSo2OCoxQi4wNjYuKjM3NC4zMzcuKjA3MEM1ODgsNyo0OTUuMTAnNyo4NTJDMDY0KjcwN0EzQSkxRUUnNUQhLUUwKCgoKCgoKC05N0QtOUIqNDUoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKChBRUQqNC03LDgqMiozLTUnMzAyNjIhQSk0ODk0RDU1MDNBMF0hQUZGJzAnMCwoISEpJycqLDItLDEuLDRBLClCMTRDJzRELDVFJzFGKSkBRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "id": "asura-62077",
+      "replay": "asuraNavidad.rrf",
+      "monstruo": 245,
+      "caso": "más SP",
+      "golpe": 186865,
+      "min": 183636,
+      "max": 195833,
+      "url": "https://www.xatiyaro.net/sim/#WzEsJzI5LDcnOTksJzk4LS0xLDY1LDc1LSwnOC01NDQsOS4xNEIxNEIxNEVFKTIyMDkuMjg4LDkqOTUwQjI2OSo2OCoxMTQuMDY2LiozNzQuMzM3LiowNzBCNTg4LDcqNDk1LjEwJzcqODUyQjA2NCo3MDdBM0EpMUREJzVDIS1EMCgoKCgoKCgtOTdDLTk2OSo0NSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEFEQyo0LTcsOCoyKjMtNSczMDI2MiFBKTQ4OTRDNTUwM0EwXSFBRUUnMCcwLCghISknJyosMi0sMS4sNEEsKUInNEMsNUQnMUUpKQFFRENCQS4tKikoJyFf"
+    },
+    {
+      "id": "asura-153003",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 495,
+      "caso": "Impositio 5, Demon Bane y Assumptio",
+      "golpe": 161760,
+      "min": 158540,
+      "max": 172005,
+      "url": "https://www.xatiyaro.net/sim/#WzEuMjksNyc5OS45OEJCMSw2NSw3NUIuOEI1NDQsOS0xNEMxNEMxNEZGKTIyMDktMjg4LDkqOTUwQzI2OSwzMDE3OCoxMTUtMjUzLDYqMzc0LTMzNy0qMDcwQzU4OCw3KjQ5NS0xMCc3KjcyOS0wNzcqODUyQzA2NC4zQSlEREQ1RSEuREQ1KCgoKCgoKCFBMTk3RSo5MDMtOTUoIUExKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEEpJzEsOCo0QjcsOCoyKjNFJzMwMjY4IS4zMDI2NS41NTY0My40ODk0RTU1MDVBMF0hQUZGMCcwLCghISknJyosMi0sNC4sJ0EsKUIsMUMnNEQxJ0UsNUYpKQFGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "id": "asura-326412",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 495,
+      "caso": "Lex, SP doblado y tirada mínima",
+      "golpe": 610388,
+      "min": 610388,
+      "max": 649932,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkI3JzlCJzlELjEuNi03LS4nRDE1NEVCNDE0QzE0QzE0ITIyMEI0MjhEOSo5NTBDMjZCMzAxNzgqMTEtNDI1Myw2KjM3RTQzM0c0KjA3MEM1OEQ3KjQ5LTQxMCc3KjcyQjQwNzcqODUyQzA2RSczLCkpMUhIJy0tRjFIIUEuKCgoKCgoKCFIOUctNTg1RzQ5LUYuKCkuKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEEuOCpFMUc4KjIqMyw1JzMwMjZERjMwMjYtJzU1NjQzLEM4OUU1NTUwLSkwXUYpQTAsKCFGJycqLDItNSwuMSxBKSkpJ0I5LEMnNEQ4LEU0LEYhKUc3LEgnMQFIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "id": "asura-1248293",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 495,
+      "caso": "Lex y tirada máxima",
+      "golpe": 330385,
+      "min": 310346,
+      "max": 330385,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkE3JzlBJzlELjEuNi03LS4nRDE1NEVIMTRDMTRDMTQhMjIwSDI4RDkqOTUwQzI2QTMwMTc4KjExLTQyNTMsNiozN0U0MzNHNCowNzBDNThENyo0OS00MTAnNyo3MkgwNzcqODUyQzA2RSczLCkpMUlJJy0tRjFJKCgoKCgoKEIxMDVHKEk5RzUqOTJIOS1GLigpLigoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKChCLjgqRTFHOCoyKjMsNSczMDI2REYzMDI2LSc1NTY0MyxDODlFNTU1MC0pMF1GKUIwLCghRicnKiwyLTUsLjEsQTksQikpKSdDJzREOCxFNCxGISlHNyxIQTRJJzEBSUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "id": "asura-2000413",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 57,
+      "caso": "no muerto",
+      "golpe": 205860,
+      "min": 198724,
+      "max": 211494,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkE3JzlBJzlDLjEuNi03LS4nQzE1NERBNDE0QjE0QjE0ITIyMEE0MjhDOSo5NTBCMjZBMzAxNzgqMTEtNDI1Myw2KjM3RDQzM0Y0KjA3MEI1OEM3KjQ5LTQxMCc3KjcyQTQwNzcqODUyQjA2RCczLEcxRUUnLS0hKTFFKCgoKCgoKEcpRTAzLihFOUY1KjAyLjVGKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKScuOCpEMUY4KjIqMyw1JzMwMjZDISkzMDI2LSc1NTY0MyxCODlENTU1MC0pMF0hR0cpJzAsKCEhKScnKiwyLTUsLjEsQTksQic0QzgsRDQsRScxRjcsRykpAUdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "id": "asura-2140014",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 472,
+      "caso": "Impositio 5 y Lex",
+      "golpe": 625136,
+      "min": 579212,
+      "max": 628340,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkE3JzlBJzlDLjEuNi03LS4nQzE1NERBNDE0QjE0QjE0ITIyMEE0MjhDOSo5NTBCMjZBMzAxNzgqMTEtNDI1Myw2KjM3RDQzMzcsNCowNzBCNThDNyo0OS00MTAnNyo3MkE0MDc3Kjg1MkIwNkQnMyxHMUVFJy0tRjFFJy0oKCgoKCgoR0UwMy4oRTk3LDUqOTEyLDQ3MixGLigoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoIS44KkQxNyw4KjIqMyw1JzMwMjZDRjMwMjYtJzU1NjQzLEI4OUQ1NTUwLSkwXUZHRycwLCghRicnKiwyLTUsLjEsQTksQic0QzgsRDQsRScxRiEpRykpAUdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "id": "asura-2162500",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 472,
+      "caso": "Lex",
+      "golpe": 571736,
+      "min": 563192,
+      "max": 599504,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkE3JzlBJzlDLjEuNi03LS4nQzE1NERBNDE0QjE0QjE0ITIyMEE0MjhDOSo5NTBCMjZBMzAxNzgqMTEtNDI1Myw2KjM3RDQzMzcsNCowNzBCNThDNyo0OS00MTAnNyo3MkE0MDc3Kjg1MkIwNkQnMyxHMUVFJy0tRjFFKCgoKCgoKEcpRTAzLihFOTcsNSo5MTIsNDcyLEYuKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCghLjgqRDE3LDgqMiozLDUnMzAyNkNGMzAyNi0nNTU2NDMsQjg5RDU1NTAtKTBdRkdHJzAsKCFGJycqLDItNSwuMSxBOSxCJzRDOCxENCxFJzFGISlHKSkBR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "id": "asura-26782",
+      "replay": "asura1.rrf",
+      "monstruo": 14,
+      "caso": "sin arma, Iron Hand 10",
+      "golpe": 26782,
+      "min": 26782,
+      "max": 26782,
+      "url": "https://www.xatiyaro.net/sim/#WzEoMjksNy45OSg5OCkpMSw2NSw3NSkhQTQyLTI0MygyNjgsMzA1LTI3OS0zMTEtMzE3LTMyNigzMjYqQTApMCkuNSw1LDUhISEhISEhISEhISFBOTcsNSkwNzgpNCEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISdBLDMpLjcsNyw5LDkhKiddISoqLTAnKDAoLC4pLDEqJycnLScsLjAsQSgxAUEuLSopKCchXw=="
+    },
+    {
+      "id": "asura-2091856",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 207,
+      "caso": "Curse e Impositio 5",
+      "golpe": 234014,
+      "min": 216686,
+      "max": 234539,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkE3JzlBJzlELjEuNi03LS4nRDE1NEVBNDE0QjE0QjE0ITIyMEE0MjhEOSo5NTBCMjZBMzAxNzgqMTEtNDI1Myw2KjM3RTQzM0c0KjA3MEI1OEQ3KjQ5LTQxMCc3KjcyQTQwNzcqODUyQjA2RSczLEMxRkYnLS0hKTFGJy0oKCgoQ0MnLigoIUNGMDMuKEY5RzUqODY5KjBHKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKScuOCpFMUc4KjIqMyw1JzMwMjZEISkzMDI2LSc1NTY0MyxCODlFNTU1MC0pMF0hQ0MpJzAsKCEhKScnKiwyLTUsLjEsQTksQic0QykpRDgsRTQsRicxRzcsAUdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "id": "asura-96971",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 491,
+      "caso": "Incarnation of Morroc [Angel]",
+      "golpe": 283324,
+      "min": 280131,
+      "max": 298226,
+      "url": "https://www.xatiyaro.net/sim/#WzFBMjksNyc5OUE5OC4uMSw2NSw3NS5BOC41NDQsOS0xNEIxNEIxNEUyMjA5LTI4OCw5Kjk1MEIyNjksMzAxNzgqMTE1LTI1Myw2KjM3NC0zMzctKjA3MEI1ODgsNyo0OTUtMTAnNyo3MjktMDc3Kjg1MkIwNjRBMywpREREJzVDIS5EMCgoKCgoKCguOTdDKjkwNy05MSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCwpMSw4KjQuNyw4KjIqM0MnMzAyNjghLDMwMjY1QTU1NjQzQTQ4OTRDNTUwNUEnMF0hLEUnMCcwLCghISknJycqLDItLDQuLDFBLCdCJzRDLDVEJzFFKSkpJwFFRENCQS4tKikoJyFf"
+    },
+    {
+      "id": "asura-378451",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 618,
+      "caso": "Slave Incarnation (Angel) con Lex",
+      "golpe": 575522,
+      "min": 565846,
+      "max": 602400,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMkI3JzlCJzlDLjEuNi03LS4nQzE1NEVCNDE0RDE0RDE0ITIyMEI0MjhDOSo5NTBEMjZCMzAxNzgqMTEtNDI1RjYqMzdFNDMzNyw0KjA3MEQ1OEM3KjQ5LTQxMCc3KjcyQjQwNzcqODUyRDA2RSdGSEdHRy0tQUcxQUguKCgoKCgoKEExOTcsNSo5M0Y2MUNBLigoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoIS44KkUxNyw4KjIqRjUnMzAyNkNBMzAyNi0nNTU2NEZEODlFNTU1MC0pMF1BSEgnMCwoIUEnJyosMi01LC4xLEEhKUI5LEM4LEQnNEU0LEYzLEcxJ0gpKQFIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "id": "asura-645565",
+      "replay": "Satan compe MVP 2025-2-23.rrf",
+      "monstruo": 619,
+      "caso": "Slave Incarnation (Golem) con Curse",
+      "golpe": 216218,
+      "min": 207731,
+      "max": 225766,
+      "url": "https://www.xatiyaro.net/sim/#W0EnMi43JzkuJzlDQTFBNi03LUEnQzE1NEQuNDE0QjE0QjE0ITIyMC40MjhDOSo5NTBCMjYuMzAxNzgqMTEtNDI1Myw2KjM3RDQzM0Y0KjA3MEI1OEM3KjQ5LTQxMCc3KjcyLjQwNzcqODUyQjA2RCczLEgxR0cnLS1FMUcoKCgoISdBKCgoRUhHOUY1Kjg5RjYxLigoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCknQTgqRDFGOCoyKjMsNSczMDI2Q0UzMDI2LSc1NTY0MyxCODlENTU1MC0pMF1FSEgnMCwoIUUnJyosMi01LC45LEExLEInNEM4LEQ0LEUhKUY3LEcnMUgpKQFIR0ZFRENCQS4tKikoJyFf"
+    }
+  ]
+}
