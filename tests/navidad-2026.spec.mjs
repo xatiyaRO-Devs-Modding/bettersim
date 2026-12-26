@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test.mjs";
 import { abrirBuild } from "./helpers/sim.mjs";
 
 // Christmas 2026 Headgear Box (parche 121). Los porcentajes esperados salen del
@@ -102,16 +102,12 @@ test("los ítems nuevos están en sus desplegables", async ({ page }) => {
     return {
       superior: ids(form.A_head1),
       medio: ids(form.A_head2),
-      cSuperior: costume("upper"),
       cMedio: costume("middle"),
       cInferior: costume("lower"),
     };
   });
   expect(opciones.superior).toEqual(expect.arrayContaining([30319, 30320]));
   expect(opciones.medio).toEqual(expect.arrayContaining([30317, 30318]));
-  expect(opciones.cSuperior).toEqual(
-    expect.arrayContaining([30321, 30322, 30323, 30324, 30325]),
-  );
   expect(opciones.cMedio).toContain(30315);
   expect(opciones.cInferior).toContain(30316);
 });
@@ -286,7 +282,7 @@ test("Cat Ear Receivers: set con el visor y resistencia de equipo", async ({
   expect(conVisor.porGolpe).toEqual(mas(sinVisor.porGolpe, 4));
 });
 
-test("stats planos, y Cool Cat Nap ocupa también el medio", async ({ page }) => {
+test("stats planos", async ({ page }) => {
   const campos = { ...NIVEL, A_STR: 50, A_VIT: 50 };
   const nada = await calcular(page, { job: "Lord Knight", campos });
   const prismaticos = await calcular(page, { campos: { A_head2: 30318 } });
@@ -299,13 +295,6 @@ test("stats planos, y Cool Cat Nap ocupa también el medio", async ({ page }) =>
   expect(zorro.hp - sinZorro.hp).toBe(300);
   expect(zorro.statusAtk - sinZorro.statusAtk).toBe(5);
   expect(zorro.matk[0] - sinZorro.matk[0]).toBe(5);
-
-  await calcular(page, { costumes: { middle: 30315, upper: 30322 } });
-  const medio = page.locator("#XRO_Costume_middle");
-  await expect(medio).toBeDisabled();
-  await expect(medio).toHaveValue("0");
-  await calcular(page, { costumes: { upper: 0 } });
-  await expect(medio).toBeEnabled();
 });
 
 test("se guardan y se cargan con la build", async ({ page }) => {

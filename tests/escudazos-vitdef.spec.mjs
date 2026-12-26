@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test.mjs";
 import { abrirBuild, leerDano } from "./helpers/sim.mjs";
 
 const URL_ESCUDAZOS =

@@ -2,7 +2,7 @@
 // @name         XatiyaRO - BetterSim
 // @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
-// @version      0.5.1
+// @version      0.6.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
@@ -22,7 +22,7 @@
 
 // Cambios documentados:
 // 1. Monstruos: añade regiones Exor F1, Exor F2, Halloween, Izlude y Malaya,
-//    con siete monstruos nuevos en Malaya. Halloween prefija los nombres;
+//    con siete monstruos nuevos en Malaya. Halloween añade "(halloween)";
 //    Izlude conserva HIT/FLEE y usa Baby Kraken para Kraken Baby.
 // 2. Corrección set Exor: activa los UNDERWORLD BONUS de los escudos Exorcist
 //    #28048/#28028 al seleccionar monstruos Exor F1/F2 con las piezas de set
@@ -55,9 +55,8 @@
 //    Scratching Cat solo aparece en el slot medio y bloquea lower costume.
 //    Wavelength Visor añade 5% de daño (físico y mágico) solo cuando el ataque
 //    usa su elemento; la nota del costume lo documenta. Azure Mage's Scarf
-//    suma +5% de daño mágico con cualquier elemento (apila con Wavelength y
-//    con bonos tipo gafas / Harpy+Oxygen). Food +20 se excluye; Witch's Candy
-//    aparece en Custom Added.
+//    da +5% de daño mágico con cualquier elemento (multiplica con Wavelength,
+//    ver punto 85). Food +20 se excluye; Witch's Candy aparece en Custom Added.
 // 5. Interfaz: agrupa Cavi y el changelog original en la columna izquierda,
 //    deja configuración en la derecha, mantiene ambos changelogs visibles/
 //    expandibles y añade el crédito "Mejorado por Cavi".
@@ -164,11 +163,7 @@
 //     mercader, ladrón y taekwon (sin Soul Linker): STR +1. Mago, acólito,
 //     Soul Linker y ninja: INT +1. Arquero y gunslinger: daño físico a
 //     distancia +1%. Novice y Super Novice: HP +60 y SP +30.
-// 31. Costume de cabeza superior (slot 978). No dan bono de combate; están
-//     para que el enlace del replay no falle: Hot Bunny #30268, Aisu von
-//     Freesinger LXIX #30262, Eleanor Wig #30263, Cotton Candy Kitty Locks
-//     #30307, Wall Glyph #30251, Shark Hat #30247, Squirrel Ear Hat #30278
-//     y Rabbit Prince Ears #30277.
+// 31. Costume de cabeza superior (slot 978): retirado en el punto 87.
 // 32. Darkness Soul Strike: deja de ser scroll 5xxx (rompía ClickActiveSkill
 //     y se iba al final). Skill custom 947 (&lt;2000), debajo del Soul Strike
 //     de job (47). Usa la fórmula de SS con elemento Shadow (Ele_Dark);
@@ -315,7 +310,6 @@
 // 73. Quve (325 en el sim, 1508 en el servidor) con los datos de @mi: nivel
 //     40, HP 4559, Small y el resto de stats. El sim traía los antiguos (nivel
 //     24, Medium) y Estin, que solo pega completo en Small, daba 1.
-//     Seis golpes de los replays de Halloween, de 2199 a 2954, caen en rango.
 // 74. Parche 121 del cliente (Christmas 2026 Headgear Box): Azure Oath, Cat Ear
 //     Receivers y su set con los Wavelength Visors, Horns of Aries, Surveyor's
 //     Binoculars, Appraiser's Shades, Little Fox Guardian y cinco costumes
@@ -328,6 +322,58 @@
 //     monstruos del evento de Navidad, con los datos de @mi. Región Navidad con Santa Poring,
 //     Christmas Jakk, Goblin, Cookie y Orc, Violent Myst Case, Enhanced Anubis y
 //     Antonio, y Merry Christmas (los Crystal). "Christmas Gobin" pasa a Christmas Goblin, con LUK y EXP nuevos.
+// 76. Versión 0.6.0. Los golpes para matar (mínimo, media y máximo), la
+//     duración del combate, el DPS y la EXP por golpe salen del daño final. El
+//     sim los escribe dentro de BattleCalc999, antes de que BetterSim corrija
+//     el daño: Sonic Blow enseñaba 3 golpes de máximo con 208752 de mínimo
+//     contra 410000 de HP.
+// 77. Con "Delay (Forced Motion)" aparecen, debajo de Damage Per Second,
+//     "Delay (refresh)" y "Damage Per Second (refresh)": el refresh anula esa
+//     animación y quedan los demás límites (motion de ASPD, input limit y cast
+//     con su delay).
+// 78. Los monstruos de Halloween se llaman como los de Niflheim con
+//     "(halloween)" detrás: "Halloween Queve" pasa a "Quve (halloween)" y
+//     "Halloween Lord of Death" a "Lord of the Dead (halloween)". Los ids no
+//     cambian. Disguise (halloween) lleva 45258 HP, como en los replays. El
+//     Quve del punto 73 es el normal; los golpes de los replays son al de
+//     Halloween (27354 HP, INT 241).
+// 79. Accesorio Maya's Heirloom Pendant #55635: DEX +2. Solo contra los
+//     monstruos de la región Malaya suma 5% de daño físico y mágico, 5% menos
+//     de daño recibido y 5% más de experiencia. El daño multiplica aparte,
+//     como addrace2 en battle_calc_cardfix.
+// 80. Fighting Chant (Kihop, TK_POWER) sube el daño 2% por nivel y por miembro
+//     de la party en el mapa, una sola vez. El sim lo metía en el ATK del
+//     jugador y del arma y otra vez en ATKbai02, sobre el daño ya sin DEF.
+//     Replay kihop1.rrf, nivel 5 y dos miembros: 129 y 143, y el sim daba 135
+//     y 152.
+// 81. Los bolts de Hindsight (540, 541 y 542) reciben los bonos por skill y
+//     por elemento del bolt normal: Imp Card, Twinkling Star, Harpy Card...
+//     Buwaya's Egg y Buwaya's Slave con los datos de @mi: MDEF 90 el Egg; AGI
+//     140 y ATK 15000~16183 el Slave; flee y hit con el +20 y +75 del sim.
+// 82. Keris #13067: dos encantamientos debajo de las cartas, en la mano
+//     derecha y en la izquierda. STR, DEX, INT, AGI, VIT y LUK +1/2/3, MATK y
+//     ATK +1/2/3%, DEF +3, MDEF +2/4, MaxHP +100 a +500, MaxSP +50/100/150,
+//     CRIT +5/7 y Flee +6/12. Cada mano suma solo los suyos. Con la Keris solo
+//     queda el primer slot de carta: los otros tres se ocultan y se vacían.
+// 83 (provisional). El enlace carga aunque el simulador tarde en bajar. BetterSim se rendía a
+//     los 10 s desde document-start y sin él no existen sus monstruos (Comodo):
+//     el enlace se quedaba en Abysmal Knight. Ahora los 100 reintentos empiezan
+//     a contar cuando la página ha terminado de cargar.
+// 84 (provisional). Aion Staff: el MATK por Mystical Amplification (24 por nivel) va con el
+//     nivel aprendido, que se supone 10, y no con el bufo activo. Sin el bufo
+//     faltaban 240 de MATK. Replay comodo2.rrf: 419 golpes entre 3221 y 4538 y
+//     el sim daba 2197~3517.
+// 85 (provisional). Azure Mage's Scarf no se suma al Wavelength Visor. Van
+//     como cardfix pre-re, en milésimas y truncando: 1000 → 1050 → 1102.
+// 86 (provisional). MATK + 1 en las skills mágicas: en Hercules pre-re
+//     battle_calc_magic_attack parte de damage = 1 y le suma la tirada, que no
+//     llega al máximo (min + rnd % (max - min)). Se trunca tras el ratio y tras
+//     el bono de la skill, como el servidor. Con 85 y 86, los 3242 golpes
+//     de Storm Gust de comodo2, 4, 6, 8 y 9.rrf son valores que salen de la
+//     fórmula. Sin contrastar con otras skills mágicas.
+// 87. Fuera el desplegable Upper Costume y sus trece costumes: ninguno tiene
+//     efecto. El slot 978 de la URL queda reservado, vale 0 y no se reutiliza;
+//     un enlace antiguo que lo lleve carga igual y lo ignora.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
@@ -335,7 +381,7 @@
   "use strict";
 
   // Cambiar junto con @version.
-  const VERSION_DEL_SCRIPT = "0.5.1";
+  const VERSION_DEL_SCRIPT = "0.6.0";
 
   // El sim aplica el hash en URLIN, antes de que existan los slots nuevos.
   // La barra no se toca: se guarda una copia y se aplaza esa llamada.
@@ -452,7 +498,7 @@
     petLoyalty: 981,
     variableCastReduction: 980,
     enlargeWeightLimitR: 979,
-    costumeUpper: 978,
+    costumeUpper: 978, // Reservado: hoy no se lee ni se escribe (punto 87).
     shieldWeight: 977,
     statBonusStr: 976,
     statBonusAgi: 975,
@@ -464,6 +510,10 @@
     militaryAbrasive: 969,
     militaryCoating: 968,
     militaryRationA: 967,
+    kerisRight1: 966,
+    kerisRight2: 965,
+    kerisLeft1: 964,
+    kerisLeft2: 963,
   };
   const SAVE_SLOT_MIN_LENGTH = 1000;
 
@@ -1270,18 +1320,16 @@
           level: 100,
           hp: 300157,
           vit: 110,
-          agi: 40,
+          agi: 140,
           int: 128,
           dex: 153,
           luk: 61,
-          minAtk: 1500,
-          maxAtk: 1683,
+          minAtk: 15000,
+          maxAtk: 16183,
           def: 60,
           mdef: 0,
           baseExp: 0,
           jobExp: 0,
-          hit: 253,
-          flee: 240,
           race: 9,
           element: 21,
           size: 0,
@@ -1298,11 +1346,9 @@
           minAtk: 1,
           maxAtk: 1,
           def: 90,
-          mdef: 0,
+          mdef: 90,
           baseExp: 0,
           jobExp: 0,
-          hit: 10,
-          flee: 101,
           race: 0,
           element: 3,
           size: 0,
@@ -1417,7 +1463,7 @@
       name: "Halloween",
       monsters: [
         {
-          name: "Halloween Lord of Death",
+          name: "Lord of the Dead (halloween)",
           level: 94,
           hp: 1810149,
           vit: 30,
@@ -1438,7 +1484,7 @@
           size: 2,
         },
         {
-          name: "Halloween Loli Ruri",
+          name: "Loli Ruri (halloween)",
           level: 94,
           hp: 140820,
           vit: 54,
@@ -1459,7 +1505,7 @@
           size: 2,
         },
         {
-          name: "Halloween Queve",
+          name: "Quve (halloween)",
           level: 85,
           hp: 27354,
           vit: 24,
@@ -1480,7 +1526,7 @@
           size: 0,
         },
         {
-          name: "Halloween Lude",
+          name: "Lude (halloween)",
           level: 36,
           hp: 19284,
           vit: 21,
@@ -1501,9 +1547,9 @@
           size: 0,
         },
         {
-          name: "Halloween Disguise",
+          name: "Disguise (halloween)",
           level: 86,
-          hp: 45250,
+          hp: 45258,
           vit: 45,
           agi: 102,
           int: 35,
@@ -1522,7 +1568,7 @@
           size: 1,
         },
         {
-          name: "Halloween Dullahan",
+          name: "Dullahan (halloween)",
           level: 92,
           hp: 74622,
           vit: 5,
@@ -1543,7 +1589,7 @@
           size: 1,
         },
         {
-          name: "Halloween Bloody Murderer",
+          name: "Bloody Murderer (halloween)",
           level: 72,
           hp: 165126,
           vit: 90,
@@ -1564,7 +1610,7 @@
           size: 2,
         },
         {
-          name: "Halloween Hylozoist",
+          name: "Hylozoist (halloween)",
           level: 87,
           hp: 43116,
           vit: 26,
@@ -1585,7 +1631,7 @@
           size: 0,
         },
         {
-          name: "Halloween Gibbet",
+          name: "Gibbet (halloween)",
           level: 88,
           hp: 41046,
           vit: 42,
@@ -2817,6 +2863,11 @@
     }
   }
 
+  const MAYA_PENDANT_ID = 55635;
+
+  // Fire, Cold y Lightning Bolt lanzados por Hindsight -> el bolt normal.
+  const HINDSIGHT_BOLTS = { 540: 51, 541: 54, 542: 56 };
+
   const underworldBonusItems = [
     { id: 28048, reduction: 50 },
     { id: 28028, reduction: 60 },
@@ -2908,7 +2959,6 @@
       lower: window.Etc.EQP_HEAD_LOW,
     };
     const costumeSlots = {
-      upper: 1024,
       middle: 2048,
       lower: 4096,
       garment: 8192,
@@ -3232,62 +3282,6 @@
 
     const costumeDefinitions = [
       {
-        id: 30247,
-        name: "Costume: Shark Hat",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30251,
-        name: "Costume: Wall Glyph",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30262,
-        name: "Costume: Aisu von Freesinger LXIX",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30263,
-        name: "Costume: Eleanor Wig",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30268,
-        name: "Costume: Hot Bunny",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30277,
-        name: "Costume: Rabbit Prince Ears",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30278,
-        name: "Costume: Squirrel Ear Hat",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30307,
-        name: "Costume: Cotton Candy Kitty Locks",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
         id: 30201,
         name: "Costume: Heavenly Dark Flame",
         locations: costumeSlots.middle,
@@ -3329,9 +3323,9 @@
         name: "Costume: Azure Mage's Scarf",
         locations: costumeSlots.lower,
         note:
-          "Adds +5% magical damage with any attack element. Stacks additively with Wavelength Visor and with other magic-element damage bonuses (e.g. glasses / Harpy + Oxygen).",
-        // El +5% mágico se aplica en BattleMagicCalc para apilarlo de forma
-        // aditiva con Wavelength; aquí solo queda el bono de caste.
+          "Adds +5% magical damage with any attack element. Multiplies with the Wavelength Visor bonus.",
+        // El +5% mágico se aplica en BattleMagicCalc como factor aparte; aquí
+        // solo queda el bono de caste.
         script: "bonus bVariableCastrate,-3;",
       },
       {
@@ -3381,7 +3375,7 @@
         name: "Costume: Hydro Wavelength Visor",
         locations: costumeSlots.middle,
         note:
-          "Increases Water-property spell damage by 5% and Water-property physical damage by 5%. Adds 10% Stun resistance. The +5% applies only while the attack element is Water; it stacks additively with Azure Mage's Scarf.",
+          "Increases Water-property spell damage by 5% and Water-property physical damage by 5%. Adds 10% Stun resistance. The +5% applies only while the attack element is Water; it multiplies with Azure Mage's Scarf.",
         script: "bonus2 bResEff,Eff_Stun,1000;",
       },
       {
@@ -3389,7 +3383,7 @@
         name: "Costume: Aero Wavelength Visor",
         locations: costumeSlots.middle,
         note:
-          "Increases Wind-property spell damage by 5% and Wind-property physical damage by 5%. Adds 10% Confusion resistance. The +5% applies only while the attack element is Wind; it stacks additively with Azure Mage's Scarf.",
+          "Increases Wind-property spell damage by 5% and Wind-property physical damage by 5%. Adds 10% Confusion resistance. The +5% applies only while the attack element is Wind; it multiplies with Azure Mage's Scarf.",
         script: "bonus2 bResEff,Eff_Confusion,1000;",
       },
       {
@@ -3397,7 +3391,7 @@
         name: "Costume: Pyro Wavelength Visor",
         locations: costumeSlots.middle,
         note:
-          "Increases Fire-property spell damage by 5% and Fire-property physical damage by 5%. Adds 10% Bleeding resistance. The +5% applies only while the attack element is Fire; it stacks additively with Azure Mage's Scarf.",
+          "Increases Fire-property spell damage by 5% and Fire-property physical damage by 5%. Adds 10% Bleeding resistance. The +5% applies only while the attack element is Fire; it multiplies with Azure Mage's Scarf.",
         script: "bonus2 bResEff,Eff_Bleeding,1000;",
       },
       {
@@ -3416,41 +3410,6 @@
         note:
           "Fox's Vigil (30% less damage from monsters for 0.6 seconds after being hit) is not calculated.",
         script: "bonus bBaseAtk,5; bonus bMatk,5; bonus bMaxHP,300;",
-      },
-      {
-        id: 30321,
-        name: "Costume: Jerboa Ears",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30322,
-        name: "Costume: Cool Cat Nap",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper and middle costume. No combat bonus.",
-      },
-      {
-        id: 30323,
-        name: "Costume: Honey Blonde Braid",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30324,
-        name: "Costume: Aurora Waves",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
-      },
-      {
-        id: 30325,
-        name: "Costume: One More Acorn",
-        locations: costumeSlots.upper,
-        script: "",
-        note: "Upper costume. No combat bonus.",
       },
       {
         id: 30310,
@@ -3498,6 +3457,19 @@
         script: "bonus bStr,2;",
         note:
           "With Incarnation Of Morroc Doll: ATK +5%, plus 10% while Witch's Blessing is active.",
+      },
+      {
+        id: MAYA_PENDANT_ID,
+        name: "Maya's Heirloom Pendant",
+        locations: window.Etc.EQP_ACC,
+        slots: 1,
+        weight: 10,
+        level: 90,
+        defence: 0,
+        jobs: allJobs,
+        script: "bonus bDex,2;",
+        note:
+          "Only with Port Malaya monsters: 5% more physical and magical damage dealt, 5% less damage taken and 5% more experience.",
       },
     ];
 
@@ -3685,7 +3657,6 @@
 
     const costumeFields = [];
     const costumeRows = [
-      ["upper", "Upper Costume", 2, form.A_head1],
       ["middle", "Middle Costume", 3, form.A_head2],
       ["lower", "Lower Costume", 4, form.A_head3],
       ["garment", "Garment Costume", 7, form.A_shoulder],
@@ -3726,16 +3697,7 @@
     const lowerCostumeSelect = costumeFields.find(
       (field) => field.slotName === "lower",
     ).select;
-    const upperCostumeSelect = costumeFields.find(
-      (field) => field.slotName === "upper",
-    ).select;
     function syncCostumeSlotRestrictions() {
-      // Cool Cat Nap ocupa upper y middle.
-      const coolCatNapSelected = Number(upperCostumeSelect.value) === 30322;
-      if (coolCatNapSelected) {
-        middleCostumeSelect.value = "0";
-      }
-      middleCostumeSelect.disabled = coolCatNapSelected;
       const scratchingCatSelected =
         Number(middleCostumeSelect.value) === 30267;
       if (scratchingCatSelected) {
@@ -4254,12 +4216,17 @@
       );
     };
     window.BattleMagicCalc = function (...args) {
-      return applyCostumeDamagePercent(
-        originalBattleMagicCalc.apply(this, args),
+      const gear =
         wavelengthVisorBonusPercent() +
-          azureMageScarfBonusPercent() +
-          catEarReceiversBonusPercent() +
-          appraisersShadesBonusPercent(true),
+        catEarReceiversBonusPercent() +
+        appraisersShadesBonusPercent(true);
+      // En milésimas y truncando cada vez, como cardfix (punto 85).
+      let cardfix = Math.floor((1000 * (100 + gear)) / 100);
+      cardfix = Math.floor(
+        (cardfix * (100 + azureMageScarfBonusPercent())) / 100,
+      );
+      return Math.floor(
+        (originalBattleMagicCalc.apply(this, args) * cardfix) / 1000,
       );
     };
 
@@ -4304,7 +4271,6 @@
     }
 
     const costumeSaveKey = {
-      upper: "costumeUpper",
       middle: "costumeMiddle",
       lower: "costumeLower",
       garment: "costumeGarment",
@@ -5528,6 +5494,34 @@
     }
   }
 
+  /** Bonos del pendant contra Port Malaya. El DEX +2 va en el script del ítem. */
+  function addMayaPendantSupport(form, malayaMonsterIds) {
+    const PERCENT = 5;
+    const originalCalcEquipmentBonuses = window.CalcEquipmentBonuses;
+    window.CalcEquipmentBonuses = function (...args) {
+      const result = originalCalcEquipmentBonuses.apply(this, args);
+      const monsterId = Number(form.B_Enemy.value);
+      if (!malayaMonsterIds.has(monsterId)) {
+        return result;
+      }
+      const equipped = [form.A_acces1, form.A_acces2].filter(
+        (select) => Number(select.value) === MAYA_PENDANT_ID,
+      ).length;
+      const percent = PERCENT * equipped;
+      if (percent > 0) {
+        // Contra ese monstruo: daño físico, mágico y recibido (físico y mágico).
+        for (const tok of [116, 117, 118, 119]) {
+          window.n_A_EquipBonus[20].push([tok, monsterId, percent]);
+        }
+        // Experiencia. Un monstruo es Boss o no lo es: nunca cuentan las dos.
+        for (const race of [window.Etc.RC_Boss, window.Etc.RC_NonBoss]) {
+          window.n_A_EquipBonus[20].push([39, race, percent]);
+        }
+      }
+      return result;
+    };
+  }
+
   function addBayaniEnchantSupport(itemData, form, malayaMonsterIds) {
     if (
       !form ||
@@ -6014,6 +6008,211 @@
       }
     }
     updateBayaniItemScripts();
+  }
+
+  function addKerisEnchantSupport(itemData, form) {
+    const KERIS_ID = 13067;
+    const keris = itemData[KERIS_ID];
+    if (
+      !keris ||
+      !form.A_weapon1 ||
+      typeof window.CalcEquipmentBonuses !== "function" ||
+      typeof window.StAllCalc !== "function"
+    ) {
+      throw new Error("[XatiyaRO] Could not find the Keris controls.");
+    }
+
+    // El valor de cada opción es su posición (1..n) y es lo que se guarda en
+    // la URL: las nuevas van al final.
+    const enchantments = [];
+    const add = (name, bonus, value) => {
+      enchantments.push({ name, script: `bonus ${bonus},${value};` });
+    };
+    for (const stat of ["Str", "Dex", "Int", "Agi", "Vit", "Luk"]) {
+      for (const value of [1, 2, 3]) {
+        add(`${stat.toUpperCase()}+${value}`, `b${stat}`, value);
+      }
+    }
+    for (const [label, bonus] of [
+      ["MATK", "bMatkRate"],
+      ["ATK", "bAtkRate"],
+    ]) {
+      for (const value of [1, 2, 3]) {
+        add(`${label}+${value}%`, bonus, value);
+      }
+    }
+    for (const [label, bonus, values] of [
+      ["DEF", "bDef", [3]],
+      ["MDEF", "bMdef", [2, 4]],
+      ["MaxHP", "bMaxHP", [100, 200, 300, 400, 500]],
+      ["MaxSP", "bMaxSP", [50, 100, 150]],
+      ["CRIT", "bCritical", [5, 7]],
+      ["Flee", "bFlee", [6, 12]],
+    ]) {
+      for (const value of values) {
+        add(`${label}+${value}`, bonus, value);
+      }
+    }
+
+    // index: posición del arma en n_A_Equip y n_A_EquipBonus.
+    const hands = [
+      { weapon: "A_weapon1", index: 0, keys: ["kerisRight1", "kerisRight2"] },
+      { weapon: "A_weapon2", index: 1, keys: ["kerisLeft1", "kerisLeft2"] },
+    ];
+    for (const hand of hands) {
+      hand.fields = hand.keys.map((key, slot) => {
+        const row = document.createElement("tr");
+        row.className = "xro-keris-row";
+        row.style.display = "none";
+        const select = document.createElement("select");
+        select.name = `XRO_${key}`;
+        select.id = select.name;
+        select.title = `Keris enchantment ${slot + 1}`;
+        select.setAttribute("aria-label", select.title);
+        select.style.width = "185px";
+        select.add(new Option("(Enchant)", "0"));
+        enchantments.forEach(({ name }, position) => {
+          select.add(new Option(name, String(position + 1)));
+        });
+        select.addEventListener("change", () => {
+          window.StAllCalc();
+          window.calc();
+        });
+        row.insertCell().append(select);
+        return { key, row, select };
+      });
+    }
+
+    function isKerisIn(hand) {
+      const weapon = form.elements.namedItem(hand.weapon);
+      return (
+        !!weapon &&
+        (hand.index === 0 || !!window.n_DualWielding) &&
+        Number(weapon.value) === KERIS_ID
+      );
+    }
+
+    // El sim vuelve a montar las celdas de arma al cambiar de clase o de mano:
+    // las filas se recolocan debajo de la cuarta carta cada vez.
+    function refreshRows() {
+      for (const hand of hands) {
+        const equipped = isKerisIn(hand);
+        let anchor = form.elements
+          .namedItem(`${hand.weapon}_card4`)
+          ?.closest("tr");
+        for (const { row, select } of hand.fields) {
+          if (anchor) {
+            if (anchor.nextElementSibling !== row) {
+              anchor.after(row);
+            }
+            anchor = row;
+          }
+          row.style.display = equipped ? "" : "none";
+          select.disabled = !equipped;
+          if (!equipped) {
+            select.value = "0";
+          }
+        }
+        limitCardSlots(hand, equipped);
+      }
+    }
+
+    // La Keris es de 1 slot: las cartas 2 a 4 se ocultan y no cuentan.
+    function limitCardSlots(hand, equipped) {
+      for (const slot of [2, 3, 4]) {
+        const card = form.elements.namedItem(`${hand.weapon}_card${slot}`);
+        const row = card?.closest("tr");
+        if (!row) {
+          continue;
+        }
+        row.style.display = equipped ? "none" : "";
+        if (equipped) {
+          card.value = "0";
+          // El sim ya leyó las cartas: cuatro por mano.
+          window.n_A_card[hand.index * 4 + slot - 1] = 0;
+        }
+      }
+    }
+
+    const originalCalcEquipmentBonuses = window.CalcEquipmentBonuses;
+    window.CalcEquipmentBonuses = function (...args) {
+      // Antes del sim: las cartas ocultas no deben entrar en los bonos.
+      refreshRows();
+      const result = originalCalcEquipmentBonuses.apply(this, args);
+      for (const hand of hands) {
+        if (!isKerisIn(hand)) {
+          continue;
+        }
+        for (const { select } of hand.fields) {
+          const enchantment = enchantments[Number(select.value) - 1];
+          if (!enchantment) {
+            continue;
+          }
+          window.n_A_EquipBonus[hand.index] = [
+            ...window.n_A_EquipBonus[hand.index],
+            ...window.Item.GetItemBonuses(
+              { ...keris, script: enchantment.script },
+              0,
+            ),
+          ];
+        }
+      }
+      return result;
+    };
+
+    const originalCalc = window.calc;
+    window.calc = function (...args) {
+      refreshRows();
+      return originalCalc.apply(this, args);
+    };
+
+    const fields = hands.flatMap((hand) => hand.fields);
+
+    const originalSaveDataToArray = window.SaveDataToArray;
+    window.SaveDataToArray = function (...args) {
+      const data = ensureSaveSlots(originalSaveDataToArray.apply(this, args));
+      for (const { key, select } of fields) {
+        data[SAVE_SLOT[key]] = Number(select.value) || 0;
+      }
+      return data;
+    };
+
+    function restoreKerisFields(data) {
+      for (const { key, select } of fields) {
+        const value = readSaveSlot(data, key);
+        select.value = String(value <= enchantments.length ? value : 0);
+      }
+      refreshRows();
+      if (fields.some(({ select }) => select.value !== "0")) {
+        window.StAllCalc();
+        window.calc();
+      }
+    }
+
+    const originalLoadDataFromArray = window.LoadDataFromArray;
+    window.LoadDataFromArray = function (data, ...args) {
+      const result = originalLoadDataFromArray.call(this, data, ...args);
+      restoreKerisFields(data);
+      return result;
+    };
+
+    const encodedState = enlaceCodificado();
+    if (encodedState && window.JSONCrush) {
+      try {
+        const data = JSON.parse(
+          window.JSONCrush.uncrush(window.atob(encodedState)),
+        );
+        if (Array.isArray(data)) {
+          restoreKerisFields(data);
+        }
+      } catch (error) {
+        console.error(
+          "[XatiyaRO] Could not restore Keris enchantments from the URL.",
+          error,
+        );
+      }
+    }
+    refreshRows();
   }
 
   function addAquaShieldSupport() {
@@ -7679,19 +7878,19 @@
     const caviEntries = [
       [
         "Monstruos",
-        "Izlude, Exor, Malaya, Halloween, Brasilis, Dewata, Thanatos Tower (navidad) y Navidad, con sus MVP. El ordenado añade tamaño, DEF, MDEF y tipo.",
+        "Izlude, Exor, Malaya, Halloween, Brasilis, Dewata, Thanatos Tower (navidad) y Navidad, con sus MVP. Los de Halloween llevan el nombre de Niflheim y (halloween). El ordenado añade tamaño, DEF, MDEF y tipo.",
       ],
       [
         "Equipo",
-        "Headgears, accesorios, costumes, pets y sets que faltaban, incluidos Izlude, Exor y Bayani. Headgears y costumes de Navidad 2026: sus efectos salen del texto del ítem y están sin contrastar con el servidor.",
+        "Headgears, accesorios, costumes (medio, inferior y garment), pets y sets que faltaban, incluidos Izlude, Exor, Bayani y Maya's Heirloom Pendant. Headgears y costumes de Navidad 2026: sus efectos salen del texto del ítem y están sin contrastar con el servidor.",
       ],
       [
         "Encantamientos",
-        "Aegir, normales y celestiales, y Bayani.",
+        "Aegir, normales y celestiales, Bayani y los dos de Keris.",
       ],
       [
         "Skills",
-        "Daño, cast y delay alineados con el servidor: físicas, mágicas y los combos de Soul Linker. Asura suma Iron Hand sin arma o con knuckle.",
+        "Daño, cast y delay alineados con el servidor: físicas, mágicas y los combos de Soul Linker. Fighting Chant se suma una sola vez. Asura suma Iron Hand sin arma o con knuckle.",
       ],
       [
         "Estados",
@@ -7699,7 +7898,7 @@
       ],
       [
         "Pantalla",
-        "Cast variable, ATK sin el %, peso, columnas, el ASPD de katar como en el cliente y el guardado de la URL y de los saves.",
+        "Cast variable, ATK sin el %, peso, columnas, el ASPD de katar como en el cliente y el guardado de la URL y de los saves, también con la página lenta. El Aion Staff da su MATK por Amplification aunque el bufo esté apagado. Los golpes para matar, el DPS y la EXP por golpe salen del daño que se muestra. Con Forced Motion, DPS con refresh.",
       ],
     ];
     let caviDetails = document.getElementById("XRO_CaviChangelog");
@@ -8001,6 +8200,18 @@
     }
   }
 
+  // El sim resuelve getskilllv(HW_MAGICPOWER) con el desplegable del bufo, que
+  // a 0 significa "sin bufo", no "sin aprender".
+  function fixAionStaffMatk(items) {
+    const baston = Object.values(items).find((item) => item?.id === 2028);
+    const porNivel = "bonus bMatk,24*getskilllv(HW_MAGICPOWER);";
+    if (!baston?.script?.includes(porNivel)) {
+      console.error("[XatiyaRO] Could not find the Aion Staff MATK bonus.");
+      return;
+    }
+    baston.script = baston.script.replace(porNivel, "bonus bMatk,240;");
+  }
+
   function addMonsters() {
     const monsterData = window.Monster;
 
@@ -8014,7 +8225,9 @@
       !window.Item.j_Items.items ||
       typeof window.calc !== "function"
     ) {
-      attempts += 1;
+      if (document.readyState === "complete") {
+        attempts += 1;
+      }
       if (attempts < 100) {
         window.setTimeout(addMonsters, 100);
       } else {
@@ -8289,6 +8502,9 @@
       form,
       malayaMonsterIds,
     );
+    addKerisEnchantSupport(window.Item.j_Items.items, form);
+    fixAionStaffMatk(window.Item.j_Items.items);
+    addMayaPendantSupport(form, malayaMonsterIds);
     addAquaShieldSupport();
     addHypothermiaSupport(window.Item.j_Items.items, form);
     addEnlargeWeightAndCastSupport(form);
@@ -9146,8 +9362,22 @@
       return true;
     }
 
-    const originalATKbai02 = window.ATKbai02;
-    if (typeof originalATKbai02 === "function") {
+    // Fighting Chant (342) ya va en n_A_ATK y en el ATK del arma (StAllCalc):
+    // ATKbai02 no puede volver a sumarlo.
+    const simATKbai02 = window.ATKbai02;
+    const originalATKbai02 =
+      typeof simATKbai02 === "function"
+        ? function (...args) {
+            const search = window.SkillSearch;
+            window.SkillSearch = (id) => (id === 342 ? 0 : search(id));
+            try {
+              return simATKbai02.apply(this, args);
+            } finally {
+              window.SkillSearch = search;
+            }
+          }
+        : undefined;
+    if (originalATKbai02) {
       window.ATKbai02 = function (modifier, critFlag) {
         if (isBowBackstab()) {
           applyBowBackstabMeleeBaseDamage();
@@ -9862,6 +10092,116 @@
       }
     }
 
+    // Réplica del final de BattleCalc998, que el sim ejecuta antes de las
+    // correcciones de daño de BetterSim.
+    function actualizarGolpesParaMatar() {
+      const hp = Number(window.n_B?.[6]);
+      const dano = window.w_DMG;
+      const nombres = window.SubName;
+      if (!(hp > 0) || !Array.isArray(dano) || !nombres) {
+        return;
+      }
+      const escribir = (id, valor) => window.myInnerHtml(id, valor, 0);
+      const golpes = (porGolpe) => Math.ceil(hp / Number(porGolpe));
+
+      // "1 (x% Chance)" es el reparto propio de las skills de varios golpes.
+      const celdaMin = document.getElementById("MinATKnum");
+      if (celdaMin && !celdaMin.textContent.includes("Chance")) {
+        const n = golpes(dano[2]);
+        escribir("MinATKnum", n < 10000 ? n : nombres[5]);
+      }
+
+      const fallando = window.w_HIT_HYOUJI < 100;
+      if (fallando && window.n_PerHIT_DMG == 0) {
+        escribir("MaxATKnum", "Infinite (no 100% hit)");
+      } else {
+        const n = golpes(fallando ? window.n_PerHIT_DMG : dano[0]);
+        escribir("MaxATKnum", n < 10000 ? n : nombres[5]);
+      }
+
+      const media = golpes(dano[1]);
+      const alcanzable = media < 10000;
+      if (Number(window.PvP) === 0) {
+        for (const [id, index] of [
+          ["AtkBaseExp", 16],
+          ["AtkJobExp", 17],
+        ]) {
+          escribir(
+            id,
+            alcanzable
+              ? `${Math.round(window.n_B[index] / media)} exp`
+              : nombres[7],
+          );
+        }
+      }
+
+      const especial = Boolean(window.n_Delay?.[0]);
+      escribir("AveATKnum", alcanzable ? media : nombres[5]);
+      if (alcanzable) {
+        window.n_AveATKnum = media;
+        const segundos = Math.floor(100 * window.wDelay * media) / 100;
+        escribir("BattleTime", especial ? "Special" : `${segundos} seconds`);
+      } else {
+        escribir("BattleTime", nombres[6]);
+      }
+      const dps = Math.round((100 / window.wDelay) * dano[1]) / 100;
+      escribir("AveSecondATK", especial ? "Special" : dps);
+    }
+
+    function filaRefresh(id, texto, anterior) {
+      let row = document.getElementById(`${id}Row`);
+      if (!row) {
+        row = document.createElement("tr");
+        row.id = `${id}Row`;
+        const label = document.createElement("td");
+        label.className = "right";
+        label.textContent = texto;
+        const value = document.createElement("td");
+        value.id = id;
+        row.append(label, value);
+        anterior.after(row);
+      }
+      return row;
+    }
+
+    function renderDpsRefresh() {
+      const dpsRow = document.getElementById("AveSecondATK")?.closest("tr");
+      if (!dpsRow) {
+        return;
+      }
+      const delayRow = filaRefresh("XRO_DelayRefresh", "Delay (refresh)", dpsRow);
+      const row = filaRefresh(
+        "XRO_DpsRefresh",
+        "Damage Per Second (refresh)",
+        delayRow,
+      );
+      const nDelay = window.n_Delay;
+      const forced = document
+        .getElementById("bSUB2name")
+        ?.textContent.includes("Forced Motion");
+      // Los mismos límites de CastAndDelay, sin n_Delay[3] (forced motion).
+      const resto =
+        forced && nDelay && !nDelay[0]
+          ? Math.max(
+              nDelay[1],
+              nDelay[4],
+              window.wCast + nDelay[2],
+              window.wCast + nDelay[6],
+            )
+          : 0;
+      const average = Number(window.w_DMG?.[1]);
+      const visible = resto > 0 && resto < window.wDelay && average > 0;
+      delayRow.style.display = row.style.display = visible ? "" : "none";
+      if (!visible) {
+        return;
+      }
+      document.getElementById("XRO_DelayRefresh").textContent =
+        `${Math.floor(1000 * resto) / 1000} seconds`;
+      document.getElementById("XRO_DpsRefresh").textContent = String(
+        Math.round((100 / resto) * average) / 100,
+      );
+    }
+
     const originalCalcForScreenMax = window.calc;
     window.calc = function (...args) {
       screenMaxDamage = null;
@@ -9869,7 +10209,9 @@
         return originalCalcForScreenMax.apply(this, args);
       } finally {
         pintarDanoVisible();
+        actualizarGolpesParaMatar();
         renderScreenMaxDamage();
+        renderDpsRefresh();
         window.XRO_renderRawAtk?.();
         window.XRO_renderStatusExtras?.();
       }
@@ -9994,15 +10336,50 @@
 
     // Corregir MATK*modifier ANTES de MDEF (escalar el daño final rompe
     // valores negativos / floors del sim).
+    // El servidor trunca tras el ratio y tras el bono de la skill. El sim hace
+    // ese bono dentro de BattleMagicCalc sin truncar: se le entrega el valor
+    // que, con el bono, da el entero.
+    function truncarComoElServidor(damage) {
+      const bono =
+        Number(
+          window.Etc.GetValueByKey(
+            window.n_tok[114],
+            window.Item.GetCalculatorCanonicalSkillId(window.n_A_ActiveSkill),
+          ),
+        ) || 0;
+      const trasRatio = Math.floor(damage + 1e-6);
+      const trasBono = Math.floor((trasRatio * (100 + bono)) / 100);
+      return ((trasBono + 1e-7) * 100) / (100 + bono);
+    }
+
     const originalBattleMagicCalc = window.BattleMagicCalc;
     if (typeof originalBattleMagicCalc === "function") {
       window.BattleMagicCalc = function (damage) {
         const skill = Number(window.n_A_ActiveSkill);
         const scale = estinEstunHerculesMultiplier(skill);
+        // Punto 86 (provisional): solo cuando lo que llega es el MATK por el
+        // ratio de la skill. El resto de llamadas se quedan como estaban.
+        const ratio = Number(window.wSkillModifier);
+        const esMatk =
+          Array.isArray(window.n_A_MATK) &&
+          window.n_A_MATK.some((matk) => Math.abs(matk * ratio - damage) < 1e-6);
+        if (esMatk) {
+          damage += ratio;
+        }
         if (scale) {
           damage *= scale;
         }
-        return originalBattleMagicCalc.call(this, damage);
+        // Los bolts de Hindsight son la misma skill en el servidor. El sim les
+        // da otro id y perdían los bonos por skill y por elemento.
+        window.n_A_ActiveSkill = HINDSIGHT_BOLTS[skill] || skill;
+        try {
+          if (esMatk) {
+            damage = truncarComoElServidor(damage);
+          }
+          return originalBattleMagicCalc.call(this, damage);
+        } finally {
+          window.n_A_ActiveSkill = skill;
+        }
       };
     }
 
