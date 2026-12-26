@@ -1,0 +1,77 @@
+{
+  "nota": "Golpes reales de un Professor. Los bolts los lanza Hindsight: llevan Imp Card, Twinkling Star o Harpy Card.",
+  "casos": [
+    {
+      "replay": "Buwaya 2024-08-01 Hard.rrf",
+      "monstruo": "Buwaya",
+      "skill": "Lightning Bolt lv10",
+      "n": 74,
+      "min": 9450,
+      "max": 17830,
+      "url": "https://www.xatiyaro.net/sim/#Wy4nM0I3Jzk5QzEqNSosOTksOTksLicxQjE1OSc4LTAzNy0xMTcsISczMDE0NUMnMjk1MEQ0MTIqMjY1KjEyMy0yNTMtKjM0NS0xMDUtKjUyNy0zMzQsNio0OTUtMzc4LSo3MDEtMDY0Kjg1MkQwNjRDNC5BLjFEQzVDNUUnMSEuKCgoKCEnJzEpQS4oKUIhKUExODE0RSk1NEIxJyc1ODhFKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKS4zKjMqQjUsMSc3LDEwQTkwIUFEODk4LCkwXSEpKUEwRSEhQScnKiwyLSw0LjEsQSknQjIsQywnRCc0RSwoAUVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "Buwaya 2024-08-01 Hard.rrf",
+      "monstruo": "Buwaya's Egg",
+      "skill": "Thunder Storm lv10",
+      "n": 50,
+      "min": 620,
+      "max": 1060,
+      "url": "https://www.xatiyaro.net/sim/#WyopM0I3KUMpKjI1LSxDQypEQjE1OSk4LjAzNy4xMTcsISkzMDE0NSwnMjk1MEU0MTItMjY1LTEyMy4yNTMuLTM0NS4xMDUuLTUyNy4zMzQsNi00OTUuMzc4Li03MCo0MDY0LTg1MkUwNjQsRSpBKjFFLCk1LCk1LCFEREFBMSFBJ0QoJyohKigoIUFBKignKUIoKCc1NywxJzU5KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEEqMywzKjNCNS1CMTcsMTAoNDg5OCwnKTBdIUFBKScpKSghISkwLCoxLC0sMi4sNEEnJ0IyLEM5OSxEKTFFKTQBRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "Buwaya 2024-08-01 Hard.rrf",
+      "monstruo": "Buwaya's Egg",
+      "skill": "Lightning Bolt lv10",
+      "n": 44,
+      "min": 930,
+      "max": 1580,
+      "url": "https://www.xatiyaro.net/sim/#WyonMy43J0MnKjItLkNDKioxLjE1OSc4RDAzN0QxMTcsISczMDE0LSkyOTUwJzQ0MS4yMjYtMjEyM0QyNTMsRTM0LTQxMC1FNTI3RDMzQTYsMjQ5LTQzNzgsRTcwKjQwNkU4NTInNDA2QSc0KkIqMSdBJy0nLSEnMScxQkIxKCgoQkYuLSgoJyooRi4oKCk1NC4xKTU5KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEIqMywzKjMuLTIuMTcsMTAoNDg5OCxGMF0hQkIpMCwoISFGJyoxLC01LC4yLEE0LEIpKUM5OSxELDRFQTJGKScBRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "Buwaya 2024-08-01.rrf",
+      "monstruo": "Buwaya",
+      "skill": "Lightning Bolt lv10",
+      "n": 60,
+      "min": 11560,
+      "max": 21640,
+      "url": "https://www.xatiyaro.net/sim/#Wy4pM0E3KUQpLjItQURELikxQTE1OSk4LDQwMzcsNDExNywhMzAxNC0nMjk1MCk0NDFBMjI2LTIxMkM0MjVDRTM0LTQxMC1FNTI3LDQzM0I2LDI0OS00Mzc4LEU3MC40MDZFODUyKTQwNkIpNC4qLjEpQiktKS0hMSkxKi4oMSgxMC0qKikxRkEtKCFDKicuKClBRicxODFCKCk1NEExJzU4OCwoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgnKS5DM0MzQS0yQTE3LDEwKjkwRjQ4OTgsJykwXUYqKikpKCEhKTAsKicnLTUsLjEsQTIsQjQsQzMsRDk5LEVCMkYhKgFGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "Buwaya 2024-08-01.rrf",
+      "monstruo": "Buwaya's Egg",
+      "skill": "Fire Bolt lv10",
+      "n": 36,
+      "min": 870,
+      "max": 1360,
+      "url": "https://www.xatiyaro.net/sim/#WyopM0M3KUIpKjI1QSxCQioqMUMxNTkpOC4wMzcuMTE3LCEzMDE0NSwnMjk1MCk0NDEyQTI2NUExMjMuMjUzLkEzNEUxMEVBNTI3LjMzRDZBNDlFMzc4LkE3MCo0MDY0QTg1Mik0MDZEKTQqLSoxKUQpNSwpNSwhMSkxLSohKicqLTcsRi0pMTAhMSgnKighJyooKUNGJzE4MUQoKTU0KTEnNTkoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgtKjIzLDUzLjlBRUMzNywxMC05MEY0ODk4LCcpMF1GLS0pKSghISkwLCoxLC0nJy4sNEEsMkI5OSxDMixENCxFNS5GIS0BRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "Buwaya 2024-08-01.rrf",
+      "monstruo": "Buwaya's Egg",
+      "skill": "Lightning Bolt lv10",
+      "n": 25,
+      "min": 650,
+      "max": 1070,
+      "url": "https://www.xatiyaro.net/sim/#WyonM0M3J0InKjI1LSxCQionMUMxNTknOC4wMzcuMTE3LCEnMzAxNEQpMjk1MEU0MTItMjY1LTEyMy4yNTMuLTM0NS4xMDUuLTUyNy4zMzQsNi00OTUuMzc4Li03MCo0MDY0LTg1MkUwNjQsRSpBMUUsJ0QnRCEpQSgoKCgoIUEoKSdDKCgpNTRDMSk1OSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKChBMy0qMTksRDEnNywxMCg0ODk4LCknMF0hKSkpKSkwLCghISknJyoxLC0sMi4sNEEpKSpCOTksQzIsRDUsRSc0AUVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "Buwaya 2024-08-20.rrf",
+      "monstruo": "Buwaya's Egg",
+      "skill": "Fire Bolt lv10",
+      "n": 42,
+      "min": 1040,
+      "max": 1650,
+      "url": "https://www.xatiyaro.net/sim/#W0EpMzIsNylERSpCQUREQSlDLDE1OSk4LTAzNy0xMTcsITVDMy00Qy0qOTUwKTQ0QyoyNjUqMTE1LUMpNCozNDUtMTA1LSowNzU5LTMyQjYqNDIzLCcyNjA3Rio2MjJGLCk0QS5BMSlCKUIpQiExRS5BJ0UoKCgoKEEoKTIsIS4nMTgxNCwoKTU0RSc1OSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKC4xKio2LDMxLSoyLDE2LDUuOTAhLi4wXSEuLi4pKSghISkwLCosMi0sNC4nJ0ExLEI1LEMxMkQ5OSxFKTFGLTQzMwFGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "Buwaya 2024-08-28.rrf",
+      "monstruo": "Buwaya's Egg",
+      "skill": "Fire Bolt lv10",
+      "n": 78,
+      "min": 1030,
+      "max": 1760,
+      "url": "https://www.xatiyaro.net/sim/#WyopMzIsNylEKSoyNSwqREQqKkMsMTU5KTguMDM3LjExNywhNUMzLjRDLkEyMDIuNENBMjY1QTExNS5DKTRBMzQ1LjEwNS5BNTI3LjMzNCw2QTQyMywnMjYyMi40MzNBNzAqNDQzMywpNCotKjFCQkIhMUYtKidGRUYoMTYhMUUnQihFJykqKCkyLChFLTU0Ric1OSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKC0qMkE2LDMqNEEyLDE2LDUoJzBdRS0tKSkoISEpMCwqMSwtJycuLDRBLDJCKTUsQzEyRDk5LEUhLUYpMQFGRURDQkEuLSopKCchXw=="
+    }
+  ]
+}

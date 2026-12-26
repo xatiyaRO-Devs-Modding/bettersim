@@ -1,0 +1,86 @@
+{
+  "nota": "Golpes reales de Soul Linker a monstruos del evento, que comparten id con los de Niflheim y se distinguen por el HP.",
+  "casos": [
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Hylozoist (halloween)",
+      "skill": "Estin lv7",
+      "n": 8,
+      "min": 820,
+      "max": 1513,
+      "url": "https://www.xatiyaro.net/sim/#Wy5ILTUnOUQnLTYnLjc0LDlELjYsRDE2M0EhQ0I0SDQxQTgsQjU4LDQ0MUEyMjZGMjEzLjQzOUVEMjMyQTQ0MEQ0LDIwNzBIMTBERTI0OUY0MDlFNyoqLCczLUMxJy5GJ0UhQ0YoKCgoKCgoKS4hKUMxMTBFKCkzNy1FJzYwLSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpLkEzRjRBOCwxJzEtMTBDOTAhMzAzMS5CNjYsQjNHRy00ODFBNDg5OCwnJzBdISkpQzAsKCEhQycnKiwyODUySDA2NC0zLC4xLEEyLEIzMDJDKSdEOSxFNyxGNSxHLTU1NjRIJzQBSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Lude (halloween)",
+      "skill": "Estin lv7",
+      "n": 7,
+      "min": 1865,
+      "max": 2804,
+      "url": "https://www.xatiyaro.net/sim/#Wy1ILjUnOUEnLjYnLTc0LDlBLTYsQTE2M0IhREM0SDQxQjgsQzU4LDQ0MUIyMjZGMjEzLTQzOUVBMjMyQjQ0MEE0LDIwNzBIMTBBRTI0OUY0MDlFNyoqLCczLkQxJy1GJ0UhREYoKCgoKCgoKS0hKUQxMTBFKCkzNy5FJzU5QSgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpLUIzRjRCOCwxJzEuMTBEOTAhMzAzMS1DNjYsQzNHRy40ODFCNDg5OCwnJzBdISkpRDAsKCEhRCcnKiwyODUySDA2NC0xLC4zLEE5LEIyLEMzMDJEKSdFNyxGNSxHLjU1NjRIJzQBSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Quve (halloween)",
+      "skill": "Estin lv7",
+      "n": 7,
+      "min": 1641,
+      "max": 2611,
+      "url": "https://www.xatiyaro.net/sim/#Wy1JLjUnOUQnLjYnLTc0LDlELTYsRDE2M0EhQ0I0STQxQUZCNUY0NDFBMjI2RzIxMy00MzlFRDIzMkE0NDBENCwyMDcwSTEwREUyNDlHNDA5RTcqKiwnMy5DMSctRydFIUNHKCgoKCgoKCktISlDMTEwRSgpMzcuRSc1OUYoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKS1BM0c0QUYxJzEuMTBDOTAhMzAzMS1CNjYsQjNISC40ODFBNDg5RicnMF0hKSlDMCwoISFDJycqLDI4NTJJMDY0LTEsLjMsQTIsQjMwMkMpJ0Q5LEU3LEY4LEc1LEguNTU2NEknNAFJSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Dullahan (halloween)",
+      "skill": "Estun lv7",
+      "n": 57,
+      "min": 1515,
+      "max": 2568,
+      "url": "https://www.xatiyaro.net/sim/#Wy1JQzUnOUcnQzYnLTc0LDlHLTYsRzE2M0ghQkE0STQxSDgsQTU4LjQxMkQyNjVEMTMtNDM5RTlEMzIyLjQwOS5EMDcwSTEwRzdENDk1LjA5RTcqKiwnM0NCMSctNSwnRSFCNSwoKCgoKCgoKS0hKUIxMTBFKCkzNzQsRSc2MC0oKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKS1IMzUuSDgsMScxQzEwQjkwITMwMzEtQTY2LEEzRkYzLjgxMi44OTgsJycwXSEpKUIwLCghIUInJypEODUySTA2NC0xLC4sNEEzMDJCKSdDMyxELDJFNyxGQzU1NjRHOSxIMixJJzQBSUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Lude (halloween)",
+      "skill": "Estun lv7",
+      "n": 29,
+      "min": 1626,
+      "max": 2863,
+      "url": "https://www.xatiyaro.net/sim/#Wy1IQzUnOUQnQzYnLTc0LDlELTYsRDE2M0YhQkE0SDQxRjgsQTU4LjQxRjIyNjUsMjEzLTQzOUVEMjMyMi40MDkuLDIwNzBIMTBERTI0OTUuMDlFNyoqLCczQ0IxJy01LCdFIUI1LCgoKCgoKCgpLSEpQjExMEUoKTM3NCxFJzU5RCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpLUYzNS5GOCwxJzFDMTBCOTAhMzAzMS1BNjYsQTNHRzMuODEyLjg5OCwnJzBdISkpQjAsKCEhQicnKiwyODUySDA2NC0xLC4sNEEzMDJCKSdDMyxEOSxFNyxGMixHQzU1NjRIJzQBSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Hylozoist (halloween)",
+      "skill": "Estun lv7",
+      "n": 26,
+      "min": 823,
+      "max": 1453,
+      "url": "https://www.xatiyaro.net/sim/#Wy1ILjUnOUQnLjYnLTc0LDlELTYsRDE2M0EhQ0I0SDQxQTgsQjU4LDQ0MUEyMjZGMjEzLTQzOUVEMjMyQTQ0MEQ0LDIwNzBIMTBERTI0OUY0MDlFNyoqLCczLkMxJy1GJ0UhQ0YoKCgoKCgoKS0hKUMxMTBFKCkzNzQsRSc2MC4oKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKS1BM0Y0QTgsMScxLjEwQzkwITMwMzEtQjY2LEIzR0cuNDgxQTQ4OTgsJycwXSEpKUMwLCghIUMnJyosMjg1MkgwNjQtMSwuMyxBMixCMzAyQyknRDksRTcsRjUsRy41NTY0SCc0AUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Lord of the Dead (halloween)",
+      "skill": "Esma lv10",
+      "n": 576,
+      "min": 5050,
+      "max": 9630,
+      "url": "https://www.xatiyaro.net/sim/#Wy1KQzUpOUcpQzYpLTc0LDlHLTYsRzE2M0hLQTRKNDFIOCxBNTguNDEyRDI2NUQxMy00MzlJOUQzMjIuNDA5LkQwNzBKMTBHN0Q0OTUuMDlJNyoqLCkzQ0IxKS01LClJSzUsKCgoKCgoKEUtS0UxMTBJKEUzNzUsMSc1OTYsKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEUtSDM1Lkg4LDEpMUMxMEI5MCEzMDMxLUE2NixBM0ZGMy44MTIuODk4LCcwXUtCKUUpKCEhKTAsKkQ4NTJKMDY0LTEsLiw0QTMwMkInJ0MzLEQsMkUnKUZDNTU2NEc5LEgyLEk3LEopNEshQgFLSklIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Loli Ruri (halloween)",
+      "skill": "Esma lv10",
+      "n": 78,
+      "min": 11840,
+      "max": 22630,
+      "url": "https://www.xatiyaro.net/sim/#Wy1KQzUpOUgpQzYpLTc0LDlILTYsSDE2M0lLQTRKNDFJOCxBNTguNDEyRDI2NUQxMy00MzlFOUQzMjIuNDA5LkQwNzBKMTBIN0Q0OTUuMDlFNyoqLCkzQ0IxKS01LClFSzUsKCgoKCgoKEYtS0YxMTBFKEYzNzUsMSc1OUUoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoRi1JMzUuSTgsMSkxQzEwQjkwITMwMzEtQTY2LEEzR0czLjgxMi44OTgsJzBdS0IpRikoISEpMCwqRDg1MkowNjQtMSwuLDRBMzAyQicnQzMsRCwyRTcsRicpR0M1NTY0SDksSTIsSik0SyFCAUtKSUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "halloween 2026-11-09.rrf",
+      "monstruo": "Dullahan (halloween)",
+      "skill": "Esma lv10",
+      "n": 73,
+      "min": 15650,
+      "max": 26470,
+      "url": "https://www.xatiyaro.net/sim/#Wy1KQzUpOUcpQzYpLTc0LDlHLTYsRzE2M0hLQTRKNDFIOCxBNTguNDEyRDI2NUQxMy00MzlJOUQzMjIuNDA5LkQwNzBKMTBHN0Q0OTUuMDlJNyoqLCkzQ0IxKS01LClJSzUsKCgoKCgoKEUtS0UxMTBJKEUzNzUsMSc2MC0oKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoRS1IMzUuSDgsMSkxQzEwQjkwITMwMzEtQTY2LEEzRkYzLjgxMi44OTgsJzBdS0IpRSkoISEpMCwqRDg1MkowNjQtMSwuLDRBMzAyQicnQzMsRCwyRScpRkM1NTY0RzksSDIsSTcsSik0SyFCAUtKSUhHRkVEQ0JBLi0qKSgnIV8="
+    }
+  ]
+}

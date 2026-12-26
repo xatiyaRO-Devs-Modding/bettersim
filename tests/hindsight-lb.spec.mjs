@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test.mjs";
 import { abrirBuild, leerDano } from "./helpers/sim.mjs";
 
 const HASH =
@@ -43,22 +43,32 @@ test("Kraken Baby del replay es Baby Kraken Inferno", async ({ page }) => {
   expect(dano.max).toBeGreaterThanOrEqual(7130);
 });
 
-test("Costume Hot Bunny no cambia el daño y queda seleccionado", async ({ page }) => {
+test("Upper Costume no existe y su slot de la URL queda reservado", async ({ page }) => {
   await abrirBuild(page, HASH);
   const antes = await leerDano(page);
-  const puesto = await page.evaluate(() => {
-    const select = document.getElementById("XRO_Costume_upper");
-    if (!select) return { ok: false };
-    const opcion = [...select.options].some((option) => option.value === "30268");
-    select.value = "30268";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-    window.calc();
-    return { ok: opcion, valor: select.value };
+  const estado = await page.evaluate(() => {
+    const data = JSON.parse(JSON.stringify(window.SaveDataToArray()));
+    const guardado = Number(data[978]) || 0;
+    // Enlace antiguo con Hot Bunny y un costume medio.
+    data[978] = 30268;
+    data[992] = 30201;
+    window.LoadDataFromArray(data);
+    const huecos = [...document.querySelectorAll('[id^="XRO_Costume_"]')].map((s) => s.id);
+    return {
+      guardado,
+      huecos,
+      medio: document.getElementById("XRO_Costume_middle").value,
+      vuelto: Number(window.SaveDataToArray()[978]) || 0,
+    };
   });
   const despues = await leerDano(page);
-  expect(puesto.ok).toBe(true);
-  expect(puesto.valor).toBe("30268");
-  expect(despues.min).toBe(antes.min);
-  expect(despues.avg).toBe(antes.avg);
-  expect(despues.max).toBe(antes.max);
+  expect(estado.huecos).toEqual([
+    "XRO_Costume_middle",
+    "XRO_Costume_lower",
+    "XRO_Costume_garment",
+  ]);
+  expect(estado.guardado).toBe(0);
+  expect(estado.medio).toBe("30201");
+  expect(estado.vuelto).toBe(0);
+  expect(despues).toMatchObject({ min: antes.min, avg: antes.avg, max: antes.max });
 });

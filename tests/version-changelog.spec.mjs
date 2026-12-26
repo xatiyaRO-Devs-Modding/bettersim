@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test.mjs";
 import { leerCodigoBetterSim, normalizarUrlBuild } from "./helpers/sim.mjs";
 
 test("el Cavi Changelog muestra la @version del script", async ({ page }) => {

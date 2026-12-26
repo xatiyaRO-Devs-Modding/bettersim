@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test.mjs";
 import { abrirBuild } from "./helpers/sim.mjs";
 
 // Thanatos Tower de Navidad. Los valores son los de @mi en el servidor.

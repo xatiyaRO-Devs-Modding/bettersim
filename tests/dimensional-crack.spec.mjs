@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test.mjs";
 import { abrirBuild } from "./helpers/sim.mjs";
 
 // Datos de @mi 1922 a 1925: raza, elemento, tamaño, nivel, HP, VIT, AGI, INT,
