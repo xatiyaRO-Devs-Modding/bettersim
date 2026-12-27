@@ -1,0 +1,172 @@
+{
+  "casos": [
+    {
+      "motivo": "orden",
+      "replay": "cornus3.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe lv10",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 11,
+      "min": 4838,
+      "max": 5085,
+      "url": "https://www.xatiyaro.net/sim/#WyooMjQsMzYsNzRFMyo1Kio5KioqLi43MzIsNUEwQkMoNiwxODUyKSgyOTU0NEE0MSpCMTc4LEI1LTIzNzRBMzM3QUQwNzU5QTE3OCw2RDQwOEU4RDY3N0UyNjU1LTMtKTEuLi4pLikxISwuLjAnJycnIUMoNSEhLC5DKTIhQzExMDknQS4pNTI2JycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ0MqMSg1M0QoNywzKjIzLSk5MDAhRUIzMSpCMjY1LEIyOTYhXUMpKTAnISEhKDAtKCgqMSwtLCkuKDFBLDRCMzBDIS1ELDJFLCgBRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "stone",
+      "replay": "cornus3.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Beast Strafing lv1",
+      "stone": true,
+      "critico": false,
+      "numGolpes": 1,
+      "min": 6337,
+      "max": 6337,
+      "url": "https://www.xatiyaro.net/sim/#WzEoMjQsMzQsNzMoRCw1Kio5KioxKDEuNzMyLDVCMENBLTYsMTg1Mi0pMjk1NDRCNDEqQzE3OCxDNSgpMjM3NEIzMzdCLDIwNzU5QjE3OCw2LDI0MDgoOCxENzcoRDU1KCkzKC0uLi4uLS4tMUExLjAnJycnJycoLTIhQS4xMDknLDM5KjEoNUQhQTEnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJychISwqOUI3LDIpNywzKjIzKC0pOTAwQUMzMSpDRDUsQzI5NiFdQS0tKTAnISFBLCkpMCwqMSwtMCguKTFBIShCLDRDMzBEMjYBRENCQS4tKikoJyFf"
+    },
+    {
+      "motivo": "stone",
+      "replay": "cornus3.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Beast Strafing lv1",
+      "stone": true,
+      "critico": false,
+      "numGolpes": 1,
+      "min": 8085,
+      "max": 8085,
+      "url": "https://www.xatiyaro.net/sim/#WzEoMjQsMzYsNzQoMy01LS05LUcoQTczMiw1QzBCLkQ2LDE4NTIqMjk1NDRDNDEtQjE3OCxCNSgpMjM3NEMzMzdDRjA3NTlDMTc4LDZGNDA4KDhGNjc3KDI2NTUoKTMoKkEpQSoxRDEuQTAnJycnRUQ1RTEuKjJFKTExMDknLDM5Ryg1MjZFMScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyEhLEcpNTNGKTcsMy0yMygqOTAwLkIzMS1CMjY1LEIyOTYhXS5EKjAnIUUsKSkwLCpEKUcsLiEoQTEpMUIzMEMsNEQwKEUhLkYsMkctMQFHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "motivo": "stone",
+      "replay": "cornus3.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Beast Strafing lv1",
+      "stone": true,
+      "critico": false,
+      "numGolpes": 1,
+      "min": 9809,
+      "max": 9809,
+      "url": "https://www.xatiyaro.net/sim/#WzEoMjQuOSw3NSgzNCw1MSosOTEqKkQwKjczMiw1QzAzMEIoNio4NTIwKS05NTQ0QzQxMUUxNzhFNSktMzc0QzMzN0MtMDc1OUMxNzgsNi00MDgoOC02NzcoMjY1NSkuRkFBQUEpQUQhRDBBJycnJyFCKDVHREIpLSFCKjEwOSEqNzc0NEJGLjkxKig1MjZHRCcnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ0cqQSw1OS0wLDcuOS05Riw5MDAhKDMwMzExRTI2NUUyOTYhXUJGLDAnRyEoLDAsKSgwKiwxLSwyLiwzQSowQiEpQyw0RCgxRS4wRikpRyEhAUdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "orden",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe lv10",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 3,
+      "min": 4217,
+      "max": 4320,
+      "url": "https://www.xatiyaro.net/sim/#Wy0pMkYyLDdEKTQtNS0tOS0tLS4uNzMyLEI0MEMqKTYsMTg1MigpMjk1NEY0MS1DMTdEQ0IoMjM3RjMzNyxBMjA3NTksNDE3RDYsMjQwRClEMjY3NywpMjY1QigzLEUxLi4uRS5HLi4wJycnJycqKC4qKDIhKjExMDlHMTc3NDQqRTQuKDUyNicnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycqLUI1QjE2LDIsM0EyQUU5MDBHKUMzMS1DMjZCQzI5NiFdKkUwJyEhISgpKSkwLCpHKC0xLC4pMUYsQjUsQzMwRDgsRSgoRkE0RyEsAUdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe lv10",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 13,
+      "min": 5633,
+      "max": 5897,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjQuRDgyLCk1RDUqKjkqKiotLTczMiw1LjAzISc2QjgwMjIuNTI0LDlCOTU0NC40MSpDMTc4LEM1LCcyMzc0LjMzNy5CMDc1OS4xNzgsNkI0MDgsKThCODA2KTQwNzlCNjU1LCczLEExLS0tJy0nKiExKCgoKCgoISkqIScyLCFBJy0xMDksKEU0LSc1MkQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoRSoxKTQ5LDE5LDcsMzQsMypBOTBBRSopQzMxKkMyNjUsQzI5REEnMF0hQUEpRSkoISEpMCwqMSwtKTEuLDRBJydCLDJDMzBENixFJykBRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe lv10",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 9,
+      "min": 5699,
+      "max": 5981,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjQtRDgyLCk1RDUqKjkqKipBQTczMiw1LTAzIS42QjgwMjItNTI0LDlCOTU0NC00MSpDMTc4LENFJzIzNzQtMzM3LUIwNzU5LTE3OCw2QjQwOCwpOEI4MDYpNDA3OUI2NUUnMywuMUFBQSdBJyohJzEuKigoKCgoISkqIS4yLCEhJzExMDksITE3NzQ0LCFGNEEnNTJEKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCEnKjEpNUUxOSw3LSkzNywuOTAhKilDMzEqQzI2RUMyOURGMF0hRiknKSkoISEhKTAsKjEsLSw0RidBKTFCLDJDMzBENixFNSxGLicBRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe lv10",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 6,
+      "min": 4435,
+      "max": 4555,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjRBRTgqKTUzLDUqKjkqKipCQjczMiw1QTAzISk2LjgwMjJBNTI0LDkuOTU0NEE0MSpDMTc4LEM1LCcyMzc0QTMzN0EuMDc1OUExNzgsNi40MDgsKTguODA2KTQwNzkuNjU1LCczLC0xQkJCLSkqLS1CLSooKCgoKCFEISkyLCEtJzExMDksKCk0Qic1MkUoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKChENUE0LDE0Li45LkUtOTAtRClDMzEqQzI2NSxDMjlFLScwXSEtLS0pKSghISkwLCoxLC0nJy4sMkEsNEIpMUMzMEQnKSpFNiwBRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe lv10",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 4,
+      "min": 4525,
+      "max": 4694,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjRBQzgnNSk1Kio5KioqQkI3MzIsNUEwM0g2LjgwMjJBNTI0LDkuOTU0NEE0MSpEMTdFREMnMjM3NEEzMzdBLjA3NTlBMTdFNi40MEUpOC44MDYpNDA3OS42NUMnM0cxQkJCLUYoKCgoKEhDIS1GSDIsIS0nMTEwOSwoKTRCJzUyNiwoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgnRjVBRTE0LiwxNy42RzkwLSdGKUQzMSpEMjZDRDI5NkcnMF0hLS0tKSkoIUgwLCoxRycnLiwyQSw0QikxQzUsRDMwRTgsRikqRywtSCEpAUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Beast Strafing lv1",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 3,
+      "min": 14290,
+      "max": 15009,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjRBQjgnNSk1Kio5KioqREQ3MzIsNUEwM0g2LjgwMjJBNTI0LDkuOTU0NEE0MSpDMTdFQ0InMjM3NEEzMzdBLjA3NTlBMTdFNi40MEUpOC44MDYpNDA3OS42NUInM0cxRERELUYoKCgoKEhCIS1GSDIsIS0nMTEwOSwoKTM5KiopNTI2LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCdGNUFFMTQuLDE3LjZHOTAtJ0YpQzMxKkMyNkJDMjk2RycwXSEtLS0pKSghSDAsKjFHJycuLDJBLDRCNSxDMzBEKTFFOCxGKSpHLC1IISkBSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Charge Arrow lv1",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 1,
+      "min": 1810,
+      "max": 1810,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjRBQjgnNSk1Kio5KioqREQ3MzIsNUEwM0g2LjgwMjJBNTI0LDkuOTU0NEE0MSpDMTdFQ0InMjM3NEEzMzdBLjA3NTlBMTdFNi40MEUpOC44MDYpNDA3OS42NUInM0cxRERELUYoKCgoKEhCIS1GSDIsIS0nMTEwOSwoKTQ0LCopNTI2LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCdGNUFFMTQuLDE3LjZHOTAtJ0YpQzMxKkMyNkJDMjk2RycwXSEtLS0pKSghSDAsKjFHJycuLDJBLDRCNSxDMzBEKTFFOCxGKSpHLC1IISkBSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Beast Strafing lv1",
+      "stone": true,
+      "critico": false,
+      "numGolpes": 1,
+      "min": 9730,
+      "max": 9730,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjRBRjgnNSk1Kio5KioqQ0M3MzIsNUEwMyE2LjgwMjJBNTI0LDkuOTU0NEE0MSpEMTdHREYnMjM3NEEzMzdBLjA3NTlBMTdHNi40MEcpOC44MDYpNDA3OS42NUYnMywtMUNDQy0pKigoKCgoKTVCKiEyQkMxMDlCRTM5KiopNTI2QiooKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCcpKjVBRzE0LiwxNy42LC05MEUpKilEMzEqRDI2RkQyOTYsRTBdIS1FKScpKSghISkwLCoxLEUnLiwyQSw0QiwhLUMpMUQzMEUtJ0Y1LEc4LAFHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Charge Arrow lv1",
+      "stone": false,
+      "critico": false,
+      "numGolpes": 1,
+      "min": 1817,
+      "max": 1817,
+      "url": "https://www.xatiyaro.net/sim/#W0YyNEFDOEY1Myw1Kio5KioqQkI3MzIsNUEwMyEpNi44MDIyQTUyNCw5Ljk1NDRBNDEqRDE3RURDJzIzNzRBMzM3QS4wNzU5QTE3RTYuNDBFKTguODA2KTQwNzkuNjVDJzNHMUJCQi0pKi0tQigoKCgoJ0MhLSkqISkyLCEtJzExMDksKCk0NCxGNTI2LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCcpKjVBRTE0Li45LjZHOTAtJylGRDMxKkQyNkNEMjk2RycwXSEtLS0pKSghISkwLCoxRycnLiwyQSw0QikxQzUsRDMwRTgsRiopRywtAUdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "motivo": "caramelo",
+      "replay": "cornus4.rrf",
+      "monstruo": "Luciola Vespa",
+      "skill": "Ataque básico lv1",
+      "stone": false,
+      "critico": true,
+      "numGolpes": 1,
+      "min": 2336,
+      "max": 2336,
+      "url": "https://www.xatiyaro.net/sim/#WyopMjQtRDgyLCk1RDUqKjkqKipCQjczMiw1LTAzIS42QTgwMjItNTI0LDlBOTU0NC00MSpDMTc4LENFKDIzNzQtMzM3LUEwNzU5LTE3OCw2QTQwOCwpOEE4MDYpNDA3OUE2NUUoMywuMUJCQihCKCpGMS4qJycnJychKSohLjIsIUYxMTA5LCExNzc0NCwhISopNTJEJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ0YqMSk1RTE5LDctKTM3LC45MCEqKUMzMSpDMjZFQzI5RC4oMF0hLigpJyEhRikpKTAsKjEsLSw0LigoQSwyQikxQzMwRDYsRTUsRiEoAUZFRENCQS4tKikoJyFf"
+    }
+  ]
+}

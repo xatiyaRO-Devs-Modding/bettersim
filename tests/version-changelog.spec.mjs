@@ -15,4 +15,8 @@ test("el Cavi Changelog muestra la @version del script", async ({ page }) => {
     `Cavi Changelog ${version}`,
     { timeout: 90_000 },
   );
+  await expect(page.locator("#XRO_CaviChangelog")).toHaveAttribute("open", "");
+  const anterior = page.locator("#XRO_CaviChangelog060");
+  await expect(anterior.locator("summary")).toHaveText("Cavi Changelog 0.6.0");
+  await expect(anterior).not.toHaveAttribute("open");
 });
