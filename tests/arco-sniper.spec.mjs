@@ -79,3 +79,30 @@ for (const caso of fixture.sharpShooting) {
     expect(dano.max).toBeGreaterThanOrEqual(caso.normal.max);
   });
 }
+
+// +21% de ATK y +10% de daño crítico en el equipo: el primero multiplica toda la
+// base, flecha incluida, y el segundo va detrás, antes del ratio. Los extremos
+// son los de la fórmula con la que salen los 193 golpes de la replay.
+for (const caso of fixture.atkPorcentaje.casos) {
+  const { replay, skill, nivel } = fixture.atkPorcentaje;
+  test(`Sharp Shooting con ATK% contra ${caso.monstruo} (${replay})`, async ({
+    page,
+  }) => {
+    await abrirBuild(page, caso.url);
+    const dano = await leerDano(page);
+    const criticos = await page.evaluate(() => [...window.n_A_CriATK]);
+
+    expect(await leerEstado(page)).toEqual({
+      monstruo: caso.monstruo,
+      skill,
+      nivel,
+    });
+    expect([criticos[0], criticos[2]]).toEqual([
+      caso.critico.min,
+      caso.critico.max,
+    ]);
+    expect({ min: dano.min, max: dano.max }).toEqual(caso.formula);
+    expect(dano.min).toBeLessThanOrEqual(caso.normal.min);
+    expect(dano.max).toBeGreaterThanOrEqual(caso.normal.max);
+  });
+}

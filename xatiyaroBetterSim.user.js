@@ -2,7 +2,7 @@
 // @name         XatiyaRO - BetterSim
 // @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
-// @version      0.6.0
+// @version      0.7.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
@@ -374,6 +374,129 @@
 // 87. Fuera el desplegable Upper Costume y sus trece costumes: ninguno tiene
 //     efecto. El slot 978 de la URL queda reservado, vale 0 y no se reutiliza;
 //     un enlace antiguo que lo lleve carga igual y lo ignora.
+// 88. Versión 0.6.1. Arcos: el ATK% del equipo multiplica también la flecha y
+//     el over-refine. En Hercules pre-re va al final, sobre toda la base
+//     (ATK_ADDRATE(atk_rate) tras battle_calc_base_damage2), y el sim dejaba
+//     fuera la flecha.
+// 89. Arcos: el bono de daño crítico va justo después del ATK%, antes del ratio,
+//     como en Hercules. El sim lo metía en el cardfix y multiplicaba también el
+//     refine y Beast Bane. Replay Dewata.rrf, Sharp Shooting con +21% de ATK y
+//     +10% de crítico: los 193 golpes son valores posibles. Los críticos a
+//     Comodo van de 11051 a 11232 y el sim daba 10956~11115. Con otras armas el
+//     crítico sigue como estaba, sin contrastar.
+// 90. "Buwaya's Slave" pasa a llamarse "Buwaya's Slave (dragoncito)". El id no
+//     cambia, así que los enlaces siguen valiendo.
+// 91. Double Strafe y Beast Strafing: el refine y Beast Bane entran una sola
+//     vez, no en cada flecha. En Hercules pre-re el ×2 (damage_div_fix) va tras
+//     la DEF y antes de los dos, y el elemento y las cartas después, así que el
+//     total puede ser impar. Replay cornus1.rrf: 29695 y 30406 de Beast
+//     Strafing contra Cornus, y el Double Strafe de 6541 a 6801, que el sim
+//     daba entre 6780 y 7652.
+// 92. Versión 0.7.0. Botón "Auto adjust stats", en su sección (punto 96):
+//     reparte los puntos del nivel actual para el mayor DPS con la skill, el
+//     equipo y el monstruo elegidos, sin cambiar el nivel. Mide cada
+//     stat valor a valor con el propio calc(), así que ve los escalones de
+//     cada 3, 5 o 10 puntos, HIT, crítico, ASPD, cast y bonos por stat; con
+//     esas curvas calcula los mejores repartos y comprueba los primeros.
+//     AGI y DEX se suman en el ASPD sin redondear, que con katar solo baja el
+//     tiempo en cada punto entero.
+//     Con delay "Special" compara el daño medio. Adoptado: 80
+//     por stat como mucho. Los puntos que no dan daño vuelven a los stats que
+//     se bajaron; si sobra alguno, queda sin gastar. Un candado junto a cada
+//     stat lo fija: el reparto no lo toca y cambiarlo a mano no mueve el nivel,
+//     aunque "Auto adjust Base Level" esté marcado. No se guarda en la build.
+// 93. Casilla del Greater Agimat of Ancient Spirit (12775) en el panel de
+//     comidas: +10 % de daño físico contra Demon (SC_PHI_DEMON en Hercules,
+//     que suma como un bAddRace). Se guarda en el slot 962. Replay
+//     beelzeArrow.rrf: con él puesto, los Arrow Vulcan contra Beelzebub van
+//     de 58037 a 81176, un 10 % sobre lo que daba el sim.
+// 94. En Custom Added, el Greater Agimat va encima de Witch's Candy: el Agimat
+//     ocupa EN749 y Witch's Candy pasa a EN750. Ambos siguen en la columna
+//     derecha, una casilla por fila.
+// 95. Good Luck en Buwaya Sack Cloth(Bayani): solo sumaba LUK. Es el mismo
+//     encantamiento que en Aegir (55503-55506) y también da ATK y HIT +1 cada
+//     3 de LUK total, MATK +1 por punto y Flee +1 cada 5, una sola vez aunque
+//     haya varios (xatiyaro.net/db/item/55503).
+// 96. Sección "Auto adjust stats" bajo "Manual Edits on Enemy": se elige qué
+//     maximizar (DPS, daño, ASPD, HIT, HP... o en qué stat gastar lo que
+//     sobre) y mínimos de daño, DPS, ASPD, HIT, Flee, HP, SP... (el cast, como
+//     máximo). Lleva el botón y los candados. Primero se cumplen los mínimos y con el
+//     resto se maximiza; si no caben, deja el reparto más cercano (la menor
+//     suma de lo que falta, en proporción a lo pedido) y dice cuáles fallan.
+//     Los valores son los que enseña la página. Avisa si baja el Hit Ratio: el
+//     daño por golpe no cuenta los fallos. No se guarda en la build. Ejemplo:
+//     Minimum Damage 300k, ASPD 184 y lo demás a INT.
+// 97. En esa sección, lista de piezas para probar: tipo, ítem, refine, cartas y
+//     encantamientos, tantas como se quiera. El botón busca a la vez equipo y
+//     stats: afina los stats con lo puesto, mide cada combinación con un ajuste
+//     corto y afina del todo las mejores. Hasta 48 combinaciones las mira
+//     todas; con más, avanza cambiando una o dos piezas y no garantiza la
+//     mejor. En los accesorios, cada pieza de la lista cuenta como una y vale
+//     para los dos lados. Descarta las que no se pueden llevar juntas o quitan
+//     la skill; en un empate se queda lo puesto. Lo que se quita pasa a la
+//     lista y "Undo" devuelve equipo y stats. La lista se guarda en el
+//     navegador (localStorage), no en la build.
+// 98. Al guardar una build venida de un replay, los bonos de stats son los de
+//     ahora y no los del replay: al cambiar un equipo con LUK o STR y recargar,
+//     la diferencia se tomaba por una comida y subía el daño.
+// 99. Skill "Double Strafe + Beast Strafing" (976): un golpe de cada una y el
+//     DPS del ciclo, para poder optimizarlas juntas. En Hercules Double Strafe
+//     abre 2 s para Beast Strafing y ninguna tiene delay propio, así que cada
+//     una espera una animación. Replay cornus1.rrf: 0,756 y 0,753 s entre
+//     golpes, y el sim da 0,751. Lex Aeterna solo dobla Double Strafe, que va
+//     primero. Beast Strafing solo se lanza a Brute e Insect: contra el resto
+//     cuenta Double Strafe sola.
+// 100. Pet Skill Bonus promediado: segunda opción de cada mascota en Temporary
+//     Card/Item active Effects (id 900000 + mascota). Calcula la build con el
+//     bono y sin él y mezcla según el ciclo de petskillbonus en Hercules
+//     pre-re: Deviruchi y Steel ChonChon, 20 s sí y 40 no; las demás, 10 y 50.
+//     Con el Deviruchi, cuatro replays (beast2, beast3 y dos de halloween) dan
+//     ese mismo ciclo. Mínimo: el de sin bono; máximo: el de con bono; media:
+//     por los golpes que se dan en cada parte. El DPS es la media en el tiempo,
+//     con el ASPD de cada parte. Stats, ASPD, HIT y daño recibido quedan sin el
+//     bono. Además, cambiar de equipo ya no quita los efectos temporales que
+//     siguen existiendo.
+// 101. Double Strafe y Beast Strafing juntan las dos flechas antes de la
+//     defensa: la DEF se aplica al total, con un solo redondeo, y la VIT se
+//     resta una vez, no en cada flecha. Hercules pre-re dobla después
+//     (damage_div_fix tras calc_defense), pero el servidor no. Replays
+//     renacerHunter2 a 6, 8 y 9: 74 casos y 793 golpes de Double Strafe; el sim
+//     acertaba 27 casos y así, los 74. Contra Ant Egg y Gargoyle, sin azar en
+//     la VIT, los 34 golpes son valores posibles. En Beast Strafing solo lo
+//     distingue un caso de beast2.rrf.
+// 102. El Cavi Changelog abierto es el de la versión actual; el de la 0.6.0
+//     queda plegado debajo.
+// 103. Beast Bane con el espíritu de Hunter suma la STR base, no la total
+//     (sd->status.str en Hercules). Replays cornus1, beast2 y beast3: de los 12
+//     casos de ataque básico y Charge Arrow, el sim acertaba 3 y así, los 12;
+//     con el punto 101 encajan también los 24 de Double Strafe y los 25 de
+//     Beast Strafing.
+// 104. Las comidas de Splendide y Manuk (daño, daño mágico y daño recibido)
+//     solo cuentan con sus monstruos. Las listas del sim traen ids que allí no
+//     existen y que BetterSim da a Buwaya, Bakonawa, Halloween y otros. El
+//     +10 % sale en beast2.rrf, con y sin la mermelada de Pinguicula.
+// 105. "Equipment to try" admite también la pet (tipo "Pet"). Se prueba con la
+//     Loyalty elegida, y si hay un Pet Skill Bonus puesto (entero o
+//     promediado), la pet nueva entra con el suyo del mismo modo.
+// 106. La DEX de Witch's Candy no cuenta para Improve Concentration, igual que
+//     la de Blessing. Replay cornus4.rrf: con el caramelo, la DEX del servidor
+//     es la misma que con Blessing y el sim daba 1 más, que al cruzar una
+//     decena son 28 de ATK. De los 83 casos con el caramelo que no son ataque
+//     básico acertaba 75 y así, los 83; el crítico de 2336 sale exacto.
+// 107. Double Strafe y Beast Strafing doblan justo después del ratio, antes de
+//     True Sight y del bono de daño de la skill (afina el punto 101). Replays
+//     cornus3 y cornus4, contra Luciola Vespa y con el Earth Bow: valores
+//     posibles en 116 de 119 y 98 de 100 golpes, donde antes eran 64 y 64. Los
+//     cinco que faltan son de otro arco o con el monstruo en Stone.
+// 108. Stone y Frozen dejan la DEF en la mitad hacia abajo (29 pasa a 14, no a
+//     15) y no tocan la defensa por VIT, como status_calc_def y
+//     status_calc_def2 en Hercules pre-re. En los mismos replays, los 12 golpes
+//     contra Luciola en Stone son valores posibles; antes, uno. De Frozen no
+//     hay replay: es la misma línea de Hercules.
+// 109. El tipo de "Equipment to try" arranca vacío ("(No Equipment)") y no
+//     muestra la pieza puesta hasta que se elige uno.
+// 110. Si la conexión corta un archivo del sim, la calculadora se quedaba vacía
+//     y sin regiones. Se recarga hasta tres veces y, si sigue igual, se avisa.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
@@ -381,7 +504,7 @@
   "use strict";
 
   // Cambiar junto con @version.
-  const VERSION_DEL_SCRIPT = "0.6.0";
+  const VERSION_DEL_SCRIPT = "0.7.0";
 
   // El sim aplica el hash en URLIN, antes de que existan los slots nuevos.
   // La barra no se toca: se guarda una copia y se aplaza esa llamada.
@@ -514,6 +637,7 @@
     kerisRight2: 965,
     kerisLeft1: 964,
     kerisLeft2: 963,
+    agimatDemon: 962,
   };
   const SAVE_SLOT_MIN_LENGTH = 1000;
 
@@ -1316,7 +1440,7 @@
           size: 2,
         },
         {
-          name: "Buwaya's Slave",
+          name: "Buwaya's Slave (dragoncito)",
           level: 100,
           hp: 300157,
           vit: 110,
@@ -4847,13 +4971,27 @@
       );
     }
 
-    function hasGoodLuckEnchant() {
+    function hasAegirGoodLuck() {
       return [
         enchantFields.head,
         enchantFields.armor,
         enchantFields.manteau,
         enchantFields.shoes,
       ].some((field) => goodLuckIds.has(selectedEnchant(field)));
+    }
+
+    // 95. Buwaya Sack Cloth(Bayani) lleva los mismos Good Luck.
+    function hasBayaniGoodLuck() {
+      return (
+        selectedEquipment("A_shoulder") === 2591 &&
+        goodLuckIds.has(
+          Number(document.getElementById("XRO_BayaniGarmentEnchant")?.value),
+        )
+      );
+    }
+
+    function hasGoodLuckEnchant() {
+      return hasAegirGoodLuck() || hasBayaniGoodLuck();
     }
 
     function currentGoodLuckBonus(totalLuk) {
@@ -4991,6 +5129,17 @@
     }
     window.CalcEquipmentBonuses = function (...args) {
       const result = originalCalcEquipmentBonuses.apply(this, args);
+      // Con Aegir va en el script de la pieza; aplica una sola vez.
+      if (goodLuckBonusScript && !hasAegirGoodLuck() && hasBayaniGoodLuck()) {
+        const garment = 7;
+        window.n_A_EquipBonus[garment] = [
+          ...window.n_A_EquipBonus[garment],
+          ...window.Item.GetItemBonuses(
+            { ...itemData[2591], script: goodLuckBonusScript },
+            0,
+          ),
+        ];
+      }
       const ringSlots = [
         { field: enchantFields.ringLeft, equipmentField: "A_acces1", index: 9 },
         { field: enchantFields.ringRight, equipmentField: "A_acces2", index: 10 },
@@ -7294,6 +7443,95 @@
     insertFoodRows();
   }
 
+  function addAgimatSupport(itemData, form) {
+    const saveTemplate =
+      itemData[501] ||
+      itemData[512] ||
+      Object.values(itemData).find((item) => item && typeof item.script === "string");
+    if (!saveTemplate) {
+      throw new Error("[XatiyaRO] Could not find an item template for the Agimat.");
+    }
+    const ID = "XRO_AgimatDemon";
+    const datosDelEnlace = dataFromLocationHash();
+    let enabled = Boolean(datosDelEnlace) && readSaveSlot(datosDelEnlace, "agimatDemon") === 1;
+
+    // EN749 queda libre al quitar la comida +20; el Agimat va encima de Witch's Candy (EN750).
+    function insertCheckbox() {
+      const cell = document.getElementById("EN749");
+      if (!document.getElementById("A7TD") || !cell) {
+        return;
+      }
+      const current = document.getElementById(ID);
+      if (current && cell.contains(current)) {
+        current.checked = enabled;
+        return;
+      }
+      current?.remove();
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = ID;
+      checkbox.name = ID;
+      checkbox.checked = enabled;
+      checkbox.addEventListener("change", () => {
+        enabled = checkbox.checked;
+        window.calc();
+      });
+      cell.hidden = false;
+      cell.replaceChildren(
+        checkbox,
+        document.createTextNode(" Greater Agimat of Ancient Spirit [+10% Demon damage]"),
+      );
+    }
+
+    const originalBuf7SW = window.Buf7SW;
+    window.Buf7SW = function (...args) {
+      const result = originalBuf7SW.apply(this, args);
+      insertCheckbox();
+      return result;
+    };
+
+    const originalCalcEquipmentBonuses = window.CalcEquipmentBonuses;
+    window.CalcEquipmentBonuses = function (...args) {
+      const result = originalCalcEquipmentBonuses.apply(this, args);
+      if (!enabled) {
+        return result;
+      }
+      const bonuses = window.Item.GetItemBonuses(
+        {
+          ...saveTemplate,
+          id: 990047,
+          name_japanese: "Greater Agimat of Ancient Spirit",
+          script: "bonus2 bAddRace,RC_Demon,10;",
+        },
+        undefined,
+      );
+      const extraEffectBonuses = window.n_A_EquipBonus[20];
+      if (!Array.isArray(extraEffectBonuses)) {
+        throw new Error("[XatiyaRO] Could not apply the Agimat bonus.");
+      }
+      extraEffectBonuses.push(...bonuses);
+      return result;
+    };
+
+    const originalSaveDataToArray = window.SaveDataToArray;
+    window.SaveDataToArray = function (...args) {
+      const data = ensureSaveSlots(originalSaveDataToArray.apply(this, args));
+      data[SAVE_SLOT.agimatDemon] = enabled ? 1 : 0;
+      return data;
+    };
+
+    const originalLoadDataFromArray = window.LoadDataFromArray;
+    window.LoadDataFromArray = function (data, ...args) {
+      const result = originalLoadDataFromArray.call(this, data, ...args);
+      enabled = readSaveSlot(data, "agimatDemon") === 1;
+      insertCheckbox();
+      window.calc();
+      return result;
+    };
+
+    insertCheckbox();
+  }
+
   function addWitchsCandySupport(itemData, form) {
     if (
       typeof window.Buf7SW !== "function" ||
@@ -7301,6 +7539,7 @@
       typeof window.SaveDataToArray !== "function" ||
       typeof window.LoadDataFromArray !== "function" ||
       typeof window.CalcEquipmentBonuses !== "function" ||
+      typeof window.StPlusCalc2 !== "function" ||
       typeof window.calc !== "function" ||
       typeof window.Item.GetItemBonuses !== "function"
     ) {
@@ -7318,6 +7557,17 @@
     }
 
     let witchsCandyEnabled = false;
+    // DEX que el caramelo suma ahora mismo (0 si Blessing ya la da).
+    let candyDex = 0;
+
+    // 106. El sim solo pide "solo equipo" en la cuenta de Improve Concentration,
+    // y el caramelo va guardado entre los bonos de equipo.
+    const DEX_BONUS = 5;
+    const originalStPlusCalc2 = window.StPlusCalc2;
+    window.StPlusCalc2 = function (type, onlyEquipment, ...rest) {
+      const value = originalStPlusCalc2.call(this, type, onlyEquipment, ...rest);
+      return onlyEquipment && type === DEX_BONUS ? value - candyDex : value;
+    };
 
     function removeStat20Food() {
       let changed = false;
@@ -7334,7 +7584,7 @@
         }
       }
 
-      for (const id of ["EN750", "EN751"]) {
+      for (const id of ["EN749", "EN751"]) {
         const foodCell = document.getElementById(id);
         if (!foodCell) {
           continue;
@@ -7376,7 +7626,7 @@
     }
 
     function addCustomAddedSection() {
-      const cell = document.getElementById("EN749");
+      const cell = document.getElementById("EN750");
       if (
         !document.getElementById("A7TD") ||
         !cell ||
@@ -7436,6 +7686,7 @@
     const originalCalcEquipmentBonuses = window.CalcEquipmentBonuses;
     window.CalcEquipmentBonuses = function (...args) {
       const result = originalCalcEquipmentBonuses.apply(this, args);
+      candyDex = 0;
       if (!witchsCandyEnabled) {
         return result;
       }
@@ -7449,6 +7700,7 @@
         Math.max(0, Number(blessingLevelValue) || 0),
       );
       const statBonus = Math.max(0, 10 - blessingLevel);
+      candyDex = statBonus;
       const candyScript = [
         `bonus bStr,${statBonus}; bonus bInt,${statBonus}; ` +
           `bonus bDex,${statBonus}; bonus bDefEle,Ele_Dark;`,
@@ -7541,6 +7793,10 @@
     removeStat20Food();
   }
 
+  // 100. Bono de mascota promediado: cuál está elegido y si el cálculo en curso
+  // es el de con bono. Lo pone addPetSkillBonusSupport; lo usa calc().
+  const bonoPromediado = { activo: false, ciclo: () => null };
+
   // petskillbonus de Hercules pre-re → Temporary Card/Item active Effects.
   function addPetSkillBonusSupport(itemData, form) {
     if (
@@ -7565,25 +7821,34 @@
       );
     }
 
-    // pet_db.conf PetScript petskillbonus(...). Un efecto por pet.
+    // pet_db.conf PetScript petskillbonus(tipo, valor, dura, pausa), en
+    // segundos. Un bono por pet.
     const petSkillBonuses = [
       {
         petId: 1011,
+        dura: 10,
+        pausa: 50,
         label: "ChonChon [AGI +4]",
         script: "bonus bAgi,4;",
       },
       {
         petId: 1042,
+        dura: 20,
+        pausa: 40,
         label: "Steel ChonChon [AGI/VIT +4]",
         script: "bonus bAgi,4; bonus bVit,4;",
       },
       {
         petId: 1049,
+        dura: 10,
+        pausa: 50,
         label: "Picky [STR +3]",
         script: "bonus bStr,3;",
       },
       {
         petId: 1052,
+        dura: 10,
+        pausa: 50,
         label: "Rocker [All Stats +1]",
         script:
           "bonus bStr,1; bonus bAgi,1; bonus bVit,1; " +
@@ -7591,21 +7856,29 @@
       },
       {
         petId: 1063,
+        dura: 10,
+        pausa: 50,
         label: "Lunatic [LUK +3]",
         script: "bonus bLuk,3;",
       },
       {
         petId: 1109,
+        dura: 20,
+        pausa: 40,
         label: "Deviruchi [STR/AGI/DEX +6]",
         script: "bonus bStr,6; bonus bAgi,6; bonus bDex,6;",
       },
       {
         petId: 1167,
+        dura: 10,
+        pausa: 50,
         label: "Savage Babe [VIT +4]",
         script: "bonus bVit,4;",
       },
     ];
 
+    // Por encima de cualquier id de ítem.
+    const PROMEDIADO = 900000;
     const petTempEntries = petSkillBonuses.map((entry) => {
       const bonuses = window.Item.GetItemBonuses(
         {
@@ -7619,14 +7892,32 @@
       return {
         petId: entry.petId,
         label: entry.label,
-        // Tipo 500 = autobonus; CalcAutobonuses lo mete en n_TempEffects.
-        token: [500, entry.petId, bonuses],
+        dura: entry.dura,
+        pausa: entry.pausa,
+        bonuses,
+        // Tipo 500 = autobonus; CalcAutobonuses lo mete en n_TempEffects. El
+        // segundo es el promediado: vacío, porque calc() pone y quita el bono.
+        // Lleva id propio: el sim codifica mal el segundo efecto de un mismo id.
+        tokens: [
+          [500, entry.petId, bonuses],
+          [500, PROMEDIADO + entry.petId, []],
+        ],
       };
     });
-    const labelByPetId = new Map(
-      petTempEntries.map((entry) => [entry.petId, entry.label]),
+    const petTempLabel = (efectoId) => {
+      const promediado = efectoId >= PROMEDIADO;
+      const petId = promediado ? efectoId - PROMEDIADO : efectoId;
+      const entry = petTempEntries.find((cada) => cada.petId === petId);
+      if (!entry || !promediado) {
+        return entry?.label;
+      }
+      const { label, dura, pausa } = entry;
+      return `${label.slice(0, -1)}, averaged: ${dura} s of every ${dura + pausa} s]`;
+    };
+    bonoPromediado.mascotas = new Set(petTempEntries.map(({ petId }) => petId));
+    const petIdSet = new Set(
+      petTempEntries.flatMap(({ petId }) => [petId, PROMEDIADO + petId]),
     );
-    const petIdSet = new Set(petTempEntries.map((entry) => entry.petId));
 
     function selectedPetId() {
       const petSelect = form.elements.namedItem("A8_Pet");
@@ -7651,7 +7942,7 @@
     }
 
     function optionLabelForTempEffect(itemId, effectIndex) {
-      const petLabel = labelByPetId.get(Number(itemId));
+      const petLabel = petTempLabel(Number(itemId));
       if (petLabel) {
         return petLabel;
       }
@@ -7674,8 +7965,7 @@
           continue;
         }
         for (const option of select.options) {
-          const petId = tempEffectPetId(option.value);
-          const label = labelByPetId.get(petId);
+          const label = petTempLabel(tempEffectPetId(option.value));
           if (label) {
             option.textContent = label;
           }
@@ -7744,7 +8034,7 @@
           continue;
         }
         const petId = tempEffectPetId(encoded);
-        if (petIdSet.has(petId) && petId !== allowedPetId) {
+        if (petIdSet.has(petId) && petId % PROMEDIADO !== allowedPetId) {
           window.n_A_Buf8[index] = 0;
           const select = form.elements.namedItem(`A8_Skill${index}`);
           if (select) {
@@ -7753,6 +8043,30 @@
         }
       }
     }
+
+    // Con el bono entero elegido en otra casilla, el promediado no cuenta.
+    bonoPromediado.ciclo = () => {
+      const active = activePetTempEntry();
+      // Con la sección abierta manda el desplegable: calc() aún no lo ha leído.
+      const elegidos = [8, 9, 10, 11].map((i) =>
+        Number(
+          form.elements.namedItem(`A8_Skill${i}`)?.value ??
+            window.n_A_Buf8?.[i],
+        ),
+      );
+      return active &&
+        elegidos.includes((PROMEDIADO + active.petId) << 4) &&
+        !elegidos.includes(active.petId << 4)
+        ? active
+        : null;
+    };
+    const originalTemporales = window.GetBonusesFromTemporaryEffects;
+    window.GetBonusesFromTemporaryEffects = function (...args) {
+      const bonuses = originalTemporales.apply(this, args);
+      return bonoPromediado.activo
+        ? bonuses.concat(bonoPromediado.ciclo()?.bonuses ?? [])
+        : bonuses;
+    };
 
     // Quitar la fila vieja bajo Food/Speed si quedó de 0.3.1.
     document.getElementById("XRO_PetSkillBonusRow")?.remove();
@@ -7776,7 +8090,7 @@
         // Solo el petskillbonus del pet actualmente seleccionado.
         const active = activePetTempEntry();
         if (active) {
-          callback(active.token);
+          active.tokens.forEach((token) => callback(token));
         }
         return result;
       };
@@ -7792,8 +8106,25 @@
         }
         return buf8DuringAuto.apply(this, bufArgs);
       };
+      // El sim quita todos los efectos elegidos si el equipo trae o se lleva
+      // alguno: se conservan los que siguen existiendo.
+      const efecto = (id) =>
+        JSON.stringify(window.n_TempEffects?.[tempEffectPetId(id)]?.[id & 15]);
+      const elegidos = (window.n_A_Buf8 ?? [])
+        .slice(8, 12)
+        .map((id) => [Number(id), efecto(id)]);
       try {
         const result = originalCalcAutobonuses.apply(this, args);
+        let perdidos = false;
+        elegidos.forEach(([id, antes], i) => {
+          if (id && !window.n_A_Buf8[8 + i] && antes && efecto(id) === antes) {
+            window.n_A_Buf8[8 + i] = id;
+            perdidos = true;
+          }
+        });
+        if (perdidos) {
+          refreshTemporaryEffectSelects();
+        }
         clearStalePetTempSelections();
         return result;
       } finally {
@@ -7836,6 +8167,31 @@
     ponerFirmaDeCavi();
   }
 
+  function bloqueDeCambios(id, version, entradas) {
+    let details = document.getElementById(id);
+    if (!details) {
+      details = document.createElement("details");
+      details.id = id;
+      const summary = document.createElement("summary");
+      summary.textContent = `Cavi Changelog ${version}`;
+      details.append(summary, document.createElement("ul"));
+    }
+    let list = details.querySelector("ul");
+    if (!list) {
+      list = document.createElement("ul");
+      details.append(list);
+    }
+    list.replaceChildren();
+    for (const [category, description] of entradas) {
+      const item = document.createElement("li");
+      const label = document.createElement("strong");
+      label.textContent = `${category}: `;
+      item.append(label, document.createTextNode(description));
+      list.append(item);
+    }
+    return details;
+  }
+
   function montarColumnasDeCredito() {
     const changelog = document.getElementById("changelog");
     const changelogBlock =
@@ -7868,14 +8224,41 @@
       "display:inline-block;vertical-align:middle;}" +
       "#XRO_ChangelogColumn{width:680px;max-width:100%;}" +
       "#XRO_ChangelogContainer{display:block;width:100%;}" +
-      "#XRO_CaviChangelog,#XRO_OriginalChangelog{" +
+      "#XRO_CaviChangelog,#XRO_CaviChangelog060,#XRO_OriginalChangelog{" +
       "display:block;width:auto;margin:0;padding:0;border:none;background:none;}" +
-      "#XRO_CaviChangelog>summary,#XRO_OriginalChangelog>summary{" +
+      "#XRO_CaviChangelog>summary,#XRO_CaviChangelog060>summary," +
+      "#XRO_OriginalChangelog>summary{" +
       "cursor:pointer;font-weight:700;}" +
-      "#XRO_CaviChangelog ul{margin:0.25em 0 0.5em 1.2em;padding:0;}" +
+      "#XRO_CaviChangelog ul,#XRO_CaviChangelog060 ul{margin:0.25em 0 0.5em 1.2em;padding:0;}" +
       "#changelog{display:inline;}";
 
-    const caviEntries = [
+    const entradasActuales = [
+      [
+        "Auto adjust stats",
+        "Botón que reparte los stats, y opcionalmente elige equipo y pet, para el mayor DPS.",
+      ],
+      [
+        "Arcos",
+        "Daño corregido, sobre todo en Double Strafe y Beast Strafing.",
+      ],
+      [
+        "Pet Skill Bonus",
+        "Nueva opción promediada según el tiempo que está activo.",
+      ],
+      [
+        "Equipo",
+        "Greater Agimat y correcciones en algunos equipos, comidas y estados.",
+      ],
+      [
+        "Replays",
+        "Cambiar el equipo de un replay ya no añade comidas al recargar.",
+      ],
+      [
+        "Carga",
+        "Si la conexión corta un archivo del simulador, la página se recarga sola.",
+      ],
+    ];
+    const entradas060 = [
       [
         "Monstruos",
         "Izlude, Exor, Malaya, Halloween, Brasilis, Dewata, Thanatos Tower (navidad) y Navidad, con sus MVP. Los de Halloween llevan el nombre de Niflheim y (halloween). El ordenado añade tamaño, DEF, MDEF y tipo.",
@@ -7901,28 +8284,18 @@
         "Cast variable, ATK sin el %, peso, columnas, el ASPD de katar como en el cliente y el guardado de la URL y de los saves, también con la página lenta. El Aion Staff da su MATK por Amplification aunque el bufo esté apagado. Los golpes para matar, el DPS y la EXP por golpe salen del daño que se muestra. Con Forced Motion, DPS con refresh.",
       ],
     ];
-    let caviDetails = document.getElementById("XRO_CaviChangelog");
-    if (!caviDetails) {
-      caviDetails = document.createElement("details");
-      caviDetails.id = "XRO_CaviChangelog";
-      const summary = document.createElement("summary");
-      summary.textContent = `Cavi Changelog ${VERSION_DEL_SCRIPT}`;
-      caviDetails.append(summary, document.createElement("ul"));
-    }
-    let list = caviDetails.querySelector("ul");
-    if (!list) {
-      list = document.createElement("ul");
-      caviDetails.append(list);
-    }
-    list.replaceChildren();
-    for (const [category, description] of caviEntries) {
-      const item = document.createElement("li");
-      const label = document.createElement("strong");
-      label.textContent = `${category}: `;
-      item.append(label, document.createTextNode(description));
-      list.append(item);
-    }
+    const caviDetails = bloqueDeCambios(
+      "XRO_CaviChangelog",
+      VERSION_DEL_SCRIPT,
+      entradasActuales,
+    );
     caviDetails.open = true;
+    const details060 = bloqueDeCambios(
+      "XRO_CaviChangelog060",
+      "0.6.0",
+      entradas060,
+    );
+    details060.open = false;
 
     let originalDetails = document.getElementById("XRO_OriginalChangelog");
     if (!originalDetails) {
@@ -7946,7 +8319,11 @@
         changelogBlock,
       );
     }
-    changelogContainer.replaceChildren(caviDetails, originalDetails);
+    changelogContainer.replaceChildren(
+      caviDetails,
+      details060,
+      originalDetails,
+    );
     if (changelogBlock.parentElement) {
       changelogBlock.remove();
     }
@@ -8190,8 +8567,11 @@
         const data = ensureSaveSlots(originalSave.apply(this, args));
         if (visibleStatBonuses) {
           data[SAVE_SLOT.statBonusKnown] = 1;
-          FOOD_FROM_BONUS.forEach((stat, index) => {
-            data[stat.slot] = visibleStatBonuses[index];
+          // 98. Los de ahora, no los del replay: si se cambió el equipo, al
+          // cargar se tomaría la diferencia por una comida.
+          FOOD_FROM_BONUS.forEach((stat) => {
+            data[stat.slot] =
+              Number(window[stat.total]) - Number(window[stat.base]) || 0;
           });
         }
         return data;
@@ -8212,6 +8592,60 @@
     baston.script = baston.script.replace(porNivel, "bonus bMatk,240;");
   }
 
+  const CLAVE_RECARGAS = "xroRecargas";
+  const MAX_RECARGAS = 3;
+
+  // Falso si el navegador no deja guardar: sin cuenta no hay tope de recargas.
+  function anotarRecargas(cuantas) {
+    try {
+      if (cuantas) {
+        sessionStorage.setItem(CLAVE_RECARGAS, String(cuantas));
+      } else {
+        sessionStorage.removeItem(CLAVE_RECARGAS);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function recargasHechas() {
+    try {
+      return Number(sessionStorage.getItem(CLAVE_RECARGAS)) || 0;
+    } catch {
+      return MAX_RECARGAS;
+    }
+  }
+
+  // 110. Con la página completa, un archivo del sim que falta ya no llegará.
+  function recargarTrasCorte() {
+    const hechas = recargasHechas();
+    if (hechas < MAX_RECARGAS && anotarRecargas(hechas + 1)) {
+      const recargar = () => window.location.reload();
+      // Sin red, recargar cambiaría la página por la de error del navegador.
+      if (navigator.onLine) {
+        recargar();
+      } else {
+        window.addEventListener("online", recargar, { once: true });
+      }
+      return;
+    }
+
+    // La próxima recarga a mano vuelve a tener sus intentos.
+    anotarRecargas(0);
+    console.error(
+      "[XatiyaRO] Could not find the simulator monster or item data.",
+    );
+    const aviso = document.createElement("p");
+    aviso.id = "XRO_AvisoDeCarga";
+    aviso.setAttribute("role", "alert");
+    aviso.style.cssText = "margin:8px;text-align:center;font-weight:700;";
+    aviso.textContent =
+      "The simulator did not load completely. Check your connection and reload the page.";
+    document.body.prepend(aviso);
+    mostrarCalculadora();
+  }
+
   function addMonsters() {
     const monsterData = window.Monster;
 
@@ -8228,13 +8662,10 @@
       if (document.readyState === "complete") {
         attempts += 1;
       }
-      if (attempts < 100) {
+      if (attempts < 10) {
         window.setTimeout(addMonsters, 100);
       } else {
-        console.error(
-          "[XatiyaRO] Could not find the simulator monster or item data.",
-        );
-        mostrarCalculadora();
+        recargarTrasCorte();
       }
       return;
     }
@@ -8512,6 +8943,7 @@
     addManualElementalResistanceFix();
     addBattleGroundFoods(window.Item.j_Items.items, form);
     addWitchsCandySupport(window.Item.j_Items.items, form);
+    addAgimatSupport(window.Item.j_Items.items, form);
     addPetSkillBonusSupport(window.Item.j_Items.items, form);
     addInstanceDifficultySupport(window.Item.j_Items.items, form);
     addPetLoyaltySupport(form);
@@ -8523,8 +8955,10 @@
     addDarknessSoulStrikeSupport(form);
     addHerculesSkillFormulaFixes(form);
     addSoulLinkerComboSkills(form);
+    addStrafeComboSkill(form);
     addHerculesStatusResistanceSupport(form);
     installReplayFoodAndMonster(form);
+    addAutoStats(form);
     const hayEnlace = !!enlaceCodificado();
     if (!hayEnlace) {
       window.calc();
@@ -8555,6 +8989,7 @@
         }
       } finally {
         if (addMonsters.hecho) {
+          anotarRecargas(0);
           mostrarCalculadora();
         }
       }
@@ -8586,6 +9021,2158 @@
     }
     window.LoadDataFromArray(data);
     window.calc();
+  }
+
+  // 92. Candado junto a cada stat: "Auto adjust stats" no toca los fijados.
+  // Devuelve los botones y qué stats (por posición) están fijados.
+  function crearCandados(form, stats) {
+    const estilo = document.createElement("style");
+    // Con el color del texto vale para todos los temas del sim.
+    estilo.textContent =
+      ".xro-candado button{display:block;width:20px;height:18px;padding:3px 4px;" +
+      "border:0;border-radius:7px;background:none;color:inherit;opacity:.5;" +
+      "cursor:pointer;}" +
+      ".xro-candado button:hover,.xro-candado button[aria-pressed=true]{opacity:1;}" +
+      ".xro-candado button:focus-visible{outline:2px solid;outline-offset:-1px;opacity:1;}" +
+      ".xro-candado svg{display:block;width:12px;height:12px;}" +
+      ".xro-candado [aria-pressed=true] .xro-abierto," +
+      ".xro-candado [aria-pressed=false] .xro-cerrado{display:none;}";
+    document.head.append(estilo);
+
+    const fijados = new Set();
+    const candados = stats.map((stat, i) => {
+      const candado = document.createElement("button");
+      candado.type = "button";
+      candado.setAttribute("aria-label", `Lock ${stat}`);
+      candado.innerHTML =
+        '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
+        '<rect x="1.5" y="5.5" width="9" height="6" rx="1" fill="currentColor" stroke="none"/>' +
+        '<path class="xro-cerrado" d="M3.5 6V3.5a2.5 2.5 0 0 1 5 0V6"/>' +
+        '<path class="xro-abierto" d="M3.5 6V3a2.5 2.5 0 0 1 4.8-1"/></svg>';
+      const pintar = () => {
+        const fijado = fijados.has(i);
+        candado.setAttribute("aria-pressed", String(fijado));
+        candado.title = fijado
+          ? `${stat} is locked: Auto adjust stats keeps this value, and changing it does not change the Base Level.`
+          : `Lock ${stat} so Auto adjust stats keeps this value.`;
+      };
+      candado.addEventListener("click", () => {
+        if (!fijados.delete(i)) {
+          fijados.add(i);
+        }
+        pintar();
+      });
+      pintar();
+
+      // Lo mismo que hace el sim, salvo que un stat fijado no mueve el nivel:
+      // si faltan puntos, los pone el reparto y no un nivel más.
+      form[`A_${stat}`].onchange = () => {
+        window.StCalc(fijados.has(i) ? 1 : undefined);
+        window.StAllCalc();
+      };
+      return candado;
+    });
+    return { fijados, candados };
+  }
+
+  // 96. Lo que "Auto adjust stats" puede maximizar o respetar como mínimo. Se
+  // lee de la página: lo que se pide es lo que se ve. En los de "menos", menos
+  // es mejor.
+  const VALORES_AUTO = {
+    dps: { texto: "Damage Per Second" },
+    danoMin: { texto: "Minimum Damage", id: "strID_0", dano: true },
+    danoMed: { texto: "Average Damage", id: "strID_1", dano: true },
+    danoMax: { texto: "Maximum Damage", id: "strID_2", dano: true },
+    aspd: { texto: "ASPD", id: "A_ASPD" },
+    hit: { texto: "HIT", id: "A_HIT" },
+    critico: { texto: "Critical", id: "A_CRI" },
+    flee: { texto: "Flee", id: "A_FLEE" },
+    perfecta: { texto: "Perfect Dodge", id: "A_LUCKY" },
+    hp: { texto: "Max HP", id: "A_MaxHP" },
+    sp: { texto: "Max SP", id: "A_MaxSP" },
+    hpRegen: { texto: "HP Regen", id: "A_HPR" },
+    spRegen: { texto: "SP Regen", id: "A_SPR" },
+    matk: { texto: "MATK (min)", id: "A_MATK" },
+    cast: { texto: "Cast Time %", id: "XRO_CastTime", menos: true },
+    recibido: {
+      texto: "Average Dmg Received",
+      id: "B_Ave2Atk",
+      menos: true,
+    },
+  };
+  const leerValorAuto = (clave) =>
+    parseFloat(document.getElementById(VALORES_AUTO[clave].id)?.textContent) ||
+    0;
+
+  // 97. Los huecos de equipo de la página: el selector del ítem y los que van
+  // con él. El accesorio vale para los dos lados.
+  const HUECOS_EQUIPO = [
+    {
+      tipo: "Weapon",
+      campos: [
+        "A_weapon1",
+        "A_Weapon_refine",
+        "A_Weapon_element",
+        "A_Arrow",
+        "A_weapon1_card1",
+        "A_weapon1_card2",
+        "A_weapon1_card3",
+        "A_weapon1_card4",
+        "XRO_kerisRight1",
+        "XRO_kerisRight2",
+      ],
+    },
+    {
+      tipo: "Left weapon",
+      campos: [
+        "A_weapon2",
+        "A_Weapon2_refine",
+        "A_weapon2_card1",
+        "A_weapon2_card2",
+        "A_weapon2_card3",
+        "A_weapon2_card4",
+        "XRO_kerisLeft1",
+        "XRO_kerisLeft2",
+      ],
+    },
+    {
+      tipo: "Upper headgear",
+      campos: [
+        "A_head1",
+        "A_HEAD_REFINE",
+        "A_head1_card",
+        "XRO_AegirHeadEnchant",
+      ],
+    },
+    { tipo: "Middle headgear", campos: ["A_head2", "A_head2_card"] },
+    { tipo: "Lower headgear", campos: ["A_head3"] },
+    {
+      tipo: "Shield",
+      campos: [
+        "A_left",
+        "A_LEFT_REFINE",
+        "A_left_card",
+        "XRO_BayaniShieldEnchant",
+      ],
+    },
+    {
+      tipo: "Armor",
+      campos: [
+        "A_body",
+        "A_BODY_REFINE",
+        "A_body_card",
+        "XRO_BayaniArmorEnchant",
+        "XRO_AegirArmorEnchant",
+        "XRO_AegirCelestialEnchant",
+        "A_HSE",
+      ],
+    },
+    {
+      tipo: "Garment",
+      campos: [
+        "A_shoulder",
+        "A_SHOULDER_REFINE",
+        "A_shoulder_card",
+        "XRO_BayaniGarmentEnchant",
+        "XRO_AegirManteauEnchant",
+      ],
+    },
+    {
+      tipo: "Shoes",
+      campos: [
+        "A_shoes",
+        "A_SHOES_REFINE",
+        "A_shoes_card",
+        "XRO_BayaniShoesEnchant",
+        "XRO_AegirShoesEnchant",
+      ],
+    },
+    {
+      tipo: "Accessory",
+      campos: ["A_acces1", "A_acces1_card", "XRO_AegirRingLeftEnchant"],
+    },
+    {
+      tipo: "Accessory",
+      campos: ["A_acces2", "A_acces2_card", "XRO_AegirRingRightEnchant"],
+    },
+    { tipo: "Middle costume", campos: ["XRO_Costume_middle"] },
+    { tipo: "Lower costume", campos: ["XRO_Costume_lower"] },
+    { tipo: "Garment costume", campos: ["XRO_Costume_garment"] },
+    // 105. No es equipo: el sim la guarda en n_A_Buf8[0] y su desplegable solo
+    // existe con Additional Effects abierto.
+    { tipo: "Pet", campos: ["A8_Pet"] },
+  ];
+  // Encantamientos que la página solo deja elegir con el set Aegir completo, y
+  // el ítem que los lleva. Se pueden apuntar antes: sin el set no cuentan.
+  const ENCANTAMIENTO_DE_SET = {
+    XRO_AegirCelestialEnchant: "15061",
+    XRO_AegirRingLeftEnchant: "28520",
+    XRO_AegirRingRightEnchant: "28520",
+  };
+
+  // Una cosa sin elegir puede venir vacía, a cero o como "(No Arrow)".
+  const mismaPieza = (una, otra) =>
+    una.valores.every((valor, n) => {
+      const [a, b] = [valor, otra.valores[n]].map((cada) =>
+        !cada || cada.startsWith("(") ? "0" : cada,
+      );
+      return a === b;
+    });
+
+  // 97. Lee y cambia el equipo de la página como si se eligiera a mano. Un
+  // equipo es, por cada hueco, los valores de sus campos.
+  function crearProbador(form) {
+    const petPuesta = () => String(Number(window.n_A_Buf8?.[0]) || 0);
+    // Con la sección cerrada, un desplegable suelto con las mismas pets.
+    const desplegableDePets = () => {
+      const { pets, sort_pets: orden } = window.Item.j_Items;
+      const select = document.createElement("select");
+      select.append(...orden.map((id) => new Option(pets[id].name, id)));
+      select.value = petPuesta();
+      return select;
+    };
+    const campo = (nombre) =>
+      form.elements.namedItem(nombre) ??
+      (nombre === "A8_Pet" ? desplegableDePets() : null);
+    // Las flechas se numeran según el arma: se guardan por su nombre.
+    const clave = (nombre, opcion) =>
+      nombre === "A_Arrow" ? opcion.text : opcion.value;
+    const leerCampo = (nombre) => {
+      const opcion = campo(nombre)?.selectedOptions?.[0];
+      return opcion ? clave(nombre, opcion) : "";
+    };
+    const ponerCampo = (nombre, valor) => {
+      const select = campo(nombre);
+      const opcion = [...(select?.options ?? [])].find(
+        (cada) => clave(nombre, cada) === valor,
+      );
+      if (opcion) {
+        select.value = opcion.value;
+      }
+      return !!opcion;
+    };
+    const leer = () =>
+      HUECOS_EQUIPO.map(({ campos }) => campos.map(leerCampo));
+    const hueco = (tipo) =>
+      HUECOS_EQUIPO.findIndex((cada) => cada.tipo === tipo);
+    const ARMA = hueco("Weapon");
+    const ARMA_IZQUIERDA = hueco("Left weapon");
+    const PET = hueco("Pet");
+    function ponerPet(valor) {
+      if (petPuesta() === valor) {
+        return;
+      }
+      window.n_A_Buf8[0] = Number(valor);
+      window.n_A_Pet = Number(valor);
+      // Abierta, calc() lee sus desplegables: se rehacen con la pet nueva.
+      if (window.n_Skill8SW) {
+        window.Buf8SW(1);
+      }
+    }
+    // El Pet Skill Bonus elegido, entero o promediado, pasa a la pet nueva.
+    function traducirEfectos(efectos, antes, ahora) {
+      const conBono = (pet) => !!bonoPromediado.mascotas?.has(Number(pet));
+      return efectos.map((efecto) => {
+        const id = Number(efecto) || 0;
+        const dueno = id >> 4;
+        // El promediado es 900000 + pet.
+        if (!conBono(antes) || dueno % 900000 !== Number(antes)) {
+          return efecto;
+        }
+        return conBono(ahora)
+          ? ((dueno - Number(antes) + Number(ahora)) << 4) | (id & 15)
+          : 0;
+      });
+    }
+    // Valor de cada uno sin nada puesto.
+    const SIN_ESTORBO = [
+      ["Weapon", "0"],
+      ["Upper headgear", "142"],
+      ["Middle headgear", "243"],
+    ];
+
+    // Con arma o equipo de skill, la lista de skills se rehace: se vuelve a la
+    // misma por su nombre. Falso si ya no está.
+    const leerSkill = () => ({
+      texto: form.A_ActiveSkill.selectedOptions[0]?.text,
+      valor: form.A_ActiveSkill.value,
+      nivel: form.A_ActiveSkillLV.value,
+      extra: campo("SkillSubNum")?.value,
+      efectos: window.n_A_Buf8.slice(8, 12),
+      pet: petPuesta(),
+    });
+    // Los efectos temporales elegidos, los que ese equipo tenga. Dice si alguno
+    // no estaba puesto.
+    function ponerEfectos(efectos) {
+      let cambia = false;
+      efectos.forEach((efecto, i) => {
+        const id = Number(efecto) || 0;
+        const existe = !!window.n_TempEffects?.[id >> 4]?.[id & 15];
+        const valor = existe ? id : 0;
+        if (Number(window.n_A_Buf8[8 + i]) !== valor) {
+          window.n_A_Buf8[8 + i] = valor;
+          ponerCampo(`A8_Skill${8 + i}`, String(valor));
+          cambia = true;
+        }
+      });
+      return cambia;
+    }
+    function ponerSkill({ texto, valor, nivel, extra }) {
+      window.ActiveSkillSetPlus();
+      const select = form.A_ActiveSkill;
+      const elegida = select.selectedOptions[0]?.text;
+      if (elegida === texto && select.value === valor) {
+        return true;
+      }
+      const opcion = [...select.options].find((cada) => cada.text === texto);
+      if (!opcion) {
+        return false;
+      }
+      select.value = opcion.value;
+      window.ClickActiveSkill();
+      form.A_ActiveSkillLV.value = nivel;
+      if (extra !== undefined && campo("SkillSubNum")) {
+        campo("SkillSubNum").value = extra;
+      }
+      return true;
+    }
+
+    // Falso si la skill elegida no se puede usar con ese equipo.
+    function poner(equipo, skill = leerSkill()) {
+      const [arma] = equipo[ARMA];
+      if (leerCampo("A_weapon1") !== arma && ponerCampo("A_weapon1", arma)) {
+        window.ClickWeaponType(arma);
+      }
+      const [izquierda] = equipo[ARMA_IZQUIERDA];
+      if (
+        izquierda &&
+        leerCampo("A_weapon2") !== izquierda &&
+        ponerCampo("A_weapon2", izquierda)
+      ) {
+        window.ClickWeaponType2(izquierda);
+      }
+      const trajes = [];
+      HUECOS_EQUIPO.forEach(({ campos: [nombre] }, n) => {
+        if (n === ARMA || n === ARMA_IZQUIERDA || n === PET) {
+          return;
+        }
+        const antes = leerCampo(nombre);
+        ponerCampo(nombre, equipo[n][0]);
+        if (nombre.startsWith("XRO_") && leerCampo(nombre) !== antes) {
+          trajes.push(campo(nombre));
+        }
+      });
+      window.restrictEquipslot();
+      for (const traje of trajes) {
+        traje.dispatchEvent(new Event("change"));
+      }
+      const [pet] = equipo[PET];
+      ponerPet(pet);
+      // Habilita las cartas y, con su calc(), los encantamientos.
+      window.restrictCardslot();
+      HUECOS_EQUIPO.forEach(({ campos }, n) => {
+        campos.slice(1).forEach((nombre, m) => {
+          const select = campo(nombre);
+          if (select && !select.disabled) {
+            ponerCampo(nombre, equipo[n][m + 1]);
+          }
+        });
+      });
+      const conSkill = ponerSkill(skill);
+      window.calc();
+      if (ponerEfectos(traducirEfectos(skill.efectos, skill.pet, pet))) {
+        window.calc();
+      }
+      return conSkill;
+    }
+
+    // Los selectores de un hueco con ese ítem, copiados, sin cambiar lo puesto.
+    function copiarSelectores(n, item) {
+      const { campos } = HUECOS_EQUIPO[n];
+      const puesto = leer();
+      const skill = leerSkill();
+      const prueba = puesto.map((valores) => [...valores]);
+      prueba[n][0] = item ?? puesto[n][0];
+      // Un arma de dos manos no deja elegir escudo, ni un casco grande los de
+      // debajo: para apuntar la pieza, se mira sin ellos.
+      const tapado = !!campo(campos[0])?.disabled;
+      if (tapado) {
+        for (const [tipo, vacio] of SIN_ESTORBO) {
+          if (hueco(tipo) < n || tipo === "Weapon") {
+            prueba[hueco(tipo)][0] = vacio;
+          }
+        }
+      }
+      // La pet no habilita cartas ni encantamientos: no hace falta ponérsela.
+      const cambia = n !== PET && (tapado || prueba[n][0] !== puesto[n][0]);
+      if (cambia) {
+        poner(prueba, skill);
+      }
+      const elegido = leerCampo(campos[0]);
+      const copias = campos.map((nombre, m) => {
+        const select = campo(nombre);
+        const deSet = ENCANTAMIENTO_DE_SET[nombre] === elegido;
+        const oculto =
+          nombre !== "A8_Pet" && (select?.disabled || !select?.offsetParent);
+        if (!select || (!deSet && oculto)) {
+          return null;
+        }
+        const copia = select.cloneNode(true);
+        for (const atributo of ["id", "name", "onchange"]) {
+          copia.removeAttribute(atributo);
+        }
+        copia.disabled = false;
+        copia.value = n === PET ? prueba[n][0] : select.value;
+        copia.setAttribute(
+          "aria-label",
+          m === 0
+            ? "Item"
+            : /refine/i.test(nombre)
+              ? "Refine"
+              : /element/i.test(nombre)
+                ? "Element"
+                : nombre === "A_Arrow"
+                  ? "Arrow"
+                  : /card/i.test(nombre)
+                    ? "Card"
+                    : "Enchant",
+        );
+        if (deSet) {
+          copia.title = "Only counts with the full Aegir set.";
+        }
+        return copia;
+      });
+      if (cambia) {
+        poner(puesto, skill);
+      }
+      return copias;
+    }
+
+    // "+7 Aegir's Shoes [1] · Zombie Slaughter Card · ATK+5%".
+    function describir(n, selectores) {
+      const { campos } = HUECOS_EQUIPO[n];
+      const elegidas = (selectores ?? campos.map(campo)).map(
+        (select) => select?.selectedOptions?.[0],
+      );
+      let refine = "";
+      const partes = [];
+      elegidas.forEach((opcion, m) => {
+        if (!opcion || (m > 0 && opcion.value === "0" && campos[m] !== "A_Arrow")) {
+          return;
+        }
+        if (/refine/i.test(campos[m])) {
+          refine = `${opcion.text} `;
+        } else if (!/^\(/.test(opcion.text)) {
+          partes.push(opcion.text);
+        }
+      });
+      return refine + partes.join(" · ");
+    }
+
+    // La pieza que hay en unos selectores copiados; nada si no hay ítem.
+    function leerPieza(n, selectores) {
+      const { tipo, campos } = HUECOS_EQUIPO[n];
+      const texto = describir(n, selectores);
+      const item = selectores[0]?.selectedOptions[0];
+      if (!item || /^\(/.test(item.text)) {
+        return null;
+      }
+      const valores = campos.map((nombre, m) => {
+        const opcion = selectores[m]?.selectedOptions[0];
+        return opcion ? clave(nombre, opcion) : "";
+      });
+      return { tipo, valores, texto };
+    }
+
+    const existe = ({ tipo, valores: [item] }) => {
+      const select = campo(HUECOS_EQUIPO[hueco(tipo)].campos[0]);
+      // La mano izquierda solo existe con un arma de una mano puesta.
+      return !select
+        ? tipo === "Left weapon"
+        : [...select.options].some((opcion) => opcion.value === item);
+    };
+
+    return {
+      leer,
+      leerSkill,
+      poner,
+      copiarSelectores,
+      describir,
+      leerPieza,
+      existe,
+      hueco,
+    };
+  }
+
+  // 97. Lista de piezas que el autoajuste puede ponerse. Se guarda en este
+  // navegador, no en la build.
+  function ponerListaEquipo(form, probador, crear, alCambiar) {
+    const GUARDADO = "XRO_AutoPiezas";
+    const TIPOS = [...new Set(HUECOS_EQUIPO.map(({ tipo }) => tipo))];
+    const leerGuardadas = () => {
+      try {
+        const piezas = JSON.parse(window.localStorage.getItem(GUARDADO));
+        return Array.isArray(piezas)
+          ? piezas.filter(
+              (pieza) =>
+                TIPOS.includes(pieza?.tipo) &&
+                Array.isArray(pieza.valores) &&
+                pieza.valores.length ===
+                  HUECOS_EQUIPO[probador.hueco(pieza.tipo)].campos.length &&
+                typeof pieza.texto === "string",
+            )
+          : [];
+      } catch {
+        return [];
+      }
+    };
+    let piezas = leerGuardadas();
+
+    const tipo = crear("select", { id: "XRO_AutoTipo" });
+    // 109. Sin tipo elegido no hay pieza que mostrar ni que apuntar.
+    tipo.append(
+      new Option("(No Equipment)", ""),
+      ...TIPOS.map((texto) => new Option(texto)),
+    );
+    tipo.style.backgroundColor = form.A_STR.style.backgroundColor;
+    const selectores = crear("span", { id: "XRO_AutoPieza" });
+    const anadir = crear("button", {
+      type: "button",
+      id: "XRO_AutoAnadir",
+      textContent: "Add to list",
+    });
+    const lista = crear("ul", { id: "XRO_AutoLista" });
+    const editor = crear(
+      "div",
+      { id: "XRO_AutoEditor" },
+      crear("label", { htmlFor: tipo.id }, "Type:"),
+      tipo,
+      selectores,
+      anadir,
+    );
+
+    let copias = [];
+    const montar = (item) => {
+      if (!tipo.value) {
+        copias = [];
+        anadir.disabled = true;
+        selectores.replaceChildren();
+        return;
+      }
+      const n = probador.hueco(tipo.value);
+      copias = probador.copiarSelectores(n, item);
+      anadir.disabled = !copias[0];
+      if (!copias[0]) {
+        selectores.replaceChildren("Not available with this class or weapon.");
+        return;
+      }
+      copias[0].addEventListener("change", (evento) => {
+        montar(evento.target.value);
+        copias[0]?.focus();
+      });
+      selectores.replaceChildren(...copias.filter(Boolean));
+    };
+    const pintar = () => {
+      const puestas = probador.leer().map((valores) => ({ valores }));
+      lista.replaceChildren(
+        ...piezas.map((pieza) => {
+          const puesta = HUECOS_EQUIPO.some(
+            ({ tipo: suyo }, n) =>
+              suyo === pieza.tipo && mismaPieza(pieza, puestas[n]),
+          );
+          const quitar = crear("button", { type: "button", textContent: "×" });
+          quitar.setAttribute("aria-label", `Remove ${pieza.texto}`);
+          quitar.title = "Remove from the list";
+          quitar.addEventListener("click", () => {
+            cambiar(piezas.filter((otra) => otra !== pieza));
+          });
+          return crear(
+            "li",
+            {},
+            quitar,
+            crear("b", { textContent: `${pieza.tipo}: ` }),
+            pieza.texto,
+            puesta ? " (equipped)" : "",
+          );
+        }),
+      );
+    };
+    function cambiar(nuevas) {
+      piezas = nuevas;
+      try {
+        window.localStorage.setItem(GUARDADO, JSON.stringify(piezas));
+      } catch (error) {
+        console.error("[XatiyaRO] Could not save the equipment list.", error);
+      }
+      pintar();
+      alCambiar();
+    }
+    tipo.addEventListener("change", () => montar());
+    anadir.addEventListener("click", () => {
+      const pieza = probador.leerPieza(probador.hueco(tipo.value), copias);
+      if (pieza) {
+        cambiar([...piezas, pieza]);
+      }
+    });
+    // Al cambiar de clase cambian los ítems que se pueden elegir.
+    form.A_JOB.addEventListener("change", () => {
+      window.setTimeout(() => {
+        if (editor.offsetParent) {
+          montar();
+          pintar();
+        }
+      }, 0);
+    });
+    return {
+      editor,
+      lista,
+      leer: () => piezas,
+      cambiar,
+      refrescar() {
+        montar();
+        pintar();
+      },
+      pintar,
+    };
+  }
+
+  // 96. Sección bajo "Manual Edits on Enemy": objetivo, candados y mínimos de
+  // "Auto adjust stats". Devuelve cómo leerlos y dónde escribir el resultado.
+  function ponerSeccionAutoStats(form, stats) {
+    const { fijados, candados } = crearCandados(form, stats);
+    const MINIMOS = [
+      ["danoMin", "aspd", "hp"],
+      ["danoMed", "hit", "sp"],
+      ["dps", "critico", "hpRegen"],
+      ["cast", "flee", "spRegen"],
+      [null, "perfecta", "matk"],
+    ];
+    const OBJETIVOS = [
+      ["Damage", ["dps", "danoMin", "danoMed", "danoMax"]],
+      ["Battle", ["aspd", "hit", "critico", "flee", "perfecta", "matk", "cast"]],
+      ["Survival", ["hp", "sp", "hpRegen", "spRegen", "recibido"]],
+    ];
+    const crear = (etiqueta, propiedades = {}, ...hijos) => {
+      const elemento = Object.assign(
+        document.createElement(etiqueta),
+        propiedades,
+      );
+      elemento.append(...hijos);
+      return elemento;
+    };
+    const estilo = crear("style", {
+      textContent:
+        "#XRO_AutoPanel{width:100%;margin-top:14px;}" +
+        "#XRO_AutoPanel td{padding:2px 4px;}" +
+        "#XRO_AutoPanel td.subheader{padding:2px 6px;}" +
+        "#XRO_AutoPanel input{width:36px;text-align:center;}" +
+        "#XRO_AutoPanel input.xro-largo{width:60px;}" +
+        "#XRO_AutoPanel input[aria-invalid=true]{outline:2px solid #d00;}" +
+        "#XRO_AutoPanel .xro-candado{display:inline-flex;align-items:center;" +
+        "width:32%;padding:1px 0;}" +
+        "#XRO_AutoPanel .xro-candado b{width:30px;margin-left:2px;}" +
+        // Sin ensanchar la tabla: los selectores pasan a la línea siguiente.
+        "#XRO_AutoEditor,#XRO_AutoLista,#XRO_AutoEstado{width:0;min-width:100%;" +
+        "box-sizing:border-box;}" +
+        "#XRO_AutoEditor{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}" +
+        "#XRO_AutoPieza{display:contents;}" +
+        "#XRO_AutoPieza select{width:auto;max-width:200px;}" +
+        "#XRO_AutoLista{list-style:none;margin:4px 0 0;padding:0;}" +
+        "#XRO_AutoLista:empty{display:none;}" +
+        "#XRO_AutoLista li{padding:1px 0;}" +
+        "#XRO_AutoLista button{margin-right:6px;padding:0 5px;}" +
+        "#XRO_AutoPanel tr:has(#XRO_AutoEstado:empty){display:none;}",
+    });
+    document.head.append(estilo);
+
+    // Admite "300000", "300k", "300.000" y "184,5". Vacío: sin mínimo.
+    const leerNumero = (texto) => {
+      const [, cifra, unidad] =
+        texto.trim().match(/^([\d.,]+)\s*([km]?)$/i) ?? [];
+      if (!cifra) {
+        return NaN;
+      }
+      const numero = Number(
+        /^\d{1,3}([.,]\d{3})+$/.test(cifra)
+          ? cifra.replace(/[.,]/g, "")
+          : cifra.replace(",", "."),
+      );
+      return numero * ({ k: 1e3, m: 1e6 }[unidad.toLowerCase()] ?? 1);
+    };
+
+    const objetivo = crear("select", { id: "XRO_AutoObjetivo" });
+    for (const [grupo, claves] of OBJETIVOS) {
+      objetivo.append(
+        crear(
+          "optgroup",
+          { label: grupo },
+          ...claves.map((clave) => {
+            const { texto, menos } = VALORES_AUTO[clave];
+            return new Option(menos ? `${texto} (lowest)` : texto, clave);
+          }),
+        ),
+      );
+    }
+    objetivo.append(
+      crear(
+        "optgroup",
+        { label: "Points left into" },
+        ...stats.map((stat) => new Option(stat, stat)),
+      ),
+    );
+
+    const campos = new Map();
+    const celdaMinimo = (clave) => {
+      if (!clave) {
+        return "";
+      }
+      const { texto, menos } = VALORES_AUTO[clave];
+      const campo = crear("input", {
+        id: `XRO_AutoMin_${clave}`,
+        type: "text",
+        inputMode: "decimal",
+        maxLength: 9,
+        autocomplete: "off",
+        className: /^(dano|dps|hp$|sp$)/.test(clave) ? "xro-largo" : "",
+      });
+      campos.set(clave, campo);
+      return crear("label", {}, menos ? "≤ " : "≥ ", campo, ` ${texto}`);
+    };
+    const fila = (...celdas) =>
+      crear(
+        "tr",
+        {},
+        ...celdas.map((contenido, n) =>
+          crear(
+            "td",
+            {
+              colSpan: 4 - celdas.length,
+              className: n < celdas.length - 1 ? "data" : "",
+            },
+            contenido,
+          ),
+        ),
+      );
+
+    // Copias de los stats de arriba, para fijar un valor sin subir la página.
+    const copias = stats.map((stat) => {
+      const original = form[`A_${stat}`];
+      const copia = original.cloneNode(true);
+      copia.removeAttribute("name");
+      copia.removeAttribute("onchange");
+      copia.id = `XRO_Auto${stat}`;
+      copia.setAttribute("aria-label", stat);
+      copia.addEventListener("change", () => {
+        original.value = copia.value;
+        original.onchange();
+        window.calc();
+      });
+      return copia;
+    });
+    const titulo = (texto) => crear("b", { textContent: texto });
+    const boton = crear("button", { type: "button", id: "XRO_AutoStats" });
+    const deshacer = crear("button", {
+      type: "button",
+      id: "XRO_AutoDeshacer",
+      textContent: "Undo",
+      title: "Go back to the stats and equipment before the last adjustment.",
+      hidden: true,
+    });
+    const probador = crearProbador(form);
+    const equipo = ponerListaEquipo(form, probador, crear, () =>
+      pintarCabecera(),
+    );
+    const estado = crear("div", { id: "XRO_AutoEstado" });
+    estado.setAttribute("role", "status");
+    const activo = crear("span");
+    const mostrar = crear("div", { className: "right" });
+    const cabecera = crear(
+      "td",
+      { className: "subheader point", colSpan: 3 },
+      "Auto adjust stats ",
+      activo,
+      mostrar,
+    );
+    const cuerpo = crear(
+      "tbody",
+      { hidden: true },
+      fila(
+        crear(
+          "div",
+          {},
+          crear("label", { htmlFor: objetivo.id }, titulo("Maximize:")),
+          " ",
+          objetivo,
+          " ",
+          boton,
+          " ",
+          deshacer,
+        ),
+      ),
+      fila(titulo("Lock stats")),
+      fila(
+        crear(
+          "div",
+          {},
+          ...stats.map((stat, i) =>
+            crear(
+              "span",
+              { className: "xro-candado" },
+              candados[i],
+              titulo(stat),
+              copias[i],
+            ),
+          ),
+        ),
+      ),
+      fila(titulo("Minimums (blank = none)")),
+      ...MINIMOS.map((claves) => fila(...claves.map(celdaMinimo))),
+      fila(titulo("Equipment to try (optional)")),
+      fila(crear("div", {}, equipo.editor, equipo.lista)),
+      fila(estado),
+    );
+    for (const n of [0, 2, cuerpo.rows.length - 4, cuerpo.rows.length - 2]) {
+      for (const celda of cuerpo.rows[n].cells) {
+        celda.classList.add("dotB");
+      }
+    }
+    const tabla = crear(
+      "table",
+      { id: "XRO_AutoPanel", className: "tborder manual" },
+      crear("tbody", {}, crear("tr", {}, cabecera)),
+      cuerpo,
+    );
+    const enemigo = document.getElementById("B_MANUAL");
+    enemigo.after(tabla);
+
+    const leer = () => {
+      const minimos = [];
+      for (const [clave, campo] of campos) {
+        const valor = leerNumero(campo.value);
+        campo.setAttribute(
+          "aria-invalid",
+          String(campo.value.trim() !== "" && Number.isNaN(valor)),
+        );
+        if (!Number.isNaN(valor)) {
+          minimos.push({ clave, valor });
+        }
+      }
+      return { objetivo: objetivo.value, minimos };
+    };
+    // Verde y [Active] como las demás secciones, también al cambiar de tema.
+    const pintarCabecera = () => {
+      const enUso =
+        objetivo.value !== "dps" ||
+        fijados.size > 0 ||
+        equipo.leer().length > 0 ||
+        leer().minimos.length > 0;
+      const tema = form.theme.value;
+      cabecera.style.backgroundColor = (enUso ? window.saBGC : window.sBGC)[tema];
+      activo.innerHTML = enUso ? "<b>[Active]</b>" : "";
+      mostrar.textContent = cuerpo.hidden ? "(click to show)" : "(click to hide)";
+    };
+    const copiarStats = () => {
+      stats.forEach((stat, i) => {
+        copias[i].value = form[`A_${stat}`].value;
+      });
+    };
+    cabecera.addEventListener("click", () => {
+      cuerpo.hidden = !cuerpo.hidden;
+      copiarStats();
+      if (!cuerpo.hidden) {
+        equipo.refrescar();
+      }
+      pintarCabecera();
+    });
+    cuerpo.addEventListener("input", () => {
+      estado.textContent = "";
+      pintarCabecera();
+    });
+    for (const candado of candados) {
+      candado.addEventListener("click", pintarCabecera);
+    }
+    cuerpo.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" && evento.target.matches("input")) {
+        evento.preventDefault();
+        boton.click();
+      }
+    });
+    const pintarEnemigo = window.A10;
+    window.A10 = function (...args) {
+      const resultado = pintarEnemigo.apply(this, args);
+      pintarCabecera();
+      return resultado;
+    };
+    const calcular = window.calc;
+    window.calc = function (...args) {
+      const resultado = calcular.apply(this, args);
+      if (!cuerpo.hidden && !form.inert) {
+        copiarStats();
+      }
+      return resultado;
+    };
+    // themes() falla si las demás secciones aún no están pintadas, como al
+    // entrar: aquí se copian los colores y los cambios de tema llegan por A10.
+    tabla.style.backgroundColor = enemigo.style.backgroundColor;
+    objetivo.style.backgroundColor = form.A_STR.style.backgroundColor;
+    pintarCabecera();
+    return {
+      boton,
+      deshacer,
+      estado,
+      fijados,
+      leer,
+      copiarStats,
+      probador,
+      equipo,
+    };
+  }
+
+  // 92. Botón "Auto adjust stats": reparte los puntos del nivel actual para el
+  // mayor DPS. Cada reparto se mide con el calc() de siempre, así que cuenta
+  // todo lo que cuente el sim (HIT, crítico, ASPD, cast, bonos por stat).
+  function addAutoStats(form) {
+    if (!form.BLVauto || document.getElementById("XRO_AutoStats")) {
+      return;
+    }
+    const STATS = ["STR", "AGI", "VIT", "INT", "DEX", "LUK"];
+    // Repartos calculados que se comprueban con calc() en cada salto.
+    const PROPUESTAS = 40;
+    // Mezclas de stats que se guardan por cada cantidad de puntos.
+    const MEZCLAS = 40;
+    const MEZCLAS_A_MEDIAS = 10;
+    // Lo más que puede costar subir un punto: con menos, no sobra nada.
+    const PUNTOS_SUELTOS = 11;
+    const MS_POR_TANDA = 100;
+    const TEXTO = "Auto adjust stats";
+    class FaltanPuntos extends Error {
+      constructor(puntos) {
+        super(`Locked stats need ${puntos} more points`);
+      }
+    }
+
+    const panel = ponerSeccionAutoStats(form, STATS);
+    const { boton, fijados } = panel;
+    boton.textContent = TEXTO;
+    boton.title =
+      "Redistribute this Base Level's status points with the current skill, equipment and monster. Locked stats keep their value.";
+
+    const leerStats = () => STATS.map((stat) => Number(form[`A_${stat}`].value));
+    const ponerStats = (valores) => {
+      STATS.forEach((stat, i) => {
+        form[`A_${stat}`].value = String(valores[i]);
+      });
+    };
+
+    // Interpretar los scripts del equipo es casi todo el coste de calc(). En la
+    // búsqueda solo cambian los stats: se recuerda cada resultado, y con las
+    // cosas que un script puede leer y sí cambian (readparam, getskilllv).
+    function itemConMemoria(item, memoria) {
+      // Solo los stats que nombra el script; todos si no nombra ninguno.
+      const statsLeidos = (script) => {
+        const texto = script.toLowerCase();
+        if (!texto.includes("readparam")) {
+          return [];
+        }
+        const leidos = STATS.filter((stat) =>
+          texto.includes(`b${stat.toLowerCase()}`),
+        );
+        return leidos.length ? leidos : STATS;
+      };
+      const copiar = (valor) =>
+        Array.isArray(valor) ? valor.map(copiar) : valor;
+      return Object.create(item, {
+        GetItemBonuses: {
+          value(objeto, refine) {
+            // Por contenido: BetterSim rehace algunos ítems en cada cálculo.
+            const script = String(objeto?.script ?? "");
+            const clave = JSON.stringify([
+              objeto,
+              refine,
+              statsLeidos(script).map((stat) => window[`n_A_Base${stat}`]),
+              script.includes("getskilllv") ? window.w_ASSP0bk : 0,
+            ]);
+            if (!memoria.has(clave)) {
+              memoria.set(clave, item.GetItemBonuses(objeto, refine));
+            }
+            return copiar(memoria.get(clave));
+          },
+        },
+      });
+    }
+
+    // Cálculo más rápido durante la búsqueda, con el mismo resultado: no se
+    // repinta un texto que no cambia ni se rehace lo que solo depende de la
+    // clase y del equipo. Fuera de cada cálculo queda todo como estaba.
+    function atajosDeCalculo(memoria) {
+      const item = itemConMemoria(window.Item, memoria);
+      const pintar = window.myInnerHtml;
+      const pintado = new Map();
+      let aspd = 0;
+      const pintarSiCambia = (id, html, anadir) => {
+        if (id === "A_ASPD") {
+          aspd = Number(html) || 0;
+        }
+        if (anadir == 0 && pintado.get(id) === html) {
+          return;
+        }
+        pintar(id, html, anadir);
+        if (String(html).includes("id=")) {
+          pintado.clear();
+        }
+        if (anadir == 0) {
+          pintado.set(id, html);
+        } else {
+          pintado.delete(id);
+        }
+      };
+      const { n_A_JOB: clase, n_Reborn: renacido } = window;
+      const atajos = {
+        Item: item,
+        myInnerHtml: pintarSiCambia,
+        restrictEquipslot() {},
+        n_A_JobSet() {
+          window.n_A_JOB = clase;
+          window.n_Reborn = renacido;
+        },
+      };
+      const originales = Object.fromEntries(
+        Object.keys(atajos).map((nombre) => [nombre, window[nombre]]),
+      );
+      return (calcular, leer) => {
+        Object.assign(window, atajos);
+        try {
+          calcular();
+          return leer({ ...medirDano(), aspd });
+        } finally {
+          Object.assign(window, originales);
+        }
+      };
+    }
+
+    // El sim espera lo que más tarde: la animación, el cast con su delay o el
+    // resto. Las skills con delay "Special" no tienen DPS: cuenta el daño.
+    function medirDano() {
+      const dano = Number(window.w_DMG?.[1]) || 0;
+      if (window.n_Delay?.[0]) {
+        return { dano, tiempos: [1, 0, 0] };
+      }
+      const espera = Number(window.wDelay);
+      const [, animacion, delay, forzado, minimo, , duracion] = window.n_Delay;
+      const tiempos = [
+        animacion,
+        window.wCast + Math.max(delay, duracion),
+        Math.max(forzado, minimo),
+      ];
+      return Math.abs(Math.max(...tiempos) - espera) > 1e-6
+        ? { dano, tiempos: [espera, 0, 0] }
+        : { dano, tiempos };
+    }
+
+    // 96. Traduce el objetivo y los mínimos a una sola nota: primero cuenta lo
+    // que falta para los mínimos y después el objetivo. `sumas` son los valores
+    // que la nota mira y que cada stat va sumando; el DPS y el ASPD van aparte
+    // porque dependen del tiempo y de un redondeo.
+    function crearNota({ objetivo, minimos }) {
+      const DPS = -1;
+      const ASPD = -2;
+      const signo = (clave) => (VALORES_AUTO[clave]?.menos ? -1 : 1);
+      const sumas = [];
+      const indice = (clave) => {
+        if (clave === "aspd") {
+          return ASPD;
+        }
+        const suma = clave === "dps" ? "dano" : clave;
+        if (!sumas.includes(suma)) {
+          sumas.push(suma);
+        }
+        return clave === "dps" ? DPS : sumas.indexOf(suma);
+      };
+      const meta = indice(objetivo);
+      const topes = minimos.map(({ clave, valor }) => ({
+        clave,
+        indice: indice(clave),
+        valor: signo(clave) * valor,
+        escala: Math.max(1, Math.abs(valor)),
+      }));
+      const dano = sumas.indexOf("dano");
+      const valorDe = (n, valores, tiempo, aspd) => {
+        if (n >= 0) {
+          return valores[n];
+        }
+        if (n === ASPD) {
+          return aspd;
+        }
+        return tiempo > 0 ? valores[dano] / tiempo : 0;
+      };
+      return {
+        sumas,
+        topes,
+        usaTiempo: dano >= 0,
+        usaAspd: [meta, ...topes.map((tope) => tope.indice)].includes(ASPD),
+        // El daño de un stat depende de los demás; el resto de valores, no.
+        cruzan: sumas.map((clave) => clave === "dano" || !!VALORES_AUTO[clave]?.dano),
+        leer: (valores, medida) =>
+          Float64Array.from(sumas, (clave) => {
+            if (clave === "dano") {
+              return medida.dano;
+            }
+            return VALORES_AUTO[clave]
+              ? signo(clave) * leerValorAuto(clave)
+              : valores[STATS.indexOf(clave)];
+          }),
+        valorDelObjetivo: ({ suma, tiempos, aspdVisto }) =>
+          signo(objetivo) *
+          valorDe(meta, suma, Math.max(...tiempos), aspdVisto),
+        puntuar(valores, tiempo, aspd) {
+          let falta = 0;
+          for (const tope of topes) {
+            const menos =
+              tope.valor - valorDe(tope.indice, valores, tiempo, aspd);
+            if (menos > 1e-9) {
+              falta += menos / tope.escala;
+            }
+          }
+          return valorDe(meta, valores, tiempo, aspd) * 1e-7 - falta * 1e6;
+        },
+      };
+    }
+
+    // Lo que se puede gastar y en qué, para todos los repartos de una búsqueda.
+    function crearEspacio(inicial, puntos, tope) {
+      const libres = [...STATS.keys()].filter((i) => !fijados.has(i));
+      const coste = [0, 0];
+      for (let valor = 2; valor <= form.A_STR.options.length; valor++) {
+        coste[valor] = coste[valor - 1] + window.StCalc2(valor);
+      }
+      const gasto = (valores) =>
+        valores.reduce((suma, valor) => suma + coste[valor], 0);
+      const esValido = (valores) =>
+        libres.every((i) => valores[i] <= tope) && gasto(valores) <= puntos;
+      const con = (valores, i, valor) => valores.with(i, valor);
+      // Sube el stat i todo lo que permitan los puntos que quedan.
+      const llenar = (valores, i, limite = tope) => {
+        const quedan = puntos - gasto(valores) + coste[valores[i]];
+        let valor = valores[i];
+        while (valor < limite && coste[valor + 1] <= quedan) {
+          valor++;
+        }
+        return con(valores, i, valor);
+      };
+      // Todos los stats sin fijar, al mismo valor.
+      const todosA = (nivel) =>
+        inicial.map((valor, i) => (fijados.has(i) ? valor : nivel));
+      const minimo = todosA(1);
+      if (!esValido(minimo)) {
+        throw new FaltanPuntos(gasto(minimo) - puntos);
+      }
+      return {
+        puntos,
+        tope,
+        libres,
+        coste,
+        gasto,
+        esValido,
+        con,
+        llenar,
+        todosA,
+        minimo,
+      };
+    }
+
+    // Mide repartos con un equipo y recuerda lo medido y el mejor. `puesta` es
+    // el medidor cuyo equipo está ahora en la página.
+    let tanda = 0;
+    const respirar = async () => {
+      if (performance.now() - tanda > MS_POR_TANDA) {
+        await new Promise((seguir) => window.setTimeout(seguir, 0));
+        tanda = performance.now();
+      }
+    };
+    function crearMedidor({ minimo, esValido }, nota, memoria, estado, poner) {
+      const medidor = {
+        vistos: new Map(),
+        mejor: { valores: minimo, puntuacion: -Infinity },
+        sirve: true,
+        async medir(valores) {
+          const clave = valores.join();
+          if (!medidor.vistos.has(clave)) {
+            await respirar();
+            if (estado.puesta !== medidor && medidor.sirve) {
+              medidor.sirve = poner();
+              medidor.conAtajos = atajosDeCalculo(memoria);
+              estado.puesta = medidor;
+            }
+            medidor.vistos.set(
+              clave,
+              medidor.sirve
+                ? medirCon(valores)
+                : { valores, puntuacion: -Infinity },
+            );
+          }
+          const medida = medidor.vistos.get(clave);
+          if (
+            medida.puntuacion > medidor.mejor.puntuacion &&
+            esValido(valores)
+          ) {
+            medidor.mejor = medida;
+          }
+          return medida;
+        },
+      };
+      const medirCon = (valores) => {
+        ponerStats(valores);
+        return medidor.conAtajos(
+          () => window.calc(),
+          (medida) => {
+            const suma = nota.leer(valores, medida);
+            const aspdVisto = leerValorAuto("aspd");
+            return {
+              valores,
+              ...medida,
+              suma,
+              aspdVisto,
+              puntuacion: nota.puntuar(
+                suma,
+                Math.max(...medida.tiempos),
+                aspdVisto,
+              ),
+            };
+          },
+        );
+      };
+      return medidor;
+    }
+
+    // Los mejores stats con el equipo del medidor. Sin origen, parte de un
+    // reparto parejo.
+    async function buscarStats(
+      espacio,
+      peticion,
+      nota,
+      medidor,
+      inicial,
+      origen,
+    ) {
+      const {
+        puntos,
+        tope,
+        libres,
+        coste,
+        gasto,
+        esValido,
+        con,
+        llenar,
+        todosA,
+        minimo,
+      } = espacio;
+      const { sumas, cruzan } = nota;
+      const { medir, vistos } = medidor;
+      if (esValido(inicial)) {
+        await medir(inicial);
+      }
+
+      // Stats que no mueven nada de lo pedido en ningún punto de partida: a 1.
+      const utiles = [];
+      const distinta = (una, otra) =>
+        una.puntuacion !== otra.puntuacion ||
+        una.suma.some((valor, k) => valor !== otra.suma[k]);
+      for (const i of libres) {
+        for (const base of [minimo, inicial, todosA(50)]) {
+          const bajo = await medir(con(base, i, 1));
+          if (
+            distinta(bajo, await medir(con(base, i, 50))) ||
+            distinta(bajo, await medir(con(base, i, tope)))
+          ) {
+            utiles.push(i);
+            break;
+          }
+        }
+      }
+
+      const bolsa = puntos - gasto(minimo);
+      const K = sumas.length;
+
+      // Con cada cantidad de puntos, las mezclas de esos stats que merecen la
+      // pena: ninguna otra más barata suma lo mismo o más en todo.
+      function mezclar(stats, extra, suelo, basta) {
+        const podar = (mezclas, maximo) => {
+          if (mezclas.length < 2) {
+            return mezclas;
+          }
+          mezclas.sort((una, otra) => {
+            for (let k = 0; k < K; k++) {
+              if (una.suma[k] !== otra.suma[k]) {
+                return otra.suma[k] - una.suma[k];
+              }
+            }
+            return 0;
+          });
+          const quedan = [];
+          for (const mezcla of mezclas) {
+            const sobra = quedan.some(({ suma }) =>
+              suma.every((valor, k) => valor >= mezcla.suma[k]),
+            );
+            if (!sobra) {
+              quedan.push(mezcla);
+            }
+          }
+          if (quedan.length <= maximo) {
+            return quedan;
+          }
+          const salto = (quedan.length - 1) / (maximo - 1);
+          return Array.from(
+            { length: maximo },
+            (_, n) => quedan[Math.round(n * salto)],
+          );
+        };
+        let porCoste = [[{ suma: sumas.map(() => 0), valores: [] }]];
+        stats.forEach((i, n) => {
+          const nuevas = [];
+          porCoste.forEach((mezclas, gastado) => {
+            for (let valor = suelo[i]; valor <= tope; valor++) {
+              const total = gastado + coste[valor];
+              if (total > bolsa) {
+                break;
+              }
+              for (const mezcla of mezclas) {
+                (nuevas[total] ??= []).push({
+                  suma: mezcla.suma.map((suma, k) =>
+                    Math.min(suma + extra(i, valor, k), basta[k]),
+                  ),
+                  valores: [...mezcla.valores, valor],
+                });
+              }
+            }
+          });
+          const ultimo = n === stats.length - 1;
+          porCoste = nuevas.map((mezclas) =>
+            podar(mezclas, ultimo ? MEZCLAS : MEZCLAS_A_MEDIAS),
+          );
+        });
+        const hasta = [];
+        let previas = [];
+        for (let total = 0; total <= bolsa; total++) {
+          if (porCoste[total]) {
+            previas = podar([...previas, ...porCoste[total]], MEZCLAS);
+          }
+          hasta[total] = {
+            mezclas: previas,
+            // Lo mejor de cada valor por separado: cota para no mirarlas todas.
+            techo: sumas.map((_, k) =>
+              previas.reduce((mayor, { suma }) => Math.max(mayor, suma[k]), -Infinity),
+            ),
+          };
+        }
+        return hasta;
+      }
+
+      // Lo que pide como poco cada stat: los mínimos que dependen solo de él.
+      function sueloDe(actual, curva) {
+        const suelo = STATS.map(() => 1);
+        for (const { indice: k, valor: pedido } of nota.topes) {
+          if (k < 0 || cruzan[k]) {
+            continue;
+          }
+          const mueven = utiles.filter((i) =>
+            curva[i].some(({ suma }) => suma[k] !== actual.suma[k]),
+          );
+          if (mueven.length === 1) {
+            const [i] = mueven;
+            const valor = curva[i].findIndex(
+              (medida) => medida && medida.suma[k] >= pedido,
+            );
+            suelo[i] = Math.max(suelo[i], valor);
+          }
+        }
+        const total = utiles.reduce((suma, i) => suma + coste[suelo[i]], 0);
+        return total <= bolsa ? suelo : STATS.map(() => 1);
+      }
+
+      // Con lo medido en cada valor de cada stat, los mejores repartos: prueba
+      // todos los valores de tres stats, primero los que cambian el tiempo (AGI
+      // y DEX), y gasta el resto en los demás.
+      async function proponer(actual, curva, cruce) {
+        const cambioDeTiempo = (i) => {
+          const cambio = (leer) => {
+            const valores = curva[i].slice(1).map(leer);
+            return Math.max(...valores) - Math.min(...valores);
+          };
+          let total = nota.usaAspd ? cambio(({ aspd }) => aspd) : 0;
+          for (const t of nota.usaTiempo ? [0, 1, 2] : []) {
+            total += cambio(({ tiempos }) => tiempos[t]);
+          }
+          return total;
+        };
+        const choque = (i) =>
+          utiles.reduce(
+            (total, j) =>
+              total + cruce.reduce((suma, c) => suma + Math.abs(c[i][j] ?? 0), 0),
+            0,
+          );
+        const orden = utiles
+          .map((i) => ({ i, tiempo: cambioDeTiempo(i), choque: choque(i) }))
+          .sort((a, b) => b.tiempo - a.tiempo || b.choque - a.choque)
+          .map(({ i }) => i);
+        const fuera = orden.slice(0, Math.min(3, orden.length - 1));
+        const dentro = orden.slice(fuera.length);
+        const extra = (i, valor, k) => curva[i][valor].suma[k] - actual.suma[k];
+        const suelo = sueloDe(actual, curva);
+        // Lo que los de dentro ya dan con su suelo va aparte; de lo demás basta
+        // con lo que falte para el mínimo, y así hay menos mezclas que mirar.
+        const partida = actual.suma.map((suma, k) =>
+          cruzan[k]
+            ? suma
+            : dentro.reduce((total, i) => total + extra(i, suelo[i], k), suma),
+        );
+        const basta = sumas.map((clave, k) => {
+          if (cruzan[k] || clave === peticion.objetivo) {
+            return Infinity;
+          }
+          const pedido = Math.max(
+            ...nota.topes.filter((t) => t.indice === k).map((t) => t.valor),
+          );
+          const peor = fuera.reduce((total, i) => {
+            const extras = curva[i].slice(suelo[i]).map((m) => m.suma[k]);
+            return total + Math.min(...extras) - actual.suma[k];
+          }, partida[k]);
+          return Math.max(0, pedido - peor);
+        });
+        const hasta = mezclar(
+          dentro,
+          (i, valor, k) =>
+            extra(i, valor, k) - (cruzan[k] ? 0 : extra(i, suelo[i], k)),
+          suelo,
+          basta,
+        );
+        // Cuánto cambia lo que suman los de dentro por cada punto de daño de i.
+        const cruceDentro = cruce.map((c) =>
+          fuera.map(
+            (i) => dentro.reduce((total, j) => total + c[i][j], 0) / dentro.length,
+          ),
+        );
+        // AGI y DEX suman en el ASPD, no en el tiempo: con katar, el tiempo solo
+        // baja con cada punto entero. Se pasa de uno a otro con lo ya medido.
+        const animacionDe = [];
+        const aspdDe = [];
+        for (const { aspd, aspdVisto, tiempos } of vistos.values()) {
+          animacionDe[Math.round(aspd * 10)] = tiempos[0];
+          aspdDe[Math.round(aspd * 10)] = aspdVisto;
+        }
+        for (let n = aspdDe.findIndex((aspd) => aspd > 0) + 1; n <= 2000; n++) {
+          animacionDe[n] ??= animacionDe[n - 1];
+          aspdDe[n] ??= aspdDe[n - 1];
+        }
+
+        // Lo más que puede dar cada stat de fuera con unos puntos, para no seguir
+        // por donde ya no se llega a los mínimos.
+        const alcanza = [];
+        for (let q = 0, valor = 1; q <= bolsa; q++) {
+          while (valor < tope && coste[valor + 1] <= q) {
+            valor++;
+          }
+          alcanza[q] = valor;
+        }
+        const alMaximo = fuera.map((i) => {
+          const mayor = [];
+          curva[i].forEach((medida, valor) => {
+            const antes = mayor[valor - 1] ?? medida;
+            mayor[valor] = {
+              suma: medida.suma.map((suma, k) => Math.max(suma, antes.suma[k])),
+              aspd: Math.max(medida.aspd, antes.aspd),
+            };
+          });
+          return mayor;
+        });
+        // Con mínimos cumplidos la puntuación no baja de cero más que el daño
+        // recibido o el cast, que son pequeños.
+        const CUMPLE = -1;
+        let hayCompletos = medidor.mejor.puntuacion > CUMPLE;
+        const optimista = new Float64Array(K);
+
+        const propuestas = [];
+        // El sim redondea el ASPD a décimas: la suma puede quedarse a una.
+        for (const margen of [0, 0.1]) {
+          await respirar();
+          // El daño se redondea y muchos repartos casi empatan: se guarda el
+          // mejor de cada grupo de 4 puntos por stat para comprobar repartos
+          // distintos.
+          const mejores = [];
+          const elegidos = [0, 0, 0];
+          const extras = [0, 1, 2].map(() => new Float64Array(K));
+          const llevan = [0, 1, 2, 3].map(() => new Float64Array(K));
+          const factor = new Float64Array(K);
+          const total = new Float64Array(K);
+          llevan[0].set(partida);
+          const sumar = (suma, base, tiempo, aspd) => {
+            for (let k = 0; k < K; k++) {
+              total[k] = base[k] + suma[k] * factor[k];
+            }
+            return nota.puntuar(total, tiempo, aspd);
+          };
+          const probar = (n, quedan, aspd, cast, resto) => {
+            if (n === fuera.length) {
+              const { mezclas, techo } = hasta[quedan];
+              if (!mezclas.length) {
+                return;
+              }
+              const base = llevan[n];
+              for (let k = 0; k < K; k++) {
+                let suyo = 1;
+                for (let m = 0; m < n; m++) {
+                  suyo += cruceDentro[k][m] * extras[m][k];
+                }
+                factor[k] = Math.max(suyo, 0);
+              }
+              const decimas = Math.round((aspd + margen) * 10);
+              const tiempo = Math.max(animacionDe[decimas] ?? Infinity, cast, resto);
+              const visto = aspdDe[decimas] ?? 0;
+              const [a, b, c] = elegidos;
+              const grupo = ((a >> 2) * 32 + (b >> 2)) * 32 + (c >> 2);
+              const previo = mejores[grupo];
+              if (previo && sumar(techo, base, tiempo, visto) <= previo.puntuacion) {
+                return;
+              }
+              for (const { suma, valores } of mezclas) {
+                const puntuacion = sumar(suma, base, tiempo, visto);
+                hayCompletos ||= puntuacion > CUMPLE;
+                const guardada = mejores[grupo];
+                if (!guardada) {
+                  mejores[grupo] = { puntuacion, valores, a, b, c };
+                } else if (puntuacion > guardada.puntuacion) {
+                  Object.assign(guardada, { puntuacion, valores, a, b, c });
+                }
+              }
+              return;
+            }
+            if (hayCompletos && nota.topes.length) {
+              const { techo } = hasta[quedan];
+              let aspdMayor = aspd + margen;
+              for (let k = 0; k < K; k++) {
+                let suma = llevan[n][k] + techo[k];
+                for (let m = n; m < fuera.length; m++) {
+                  suma +=
+                    alMaximo[m][alcanza[quedan]].suma[k] - actual.suma[k];
+                }
+                optimista[k] = suma;
+              }
+              for (let m = n; m < fuera.length; m++) {
+                aspdMayor += alMaximo[m][alcanza[quedan]].aspd - actual.aspd;
+              }
+              const visto = aspdDe[Math.round(aspdMayor * 10)] ?? 0;
+              // Con un tiempo tan corto, un mínimo de DPS no descarta nada.
+              if (nota.puntuar(optimista, 1e-3, visto) <= CUMPLE) {
+                return;
+              }
+            }
+            const i = fuera[n];
+            for (
+              let valor = suelo[i];
+              valor <= tope && coste[valor] <= quedan;
+              valor++
+            ) {
+              const { tiempos, aspd: suyo } = curva[i][valor];
+              elegidos[n] = valor;
+              for (let k = 0; k < K; k++) {
+                const propio = extra(i, valor, k);
+                let parte = 1;
+                for (let m = 0; m < n; m++) {
+                  parte += cruce[k][i][fuera[m]] * extras[m][k];
+                }
+                extras[n][k] = propio;
+                llevan[n + 1][k] = llevan[n][k] + propio * parte;
+              }
+              probar(
+                n + 1,
+                quedan - coste[valor],
+                aspd + suyo - actual.aspd,
+                cast + tiempos[1] - actual.tiempos[1],
+                resto + tiempos[2] - actual.tiempos[2],
+              );
+            }
+          };
+          probar(0, bolsa, actual.aspd, ...actual.tiempos.slice(1));
+          propuestas.push(
+            ...mejores
+              .filter(Boolean)
+              .sort((uno, otro) => otro.puntuacion - uno.puntuacion)
+              .slice(0, PROPUESTAS),
+          );
+        }
+        return propuestas.map(({ valores: resto, a, b, c }) => {
+          const valores = [...minimo];
+          fuera.forEach((i, n) => {
+            valores[i] = [a, b, c][n];
+          });
+          dentro.forEach((i, n) => {
+            valores[i] = resto[n];
+          });
+          return valores;
+        });
+      }
+
+      // Lo que vale un stat depende de los otros: con mucho crítico, el HIT de
+      // la DEX rinde menos. Se mide con cada par en sus valores extremos.
+      async function medirCruces(actual, curva) {
+        const cruce = sumas.map(() => STATS.map(() => STATS.map(() => 0)));
+        const guia = cruzan.indexOf(true);
+        if (guia < 0) {
+          return cruce;
+        }
+        const extra = (medida, k) => medida.suma[k] - actual.suma[k];
+        const extremo = (i) =>
+          curva[i].reduce((mayor, medida, valor) =>
+            Math.abs(extra(medida, guia)) >
+            Math.abs(extra(curva[i][mayor], guia))
+              ? valor
+              : mayor, 1);
+        for (const i of utiles) {
+          for (const j of utiles.filter((otro) => otro > i)) {
+            const [vi, vj] = [extremo(i), extremo(j)];
+            const juntos = await medir(con(con(actual.valores, i, vi), j, vj));
+            for (const k of sumas.keys()) {
+              const di = extra(curva[i][vi], k);
+              const dj = extra(curva[j][vj], k);
+              if (cruzan[k] && di && dj) {
+                cruce[k][i][j] = (extra(juntos, k) - di - dj) / (di * dj);
+                cruce[k][j][i] = cruce[k][i][j];
+              }
+            }
+          }
+        }
+        return cruce;
+      }
+
+      // Mide cada stat valor a valor desde un reparto y salta al mejor que
+      // salga de esos escalones, hasta que no mejore.
+      async function subir(origen) {
+        for (let actual = await medir(origen); ; ) {
+          const curva = [];
+          for (const i of utiles) {
+            curva[i] = [];
+            for (let valor = 1; valor <= tope; valor++) {
+              curva[i][valor] = await medir(con(actual.valores, i, valor));
+            }
+          }
+          const cruce = await medirCruces(actual, curva);
+          let siguiente = actual;
+          for (const valores of await proponer(actual, curva, cruce)) {
+            const medida = await medir(valores);
+            if (medida.puntuacion > siguiente.puntuacion) {
+              siguiente = medida;
+            }
+          }
+          if (siguiente === actual) {
+            return;
+          }
+          actual = siguiente;
+        }
+      }
+      if (utiles.length) {
+        const parejo = (nivel) =>
+          utiles.reduce((valores, i) => con(valores, i, nivel), minimo);
+        let nivel = 1;
+        while (nivel < tope && esValido(parejo(nivel + 1))) {
+          nivel++;
+        }
+        await subir(origen ?? parejo(nivel));
+      }
+
+      // Quita los puntos que no dan nada, gasta los sueltos donde aún den algo y
+      // devuelve los demás a los stats que se habían bajado.
+      let { valores } = medidor.mejor;
+      for (let antes; antes !== medidor.mejor.puntuacion; ) {
+        antes = medidor.mejor.puntuacion;
+        ({ valores } = medidor.mejor);
+        for (const i of libres) {
+          while (
+            valores[i] > 1 &&
+            (await medir(con(valores, i, valores[i] - 1))).puntuacion >= antes
+          ) {
+            valores = con(valores, i, valores[i] - 1);
+          }
+        }
+        for (const i of utiles) {
+          await medir(llenar(valores, i));
+        }
+      }
+      const sobran = puntos - gasto(valores);
+      for (const i of libres) {
+        const devuelto = llenar(valores, i, Math.min(inicial[i], tope));
+        if ((await medir(devuelto)).puntuacion >= medidor.mejor.puntuacion) {
+          valores = devuelto;
+        }
+      }
+      const medida = await medir(valores);
+      return {
+        valores,
+        sobran,
+        utiles,
+        puntuacion: medida.puntuacion,
+        valor: nota.valorDelObjetivo(medida),
+      };
+    }
+
+    // 97. Las combinaciones de lo puesto con la lista: por cada hueco con
+    // piezas, sus opciones; la primera es lo puesto. Los accesorios van por
+    // parejas porque valen para cualquier lado.
+    function crearMesa(piezas) {
+      const { probador } = panel;
+      const puesto = probador.leer();
+      const skill = probador.leerSkill();
+      const utiles = piezas.filter(probador.existe);
+      const ranuras = [];
+      const distintas = (opciones, igual) =>
+        opciones.filter(
+          (opcion, n) =>
+            opciones.findIndex((otra) => igual(otra, opcion)) === n,
+        );
+      for (const tipo of new Set(utiles.map((pieza) => pieza.tipo))) {
+        const suyas = utiles.filter((pieza) => pieza.tipo === tipo);
+        const huecos = [...HUECOS_EQUIPO.keys()].filter(
+          (n) => HUECOS_EQUIPO[n].tipo === tipo,
+        );
+        const actuales = huecos.map((n) => ({
+          tipo,
+          valores: puesto[n],
+          texto: probador.describir(n),
+        }));
+        let opciones;
+        if (huecos.length === 1) {
+          opciones = [...actuales, ...suyas].map((pieza) => [pieza]);
+        } else {
+          // Cada pieza de la lista es una: la que ya está puesta no se repite.
+          const sueltas = [...suyas];
+          for (const actual of actuales) {
+            const n = sueltas.findIndex((pieza) => mismaPieza(pieza, actual));
+            if (n >= 0) {
+              sueltas.splice(n, 1);
+            }
+          }
+          const unidades = [...actuales, ...sueltas];
+          opciones = unidades.flatMap((una, n) =>
+            unidades.slice(n + 1).map((otra) => [una, otra]),
+          );
+        }
+        opciones = distintas(
+          opciones,
+          (una, otra) =>
+            una.every((pieza, n) => mismaPieza(pieza, otra[n])) ||
+            una.every((pieza, n) => mismaPieza(pieza, otra.at(-1 - n))),
+        );
+        if (opciones.length > 1) {
+          ranuras.push({ huecos, actuales, opciones });
+        }
+      }
+      const cambios = (eleccion) =>
+        ranuras.flatMap(({ huecos, opciones }, r) =>
+          eleccion[r]
+            ? opciones[eleccion[r]].map((pieza, n) => ({ n: huecos[n], pieza }))
+            : [],
+        );
+      return {
+        puesto,
+        skill,
+        ranuras,
+        cambios,
+        fuera: piezas.length - utiles.length,
+        base: ranuras.map(() => 0),
+        combinaciones: ranuras.reduce(
+          (total, { opciones }) => total * opciones.length,
+          1,
+        ),
+        // Pone ese equipo; falso si alguna pieza elegida no se puede llevar
+        // (un escudo con un arma de dos manos) o se pierde la skill.
+        poner(eleccion) {
+          const equipo = [...puesto];
+          for (const { n, pieza } of cambios(eleccion)) {
+            equipo[n] = pieza.valores;
+          }
+          const conSkill = probador.poner(equipo, skill);
+          const real = probador.leer();
+          return (
+            conSkill &&
+            cambios(eleccion).every(
+              ({ n, pieza }) => real[n][0] === pieza.valores[0],
+            )
+          );
+        },
+      };
+    }
+
+    // 97. Busca a la vez equipo y stats. Afina del todo los stats de lo puesto;
+    // de las demás combinaciones, mide todas con un ajuste corto y afina solo
+    // las que prometen. Si son demasiadas, avanza cambiando una o dos piezas.
+    async function optimizar(espacio, peticion, mesa, inicial, avisar) {
+      const COMBINACIONES = 48;
+      const FINALISTAS = 10;
+      const AFINADAS = 3;
+      // El ajuste corto se queda a menos de un 1 % del bueno: con más
+      // diferencia que esta, no merece la pena afinar.
+      const CERCA = 0.02;
+      const PUNTOS_CERCA = STATS.includes(peticion.objetivo) ? 3e-7 : 0;
+      const nota = crearNota(peticion);
+      const medidores = new Map();
+      const memoria = new Map();
+      const estado = { puesta: null };
+      const medidorDe = (eleccion) => {
+        const clave = eleccion.join();
+        if (!medidores.has(clave)) {
+          medidores.set(
+            clave,
+            crearMedidor(espacio, nota, memoria, estado, () =>
+              mesa.ranuras.length ? mesa.poner(eleccion) : true,
+            ),
+          );
+        }
+        return medidores.get(clave);
+      };
+      let mejor = null;
+      const afinar = async (eleccion, origen) => {
+        const medidor = medidorDe(eleccion);
+        const reparto = await buscarStats(
+          espacio,
+          peticion,
+          nota,
+          medidor,
+          inicial,
+          origen,
+        );
+        if (!mejor || reparto.puntuacion > mejor.puntuacion) {
+          mejor = { ...reparto, eleccion };
+          return true;
+        }
+        return false;
+      };
+      await afinar(mesa.base);
+      if (!mesa.ranuras.length) {
+        return mejor;
+      }
+
+      // Pasa puntos de un stat a otro mientras mejore: basta para comparar.
+      const ajustar = async (eleccion, origen, saltos, vueltas) => {
+        const medidor = medidorDe(eleccion);
+        const { utiles } = mejor;
+        let actual = await medidor.medir(origen);
+        for (const salto of saltos) {
+          for (let vuelta = 0; vuelta < vueltas; vuelta++) {
+            const partida = actual;
+            for (const i of utiles) {
+              for (const j of utiles) {
+                if (i === j || partida.valores[i] === 1) {
+                  continue;
+                }
+                const menos = espacio.con(
+                  partida.valores,
+                  i,
+                  Math.max(1, partida.valores[i] - salto),
+                );
+                const medida = await medidor.medir(espacio.llenar(menos, j));
+                if (medida.puntuacion > actual.puntuacion) {
+                  actual = medida;
+                }
+              }
+            }
+            if (actual === partida) {
+              break;
+            }
+          }
+        }
+        return { eleccion, ...actual };
+      };
+      const ordenar = (candidatas) =>
+        candidatas.sort((una, otra) => otra.puntuacion - una.puntuacion);
+      let hechas = 0;
+      const tantear = async (elecciones) => {
+        const { valores } = mejor;
+        const medidas = [];
+        for (const eleccion of elecciones) {
+          hechas++;
+          avisar(`Calculating... ${hechas} equipment sets`);
+          const medida = await ajustar(eleccion, valores, [12], 1);
+          if (medida.puntuacion > -Infinity) {
+            medidas.push(medida);
+          }
+        }
+        return ordenar(medidas);
+      };
+      const ajustadas = new Set([mesa.base.join()]);
+      // De unas ya tanteadas, afina las mejores. Dice si alguna gana.
+      const rematar = async (medidas) => {
+        const finalistas = [];
+        for (const { eleccion, valores } of medidas
+          .filter(({ eleccion }) => !ajustadas.has(eleccion.join()))
+          .slice(0, FINALISTAS)) {
+          ajustadas.add(eleccion.join());
+          finalistas.push(await ajustar(eleccion, valores, [16, 6, 2], 8));
+        }
+        let gana = false;
+        for (const { eleccion, valores, puntuacion } of ordenar(
+          finalistas,
+        ).slice(0, AFINADAS)) {
+          const margen = Math.max(
+            CERCA * Math.abs(mejor.puntuacion),
+            PUNTOS_CERCA,
+          );
+          if (puntuacion >= mejor.puntuacion - margen) {
+            gana = (await afinar(eleccion, valores)) || gana;
+          }
+        }
+        return gana;
+      };
+
+      if (mesa.combinaciones <= COMBINACIONES) {
+        const todas = mesa.ranuras.reduce(
+          (elecciones, { opciones }) =>
+            elecciones.flatMap((eleccion) =>
+              [...opciones.keys()].map((n) => [...eleccion, n]),
+            ),
+          [[]],
+        );
+        // Con otros stats pueden prometer otras: se repite hasta que no gane.
+        for (let vuelta = 0; vuelta < 3; vuelta++) {
+          const faltan = todas.filter(
+            (eleccion) => !ajustadas.has(eleccion.join()),
+          );
+          if (!(await rematar(await tantear(faltan)))) {
+            break;
+          }
+        }
+      } else {
+        const mayor = Math.max(
+          ...mesa.ranuras.map(({ opciones }) => opciones.length),
+        );
+        // Las piezas de un set suelen apuntarse seguidas: también juntas.
+        const juntas = Array.from({ length: mayor - 1 }, (_, n) =>
+          mesa.ranuras.map(({ opciones }) => Math.min(n + 1, opciones.length - 1)),
+        );
+        for (let vuelta = 0; vuelta < 6; vuelta++) {
+          const { eleccion: actual } = mejor;
+          const sueltas = await tantear([
+            ...mesa.ranuras.flatMap(({ opciones }, r) =>
+              [...opciones.keys()]
+                .filter((n) => n !== actual[r])
+                .map((n) => actual.with(r, n)),
+            ),
+            ...(vuelta ? [] : juntas),
+          ]);
+          const cambiadas = (eleccion) =>
+            eleccion.flatMap((n, r) => (n === actual[r] ? [] : [r]));
+          const unas = sueltas.filter(
+            ({ eleccion }) => cambiadas(eleccion).length === 1,
+          );
+          // Lo mejor de cada hueco a la vez, y parejas de las que más dan.
+          const golosa = [...actual];
+          for (const { eleccion, puntuacion } of [...unas].reverse()) {
+            const [r] = cambiadas(eleccion);
+            if (puntuacion > mejor.puntuacion) {
+              golosa[r] = eleccion[r];
+            }
+          }
+          const parejas = [];
+          for (const [n, una] of unas.entries()) {
+            for (const otra of unas.slice(0, n)) {
+              const [r] = cambiadas(una.eleccion);
+              if (r !== cambiadas(otra.eleccion)[0]) {
+                parejas.push(otra.eleccion.with(r, una.eleccion[r]));
+              }
+            }
+          }
+          const dobles = await tantear([
+            golosa,
+            ...parejas.slice(0, COMBINACIONES),
+          ]);
+          if (!(await rematar(ordenar([...sueltas, ...dobles])))) {
+            break;
+          }
+        }
+      }
+
+      // Lo que no aporta nada se queda como estaba.
+      for (const r of mesa.ranuras.keys()) {
+        if (mejor.eleccion[r]) {
+          const eleccion = mejor.eleccion.with(r, 0);
+          const medida = await medidorDe(eleccion).medir(mejor.valores);
+          if (medida.puntuacion >= mejor.puntuacion) {
+            mejor = { ...mejor, eleccion, puntuacion: medida.puntuacion };
+          }
+        }
+      }
+      return mejor;
+    }
+
+    // Con los stats ya puestos: qué mínimos no se cumplen y si se falla más.
+    function resumir({ minimos }, golpesAntes) {
+      const valorDe = (clave) =>
+        clave === "dps"
+          ? Number(document.getElementById("AveSecondATK").textContent) || 0
+          : leerValorAuto(clave);
+      const faltan = minimos.filter(({ clave, valor }) =>
+        VALORES_AUTO[clave].menos
+          ? valorDe(clave) > valor
+          : valorDe(clave) < valor,
+      );
+      const partes = [];
+      if (faltan.length) {
+        partes.push(
+          `Not reachable with these points: ${faltan
+            .map(
+              ({ clave, valor }) =>
+                `${VALORES_AUTO[clave].texto} ${valorDe(clave)} of ${valor}`,
+            )
+            .join(", ")}. This is the closest.`,
+        );
+      } else if (minimos.length) {
+        partes.push("All minimums reached.");
+      }
+      const golpes = acierto();
+      if (golpes < golpesAntes && !minimos.some(({ clave }) => clave === "hit")) {
+        partes.push(
+          `Hit Ratio went from ${golpesAntes}% to ${golpes}%: set a HIT minimum to keep it.`,
+        );
+      }
+      return partes.join(" ");
+    }
+    const acierto = () =>
+      parseFloat(document.getElementById("BattleHIT").textContent) || 0;
+
+    // Las piezas que se quitan pasan a la lista: así se puede volver a ellas.
+    function guardarQuitadas(mesa, eleccion) {
+      const nuevas = [];
+      mesa.ranuras.forEach(({ actuales }, r) => {
+        if (!eleccion[r]) {
+          return;
+        }
+        for (const actual of actuales) {
+          const cuantas = (piezas) =>
+            piezas.filter(
+              (pieza) =>
+                pieza.tipo === actual.tipo && mismaPieza(pieza, actual),
+            ).length;
+          const tenidas = cuantas([...panel.equipo.leer(), ...nuevas]);
+          if (actual.texto && tenidas < cuantas(actuales)) {
+            nuevas.push(actual);
+          }
+        }
+      });
+      if (nuevas.length) {
+        panel.equipo.cambiar([...panel.equipo.leer(), ...nuevas]);
+      }
+    }
+    function contarCambios(mesa, eleccion) {
+      const partes = [];
+      if (eleccion.some(Boolean)) {
+        const cambios = mesa.ranuras.flatMap(({ actuales, opciones }, r) => {
+          const quedan = [...actuales];
+          return opciones[eleccion[r]].filter((pieza) => {
+            const n = quedan.findIndex((actual) => mismaPieza(actual, pieza));
+            if (n >= 0) {
+              quedan.splice(n, 1);
+            }
+            return n < 0;
+          });
+        });
+        partes.push(
+          `Equipped ${cambios
+            .map(({ tipo, texto }) => `${tipo}: ${texto || "none"}`)
+            .join("; ")}.`,
+        );
+      } else if (mesa.ranuras.length) {
+        partes.push("Your current equipment is the best option.");
+      }
+      if (mesa.fuera) {
+        partes.push(
+          `${mesa.fuera} listed item(s) skipped: not available for this character.`,
+        );
+      }
+      return partes;
+    }
+
+    let anterior = null;
+    const terminar = (stats) => {
+      ponerStats(stats);
+      window.StCalc(1);
+      window.calc();
+      panel.copiarStats();
+      panel.equipo.refrescar();
+    };
+    async function ajustar() {
+      const inicial = leerStats();
+      const peticion = panel.leer();
+      const golpesAntes = acierto();
+      let mesa = null;
+      let reparto = null;
+      form.inert = true;
+      panel.estado.textContent = "";
+      const avisar = (texto) => {
+        boton.textContent = texto;
+      };
+      avisar("Calculating...");
+      try {
+        // Con 1, StCalc respeta el nivel aunque el autoajuste esté marcado.
+        window.StCalc(1);
+        // Un personaje adoptado no pasa de 80 en ningún stat.
+        const tope = Math.min(
+          form.A_STR.options.length,
+          form.A_adopted.checked ? 80 : Infinity,
+        );
+        const puntos = window.wStPoint;
+        mesa = crearMesa(panel.equipo.leer());
+        const buscar = (stats, pedido) =>
+          optimizar(
+            crearEspacio(stats, puntos, tope),
+            pedido,
+            mesa,
+            stats,
+            avisar,
+          );
+        reparto = await buscar(inicial, peticion);
+        // Con el objetivo al máximo, lo que sobra va al DPS sin tocarlo.
+        if (peticion.objetivo !== "dps" && reparto.sobran > PUNTOS_SUELTOS) {
+          reparto = await buscar(reparto.valores, {
+            objetivo: "dps",
+            minimos: [
+              ...peticion.minimos,
+              { clave: peticion.objetivo, valor: reparto.valor },
+            ],
+          });
+        }
+      } catch (error) {
+        reparto = null;
+        if (error instanceof FaltanPuntos) {
+          panel.estado.textContent = `${error.message}.`;
+        } else {
+          console.error("[XatiyaRO] Could not adjust the stats.", error);
+        }
+      } finally {
+        if (mesa?.ranuras.length) {
+          mesa.poner(reparto?.eleccion ?? mesa.base);
+        }
+        if (reparto) {
+          guardarQuitadas(mesa, reparto.eleccion);
+        }
+        terminar(reparto?.valores ?? inicial);
+        if (reparto) {
+          panel.estado.textContent = [
+            ...contarCambios(mesa, reparto.eleccion),
+            resumir(peticion, golpesAntes),
+          ]
+            .filter(Boolean)
+            .join(" ");
+          anterior = { stats: inicial, mesa };
+          panel.deshacer.hidden = false;
+        }
+        avisar(TEXTO);
+        form.inert = false;
+      }
+    }
+    panel.deshacer.addEventListener("click", () => {
+      panel.probador.poner(anterior.mesa.puesto, anterior.mesa.skill);
+      terminar(anterior.stats);
+      panel.estado.textContent = "";
+      panel.deshacer.hidden = true;
+    });
+    boton.addEventListener("click", ajustar);
   }
 
   function addPetLoyaltySupport(form) {
@@ -9019,6 +11606,8 @@
     }
 
     // 40. Cardfix pre-re: un entero a escala 1000, un solo floor sobre el daño.
+    // Con arco, el bono de daño crítico ya va en la base (punto 89).
+    let critRateInBase = false;
     if (!window.ApplyModifiers.xroCardfix1000) {
       const originalApplyModifiers = window.ApplyModifiers;
       const cardfixPercent = (pcts) => {
@@ -9075,7 +11664,11 @@
         if (window.n_rangedAtk === 1 && window.TyouEnkakuSousa3dan !== -1) {
           pcts.push(window.n_tok[25]);
         }
-        if (window.wCriTyuu === 1 && window.n_A_ActiveSkill !== 401) {
+        if (
+          window.wCriTyuu === 1 &&
+          window.n_A_ActiveSkill !== 401 &&
+          !critRateInBase
+        ) {
           pcts.push(window.n_tok[70]);
         }
         const monsterId = window.n_B[0];
@@ -9152,6 +11745,78 @@
     // 41. rnd(0 .. (VIT/20)^2) inclusive. El sim paraba en el cuadrado menos 1.
     if (!window.ClickB_Enemy.xroVitDefInclusive) {
       const originalClickBEnemy = window.ClickB_Enemy;
+
+      // 108. El sim redondea la mitad de la DEF hacia arriba y parte también la
+      // VIT. La DEF de antes de Stone (9) o Frozen (4) se saca calculando el
+      // monstruo una vez sin ellos.
+      const PETRIFICAN = [4, 9];
+      const ponerEstado = (indice, activo) => {
+        window.n_B_IJYOU[indice] = activo;
+        const control = document.forms.calcForm?.[`B_IJYOU${indice}`];
+        if (window.n_IjyouSW && control) {
+          control.checked = !!activo;
+        }
+      };
+      const defensaSinPetrificar = (self, args) => {
+        if (!window.SRV || !window.n_B_IJYOU) {
+          return null;
+        }
+        const puestos = PETRIFICAN.map((indice) => {
+          const control = document.forms.calcForm?.[`B_IJYOU${indice}`];
+          return window.n_IjyouSW && control
+            ? control.checked
+            : window.n_B_IJYOU[indice];
+        });
+        if (!puestos.some(Boolean)) {
+          return null;
+        }
+        PETRIFICAN.forEach((indice) => ponerEstado(indice, 0));
+        try {
+          originalClickBEnemy.apply(self, args);
+          return {
+            veces: puestos.filter(Boolean).length,
+            elemento: Number(window.n_B[3]),
+            def: Number(window.n_B[14]),
+            vit: [Number(window.n_B[23]), Number(window.n_B[24])],
+          };
+        } finally {
+          PETRIFICAN.forEach((indice, i) => ponerEstado(indice, puestos[i]));
+        }
+      };
+      const corregirDefensaPetrificada = (antes) => {
+        const n_B = window.n_B;
+        // Ni los boss ni los Undead se petrifican.
+        if (Number(n_B[19]) !== 0 || antes.elemento >= 90) {
+          return;
+        }
+        [n_B[23], n_B[24]] = antes.vit;
+        window.n_B_DEF2 = [
+          n_B[24],
+          Math.floor((n_B[23] + n_B[24]) / 2),
+          n_B[23],
+        ];
+        // Lo que cambia la DEF después de petrificar se deja como lo da el sim.
+        const despues =
+          window.n_B_IJYOU[12] ||
+          window.n_B_IJYOU[20] ||
+          [7, 8, 9].some((indice) => window.n_B_KYOUKA?.[indice]);
+        if (!despues) {
+          n_B[14] = Math.floor(antes.def / 2 ** antes.veces);
+        }
+        for (const indice of [14, 23]) {
+          const normal = window.n_B2?.[indice];
+          const color =
+            n_B[indice] < normal ? "blue" : n_B[indice] > normal ? "red" : "";
+          window.myInnerHtml(
+            `B_${indice}`,
+            color
+              ? `<B style='color:${color}'>${n_B[indice]}</B>`
+              : n_B[indice],
+            0,
+          );
+        }
+      };
+
       const clickBEnemy = function (...args) {
         if (window.g_loadingData && window.n_IjyouSW && window.n_B_IJYOU) {
           const formulario = document.forms.calcForm;
@@ -9167,9 +11832,13 @@
             }
           }
         }
+        const sinPetrificar = defensaSinPetrificar(this, args);
         const result = originalClickBEnemy.apply(this, args);
         if (window.PvP || !window.n_B) {
           return result;
+        }
+        if (sinPetrificar) {
+          corregirDefensaPetrificada(sinPetrificar);
         }
         const vit = Number(window.n_B[7]) || 0;
         const span = Math.floor(vit / 20) * Math.floor(vit / 20);
@@ -9195,6 +11864,7 @@
     const ASURA_SP_RATIO_CAP = 5910;
     const ASURA_SKILLS = new Set([197, 321]);
     const SHIELD_SKILLS = new Set([159, 384, 324]);
+    const TWO_ARROW_SKILLS = new Set([40, 391]);
     const SONIC_SKILLS = new Set([83, 388]);
     const ISSEN_SKILLS = new Set([405, 438]);
     const MUSICAL_SKILLS = new Set([199, 207]);
@@ -9296,23 +11966,40 @@
       ) {
         return null;
       }
-      const watk = Math.floor(num(window.n_A_Weapon_ATK) + num(window.wImp));
+      const f = simAtkFactor();
+      const atkRate = num(window.n_tok?.[23]);
+      const statusFactor = f / ((100 + atkRate) / 100);
+      const raw = (value) =>
+        unscaleFloor(num(value), f) ?? Math.round(num(value) / f);
+      const apply = (value) => Math.floor(value * statusFactor + 1e-9);
+
+      const statusAtk = apply(raw(window.n_A_ATK));
+      const watk = apply(raw(window.n_A_Weapon_ATK) + num(window.wImp));
       const arrow = num(window.m_Arrow?.[window.n_A_Arrow]?.atk);
       const maximize = window.SkillSearch(155) > 0;
       const roll = maximize ? watk : Math.min(num(window.n_A_workDEX), watk);
       const top = Math.max(watk, Math.floor((roll * watk) / 100));
       const low = maximize ? top : Math.floor((roll * watk) / 100);
       const high = top > low ? top - 1 : top;
-      const total = (weapon) =>
-        num(window.n_A_ATK) + Math.floor(weapon * size + 1e-9);
       const overMin = num(window.n_A_WeaponLV_Minplus);
-      const overMax = num(window.n_A_WeaponLV_Maxplus);
-      const min = total(low) + overMin;
-      const max = total(high + Math.max(0, arrow - 1)) + overMax;
-      const crit = total(top + arrow);
+      const overMax = raw(window.n_A_WeaponLV_Maxplus);
+      // El ATK% (atk_rate) va al final: multiplica también flecha y over-refine.
+      const total = (weapon, over) =>
+        Math.floor(
+          ((statusAtk + Math.floor(weapon * size + 1e-9) + over) *
+            (100 + atkRate)) /
+            100,
+        );
+      const min = total(low, overMin);
+      const max = total(high + Math.max(0, arrow - 1), overMax);
+      const critRate = num(window.n_tok?.[70]);
+      const critTotal = (over) =>
+        Math.floor((total(top + arrow, over) * (100 + critRate)) / 100);
+      const critMin = critTotal(overMin);
+      const critMax = critTotal(overMax);
       return {
         normal: [min, (min + max) / 2, max],
-        crit: [crit + overMin, crit + (overMin + overMax) / 2, crit + overMax],
+        crit: [critMin, (critMin + critMax) / 2, critMax],
       };
     }
 
@@ -9320,6 +12007,8 @@
     // El sim lo aplica en ATKbai01, antes del ratio. Se guarda la base sin él
     // para que ATKbai02 lo ponga en su sitio.
     let bowBase = null;
+    // 107. Las dos flechas ya van sumadas en n_A_DMG.
+    let arrowsJoined = false;
     const withTrueSight = (value) =>
       (value * (100 + 2 * window.SkillSearch(270))) / 100;
 
@@ -9327,6 +12016,7 @@
     if (typeof originalATKbai01 === "function") {
       window.ATKbai01 = function (...args) {
         bowBase = bowBaseDamage();
+        arrowsJoined = false;
         if (bowBase) {
           for (let i = 0; i < 3; i++) {
             window.n_A_DMG[i] = bowBase.normal[i];
@@ -9338,6 +12028,9 @@
     }
 
     function applyBowRatio(self, modifier, critFlag) {
+      if (critFlag === 1) {
+        critRateInBase = false;
+      }
       const target = critFlag === 1 ? window.n_A_CriATK : window.n_A_DMG;
       const source = critFlag === 1 ? bowBase?.crit : bowBase?.normal;
       if (!source) {
@@ -9356,8 +12049,14 @@
         target[i] = source[i];
       }
       originalATKbai02.call(self, modifier, critFlag);
+      arrowsJoined =
+        critFlag !== 1 && TWO_ARROW_SKILLS.has(Number(window.n_A_ActiveSkill));
+      const arrows = arrowsJoined ? 2 : 1;
       for (let i = 0; i < 3; i++) {
-        target[i] = Math.floor(withTrueSight(target[i]));
+        target[i] = Math.floor(withTrueSight(arrows * target[i]));
+      }
+      if (critFlag === 1) {
+        critRateInBase = true;
       }
       return true;
     }
@@ -10064,7 +12763,11 @@
         row.append(label, value);
         maxRow.after(row);
       }
-      if (!screenMaxDamage) {
+      // En el combo son dos skills: no hay un máximo por golpe que enseñar.
+      if (
+        !screenMaxDamage ||
+        Number(window.n_A_ActiveSkill) === STRAFE_COMBO
+      ) {
         row.style.display = "none";
         return;
       }
@@ -10164,6 +12867,114 @@
       return row;
     }
 
+    // La espera sin forced motion, con los demás límites de CastAndDelay (todos
+    // menos n_Delay[3]); 0 si la skill no lo tiene.
+    function esperaConRefresh() {
+      const nDelay = window.n_Delay;
+      const forced = document
+        .getElementById("bSUB2name")
+        ?.textContent.includes("Forced Motion");
+      return forced && nDelay && !nDelay[0]
+        ? Math.max(
+            nDelay[1],
+            nDelay[4],
+            window.wCast + nDelay[2],
+            window.wCast + nDelay[6],
+          )
+        : 0;
+    }
+
+    // 100. Con un bono de mascota promediado se calcula todo dos veces, con él y
+    // sin él, y se mezcla: el mínimo es el de sin bono, el máximo el de con
+    // bono, y la media pesa cada uno por los golpes que da en su parte del
+    // ciclo. Así daño medio / espera es el DPS medio de verdad. Lo demás de la
+    // página (stats, ASPD, HIT...) queda como sin el bono.
+    let mezclaMascota = null;
+    function calcularConMascota(calcular) {
+      mezclaMascota = null;
+      const ciclo = bonoPromediado.ciclo();
+      if (!ciclo) {
+        return calcular();
+      }
+      const medir = () => {
+        const resultado = calcular();
+        return {
+          resultado,
+          dano: [...window.w_DMG],
+          total: [...window.Last_DMG_A],
+          texto: [...window.InnStr],
+          pantalla: screenMaxDamage,
+          critico: document.getElementById("CRIATK")?.textContent ?? "",
+          espera: Number(window.wDelay) || 0,
+          refresh: esperaConRefresh(),
+        };
+      };
+      let con;
+      bonoPromediado.activo = true;
+      try {
+        con = medir();
+      } finally {
+        bonoPromediado.activo = false;
+      }
+      const sin = medir();
+
+      const parte = ciclo.dura / (ciclo.dura + ciclo.pausa);
+      const conTiempo =
+        !window.n_Delay[0] && con.espera > 0 && sin.espera > 0;
+      const golpes = conTiempo
+        ? [parte / con.espera, (1 - parte) / sin.espera]
+        : [parte, 1 - parte];
+      const ritmo = golpes[0] + golpes[1];
+      const media = (a, b) => (a * golpes[0] + b * golpes[1]) / ritmo;
+      const mezclar = (a, b) => [
+        Math.min(a[0], b[0]),
+        media(a[1], b[1]),
+        Math.max(a[2], b[2]),
+      ];
+      const alto = con.total[2] >= sin.total[2] ? con : sin;
+      const bajo = con.total[0] < sin.total[0] ? con : sin;
+      const visible = Math.round(
+        media(parseFloat(con.texto[1]) || 0, parseFloat(sin.texto[1]) || 0),
+      );
+      window.w_DMG = mezclar(con.dano, sin.dano);
+      window.Last_DMG_A = mezclar(con.total, sin.total);
+      window.InnStr[0] = bajo.texto[0];
+      window.InnStr[1] =
+        `${visible} (${parseFloat(sin.texto[1])} / ${parseFloat(con.texto[1])})`;
+      window.InnStr[2] = alto.texto[2];
+      screenMaxDamage = alto.pantalla;
+      const criticos = [sin, con].flatMap(({ critico }) =>
+        (critico.split(" (")[0].match(/\d+/g) ?? []).map(Number),
+      );
+      if (criticos.length) {
+        const [menor, mayor] = [Math.min(...criticos), Math.max(...criticos)];
+        window.myInnerHtml(
+          "CRIATK",
+          menor === mayor ? menor : `${menor}~${mayor}`,
+          0,
+        );
+      }
+      const porSegundo = (campo) =>
+        parte * (con.dano[1] / con[campo]) +
+        (1 - parte) * (sin.dano[1] / sin[campo]);
+      if (conTiempo) {
+        window.wDelay = 1 / ritmo;
+      }
+      const redondo = (valor) => Math.round(100 * valor) / 100;
+      mezclaMascota = {
+        titulo: `Pet Bonus (${ciclo.dura} of every ${ciclo.dura + ciclo.pausa} s)`,
+        texto: conTiempo
+          ? `${redondo(sin.dano[1] / sin.espera)} / ${redondo(con.dano[1] / con.espera)} DPS`
+          : "Averaged",
+        // La espera que da el DPS medio con refresh.
+        refresh:
+          con.refresh > 0 && sin.refresh > 0
+            ? window.w_DMG[1] / porSegundo("refresh")
+            : 0,
+      };
+      return sin.resultado;
+    }
+
     function renderDpsRefresh() {
       const dpsRow = document.getElementById("AveSecondATK")?.closest("tr");
       if (!dpsRow) {
@@ -10175,20 +12986,12 @@
         "Damage Per Second (refresh)",
         delayRow,
       );
-      const nDelay = window.n_Delay;
-      const forced = document
-        .getElementById("bSUB2name")
-        ?.textContent.includes("Forced Motion");
-      // Los mismos límites de CastAndDelay, sin n_Delay[3] (forced motion).
-      const resto =
-        forced && nDelay && !nDelay[0]
-          ? Math.max(
-              nDelay[1],
-              nDelay[4],
-              window.wCast + nDelay[2],
-              window.wCast + nDelay[6],
-            )
-          : 0;
+      const mascota = filaRefresh("XRO_PetAverage", "", row);
+      mascota.style.display = mezclaMascota ? "" : "none";
+      mascota.title = "Without / with the pet bonus";
+      mascota.cells[0].textContent = mezclaMascota?.titulo ?? "";
+      mascota.cells[1].textContent = mezclaMascota?.texto ?? "";
+      const resto = mezclaMascota ? mezclaMascota.refresh : esperaConRefresh();
       const average = Number(window.w_DMG?.[1]);
       const visible = resto > 0 && resto < window.wDelay && average > 0;
       delayRow.style.display = row.style.display = visible ? "" : "none";
@@ -10206,7 +13009,9 @@
     window.calc = function (...args) {
       screenMaxDamage = null;
       try {
-        return originalCalcForScreenMax.apply(this, args);
+        return calcularConMascota(() =>
+          originalCalcForScreenMax.apply(this, args),
+        );
       } finally {
         pintarDanoVisible();
         actualizarGolpesParaMatar();
@@ -10448,6 +13253,50 @@
         (Number(window.n_PerHIT_DMG) * (100 - window.w_HIT)) / 100;
     }
 
+    // 104. Nepenthes, Hillslion, Tatacho, Centipede Larva, Centipede, Hardrock
+    // Mammoth y Bradium Golem.
+    const MANUK_MONSTERS = new Set([524, 527, 528, 530, 531, 534, 541]);
+    // Pinguicula, Luciola Vespa, Cornus, Naga, Tendrillion y Dark Pinguicula.
+    const SPLENDIDE_MONSTERS = new Set([525, 526, 529, 532, 533, 537]);
+    window.MANUKU_MONSTER = () =>
+      MANUK_MONSTERS.has(Number(window.n_B[0])) ? 1 : 0;
+    window.SUPURE_MONSTER = () =>
+      SPLENDIDE_MONSTERS.has(Number(window.n_B[0])) ? 1 : 0;
+
+    // 91, 101 y 107. BattleCalc4 aplica la DEF y suma el refine. En las dos
+    // skills de dos flechas recibe el doble (ya sumado tras el ratio, salvo que
+    // la base no sea la de bowBaseDamage) y devuelve el total: la defensa, el
+    // refine, la mastery, el elemento y las cartas van una sola vez.
+    const originalBattleCalc4 = window.BattleCalc4;
+    window.BattleCalc4 = function (damage, index, refineMode) {
+      if (
+        !window.SRV ||
+        !TWO_ARROW_SKILLS.has(Number(window.n_A_ActiveSkill))
+      ) {
+        return originalBattleCalc4.call(this, damage, index, refineMode);
+      }
+      // El sim multiplicaría otra vez por los golpes al volver.
+      window.wHITsuu = 1;
+      const total = arrowsJoined ? damage : 2 * damage;
+      return originalBattleCalc4.call(this, total, index, refineMode);
+    };
+
+    // 103. Dentro de BattleCalc, la STR solo la usa Beast Bane con el espíritu
+    // de Hunter (390), y es la base.
+    const battleCalcConStrTotal = window.BattleCalc;
+    window.BattleCalc = function (...args) {
+      if (!window.SRV || !(Number(window.SkillSearch(390)) > 0)) {
+        return battleCalcConStrTotal.apply(this, args);
+      }
+      const total = window.n_A_STR;
+      window.n_A_STR = Number(window.n_A_BaseSTR) || 0;
+      try {
+        return battleCalcConStrTotal.apply(this, args);
+      } finally {
+        window.n_A_STR = total;
+      }
+    };
+
     const originalBattleCalc999 = window.BattleCalc999;
     window.BattleCalc999 = function (...args) {
       const skill = Number(window.n_A_ActiveSkill);
@@ -10479,6 +13328,15 @@
 
         if (!window.SRV) {
           return result;
+        }
+
+        // 91. El cliente reparte el total entre las dos flechas.
+        if (TWO_ARROW_SKILLS.has(skill)) {
+          for (let a = 0; a < 3; a++) {
+            window.Last_DMG_B[a] = Math.floor(window.Last_DMG_A[a] / 2);
+          }
+          rebuildInnStrFromLast(window.SubName[8] + "2 hits");
+          screenMaxDamage = { perHit: window.Last_DMG_B[2], hits: 2 };
         }
 
         // Sonic Blow: cálculo Hercules completo; si no aplica, solo el ratio
@@ -10585,6 +13443,130 @@
         return result;
       };
     }
+  }
+
+  // 99. Double Strafe seguido de Beast Strafing, repetido. Menor de 2000: los
+  // 2xxx, 3xxx y 5xxx son skills de equipo y de scroll.
+  const STRAFE_COMBO = 976;
+
+  function addStrafeComboSkill(form) {
+    const DOUBLE_STRAFE = 40;
+    const BEAST_STRAFING = 391;
+    const NOMBRE = "Double Strafe + Beast Strafing";
+    const { m_Skill: skills, m_JobAtkSkill: porClase } = window.Skill ?? {};
+    if (
+      !form?.A_ActiveSkill ||
+      !skills?.[BEAST_STRAFING] ||
+      !Array.isArray(porClase) ||
+      typeof window.Askill !== "function" ||
+      typeof window.BattleCalc998 !== "function" ||
+      typeof window.BattleCalc999 !== "function"
+    ) {
+      throw new Error("[XatiyaRO] Could not find the strafe skill helpers.");
+    }
+
+    skills[STRAFE_COMBO] = [
+      STRAFE_COMBO,
+      skills[DOUBLE_STRAFE][1],
+      NOMBRE,
+    ];
+    for (const lista of porClase) {
+      const n = Array.isArray(lista) ? lista.indexOf(BEAST_STRAFING) : -1;
+      if (n >= 0 && !lista.includes(STRAFE_COMBO)) {
+        lista.splice(n + 1, 0, STRAFE_COMBO);
+      }
+    }
+    // Con "all damage skills" la lista del sim es otra, fija.
+    const ponerOpcion = () => {
+      const opciones = [...form.A_ActiveSkill.options];
+      const beast = opciones.find(
+        ({ value }) => Number(value) === BEAST_STRAFING,
+      );
+      if (
+        beast &&
+        !opciones.some(({ value }) => Number(value) === STRAFE_COMBO)
+      ) {
+        beast.after(new Option(NOMBRE, STRAFE_COMBO));
+      }
+    };
+    const originalAskill = window.Askill;
+    window.Askill = function (...args) {
+      const result = originalAskill.apply(this, args);
+      ponerOpcion();
+      return result;
+    };
+    ponerOpcion();
+
+    const originalBattleCalc999 = window.BattleCalc999;
+    window.BattleCalc999 = function (...args) {
+      if (Number(window.n_A_ActiveSkill) !== STRAFE_COMBO) {
+        return originalBattleCalc999.apply(this, args);
+      }
+      const nivel = window.n_A_ActiveSkillLV;
+      const esperas = [...window.n_Delay];
+      // El sim multiplica el ATK por el ratio de la skill ahí mismo.
+      const atk = [...window.n_A_DMG];
+      const cerrar = window.BattleCalc998;
+      // Cada skill, como si se eligiera sola, sin el cierre de BattleCalc998,
+      // que se hace una vez con la suma.
+      const medir = (skill, nivelSkill) => {
+        window.n_A_ActiveSkill = skill;
+        window.n_A_ActiveSkillLV = nivelSkill;
+        esperas.forEach((espera, i) => {
+          window.n_Delay[i] = espera;
+        });
+        window.n_A_DMG = [...atk];
+        window.InnStr.fill("");
+        originalBattleCalc999.apply(this, args);
+        return {
+          dano: [...window.w_DMG],
+          total: [...window.Last_DMG_A],
+          espera: Number(window.wDelay) || 0,
+        };
+      };
+      // Lex Aeterna la gasta el primer golpe, el de Double Strafe.
+      const lex = window.n_B_IJYOU[6];
+      let beast;
+      let doble;
+      window.BattleCalc998 = () => {};
+      try {
+        window.n_B_IJYOU[6] = 0;
+        beast = medir(BEAST_STRAFING, 1);
+        window.n_B_IJYOU[6] = lex;
+        // La segunda: lo que queda en la página (precisión, tipo) es lo suyo.
+        doble = medir(DOUBLE_STRAFE, nivel);
+      } finally {
+        window.n_B_IJYOU[6] = lex;
+        window.BattleCalc998 = cerrar;
+        window.n_A_ActiveSkill = STRAFE_COMBO;
+        window.n_A_ActiveSkillLV = nivel;
+      }
+
+      window.n_Delay[0] = 0;
+      if (beast.total[2] > 0) {
+        for (let a = 0; a < 3; a++) {
+          window.w_DMG[a] = doble.dano[a] + beast.dano[a];
+          window.Last_DMG_A[a] = doble.total[a] + beast.total[a];
+          window.Last_DMG_B[a] = window.Last_DMG_A[a];
+          window.InnStr[a] =
+            `${window.Last_DMG_A[a]} (${doble.total[a]} + ${beast.total[a]})`;
+        }
+        window.wHITsuu = 1;
+        window.wDelay = doble.espera + beast.espera;
+      } else {
+        // Contra otras razas no se puede lanzar: se repite Double Strafe.
+        window.str_bSUBname += "Beast Strafing<BR>";
+        window.str_bSUB += "Only on Brute and Insect<BR>";
+      }
+      window.BattleCalc998();
+
+      const ciclo = `${Math.floor(1e3 * window.wDelay) / 1e3} seconds<BR>`;
+      if (beast.total[2] > 0) {
+        window.myInnerHtml("bSUB2name", "Combo Cycle (both skills)<BR>", 0);
+        window.myInnerHtml("bSUB2", ciclo, 0);
+      }
+      window.myInnerHtml("SkillReuseTime", ciclo, 0);
+    };
   }
 
   function addSoulLinkerComboSkills(form) {
@@ -11502,6 +14484,7 @@
     const KATAR = 11;
     const POCION_BERSERK = 3;
     let aplicando = false;
+    let formulario;
     const previo = window.StAllCalc;
 
     function aspdDelCliente(valor) {
@@ -11544,7 +14527,9 @@
 
       const edp =
         Number(window.SRV) >= 50 ? 0 : Number(window.SkillSearch(266)) || 0;
-      const pocion = document.calcForm && document.calcForm.A_SpeedPOT;
+      // document.calcForm es lento y aquí se pide en cada cálculo.
+      formulario ??= document.calcForm;
+      const pocion = formulario && formulario.A_SpeedPOT;
       const actual = pocion
         ? Number(pocion.value) || 0
         : Number(window.n_A_Buf7 && window.n_A_Buf7[35]) || 0;

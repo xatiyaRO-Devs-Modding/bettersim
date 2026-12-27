@@ -1,0 +1,149 @@
+{
+  "casos": [
+    {
+      "replay": "renacerHunter3.rrf",
+      "monstruo": "Explosion",
+      "skill": "Double Strafe",
+      "numGolpes": 21,
+      "golpes": [
+        2424,
+        2647
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WyooM0EzNiw1NCwoKjJDKjgoKipCQjcwQzEoNDA0RjA0RjExKjQxMTEhLkU4MDRDKDdFOTU0NC40MSpEMTdBRDUtMjMyKDQwOEZFMDc1RjE3QTZFNDBBKEEyNjVDKDI2NzctNDNHMUIoNUgsMUIpKTEnJycnJ0hHKTJILTExMDknLkIpMzYnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnIS0qMiwzQTE0LEI2LDE0RzkwMCEsKEQzMSpEMjZDRDI5NCFdIUcpMCdIISgwLSgoKjEsLSwpLiw0QTgsQigxQzUsRDMwRSwyRjkuRy0pSCEhAUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "renacerHunter3.rrf",
+      "monstruo": "Kaho",
+      "skill": "Double Strafe",
+      "numGolpes": 9,
+      "golpes": [
+        4934,
+        5628
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WyooM0EzNiw1QigqMkIqOCgqKkNDNzBCMSg0MDRGMDRGMTEqNDExMSEuRTgwNEIoN0U5NTQ0LjQxKkQxN0FENS0yMzIoNDA4RkUwNzVGMTdBNkU0MEEoQTI2NUIoMjY3Ny00M0cxQyg1SCwxQykpMScnJycnSEcpMkgtMTEwOScuQykzNDEnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnIS0qMiwzQTE0LEM2LDE0RzkwMCEsKEQzMSpEMjZCRDI5NCFdIUcpMCdIISgwLSgoKjEsLSwpLiw0QTgsQjUsQygxRDMwRSwyRjkuRy0pSCEhAUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "renacerHunter3.rrf",
+      "monstruo": "Blazer",
+      "skill": "Double Strafe",
+      "numGolpes": 14,
+      "golpes": [
+        2297,
+        2536
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WyooM0EzNiw1QigqMkIqOCgqKkNDNzBCMSg0MDRGMDRGMTEqNDExMSEuRTgwNEIoN0U5NTQ0LjQxKkQxN0FENS0yMzIoNDA4RkUwNzVGMTdBNkU0MEEoQTI2NUIoMjY3Ny00M0cxQyg1SCwxQykpMScnJycnSEcpMkgtMTEwOScuQykyNTknJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnIS0qMiwzQTE0LEM2LDE0RzkwMCEsKEQzMSpEMjZCRDI5NCFdIUcpMCdIISgwLSgoKjEsLSwpLiw0QTgsQjUsQygxRDMwRSwyRjkuRy0pSCEhAUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "renacerHunter2.rrf",
+      "monstruo": "Grizzly",
+      "skill": "Double Strafe",
+      "numGolpes": 7,
+      "golpes": [
+        1086,
+        1181
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WykoMy0yN0EnKS4pNi0pKUNDNzA1LDFERUUxLjQxLionRCxCMjRENDEyLC0yOTU0NEE0LkIxNy1CNSwnMjMyRDA4OUEsMy4nMjQwLSgtMjY1NSwoMjY3NywnNDNGMUMhMUMhISEhISEhIScyLCExMTA5LCEqRCg2LCg5NSwhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEnKCkyLDI5LDE2LEMzLDE0RjkwKiooQjMuKEIyOTRGJzBdISoqKionKCgoMCwpMUYnJy04LC4xKUEsNEIzMEMoMUQoNEUwNDlBRiwqAUZFRENCQS4tKikoJyFf"
+    },
+    {
+      "replay": "renacerHunter2.rrf",
+      "monstruo": "Lava Golem",
+      "skill": "Double Strafe",
+      "numGolpes": 1,
+      "golpes": [
+        1080
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WyopM0MzMyw1KCoxNCwqOCkqKkFBNzBEMSk0MDRGMDRGMTEqNDExMSEuRTgwNEQpN0U5NTQ0LjQxKkIxN0NCNS0yMzIpNDA4RkUwNzVGMTdDNkU0MEMpQzI2NUQpMjY3Ny00M0cxQUFILDFBKCgxJycnJydIRygySC0xMTA5Jy5BKEI4JycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyEtKjIsMzMsMTQsQUQxNEc5MDAhLClCMzEqQjI2REIyOTQhXSFHKDAnSCEoKSkpMCwqMSwtLCguLDRBKTFCMzBDOCxENSxFLDJGOS5HLShIISEBSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "renacerHunter4.rrf",
+      "monstruo": "Lava Golem",
+      "skill": "Double Strafe",
+      "numGolpes": 17,
+      "golpes": [
+        680,
+        768
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WzEnMzhCNyw1NkQuNSosOEMqREM3MDUqMEY2OUY2OUY4MEY4MEEpJzQuODA0NSc3LDU5MjFFMTc4QjA1KS4zNzQtMzM3LS41MjgtNDIyLS40MDgnOC42NTUnMjY3NylCQSpHLDYhKSpHKUQoKCgoKEEnMighKS1HRTgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpRC5CNiozRDYqNCFFMzExQjAyNjVCMDI5NEEpLDBdIUFBQScsMCwoISEpJ0MsMS0sNC4sMkEpKUIsM0cqRCcxRSczMEYtMEdDMAFHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "renacerHunter5.rrf",
+      "monstruo": "Lava Golem",
+      "skill": "Double Strafe",
+      "numGolpes": 12,
+      "golpes": [
+        432,
+        526
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WyooMzgsMzcsNS4oKjI1LCo4KCoqLS03MDUsMShBQTQwOCg0MDghKDQsMTQyQjI0MywoMjY4LDMwNUIyNzlCM0MpMzE3QjMyLigzMi4hMS0oLiEhMS0nJycnJycpKTIsJyFEKDQtKTMwOCwnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnRCoqMzIsQy0uQ0QpKTMwM0MzMDI2NSwhMF1EKSkoJyEhISgwQigoKjEsLSgxLjYsQTQwNjksQiwpQzEqRCEpAURDQkEuLSopKCchXw=="
+    },
+    {
+      "replay": "renacerHunter9.rrf",
+      "monstruo": "Anolian",
+      "skill": "Double Strafe",
+      "numGolpes": 129,
+      "golpes": [
+        4654,
+        5254
+      ],
+      "url": "https://www.xatiyaro.net/sim/#Wy4oMy00NCw2MiwqLDNBLjgtLi4qKjcwQTEoNEREMDgoNDA4KSlBMjgwNEEoNyw1OTIuKEMxNy1DQScyMzc0QjMzN0IsMjUyLTQ0MjJCLDI0MC0oLTI2NzcsKDI2NUEnM0UxKiohMSopLiEhISEhISEhKSgyLCEqMTA5LCEpJzQqJy0hISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEnKiwzQjIsMTQsKi0xN0U5MCkpKEMzMS5DMjZBQzI5NEUnMF0hKSkpJygnKCgoMEUnJyooMS04LC4xLEE1LEIsNEMzMEQwNjlCRSwpAUVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "renacerHunter9.rrf",
+      "monstruo": "Drainliar",
+      "skill": "Double Strafe",
+      "numGolpes": 4,
+      "golpes": [
+        1116,
+        1214
+      ],
+      "url": "https://www.xatiyaro.net/sim/#Wy4oMy00NCw2MywqLDMtLjgtLi4qKjcwQjEoNEREMDgoNDA4KSlCMjgwNEIoNyw1OTIuKEMxNy1DQicyMzc0QTMzN0EsMjUyLTQ0MjJBLDI0MC0oLTI2NzcsKDI2NUInM0UxKiohMSopLiEhISEhISEhKSgyLCEqMTA5LCEpJzQqJzIxMywhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEnKiwzQTIsMTQsKi0xN0U5MCkpKEMzMS5DMjZCQzI5NEUnMF0hKSkpJygnKCgoMEUnJyooMS04LC4xLEEsNEI1LEMzMEQwNjlBRSwpAUVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "renacerHunter8.rrf",
+      "monstruo": "Ant Egg",
+      "skill": "Double Strafe",
+      "numGolpes": 15,
+      "golpes": [
+        1480,
+        1491,
+        1503,
+        1517,
+        1521,
+        1530,
+        1550,
+        1555,
+        1563,
+        1571,
+        1575,
+        1580,
+        1587,
+        1593
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WzEtMzgsNDEsNTlDQTIpLDg1KSlDLjczMiw1LDQwMzBCMCw2KTQyKjI0My0yNjhBMDUqMjc5KjMxMSozMTcqMzI2LTMyNiEpLi4wISEpLigoMScnJycnIUIoKDIhQjExMDknLDQuKDE0JycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ0IxKUE3KTJDOCk0Kig5MDAhLTMwMzExQTAyNjVBMDI5NCFdQigoMCchISEoMC0pLDEqLCgtLDBDMClBLDNCISpDLC4BQ0JBLi0qKSgnIV8=",
+      "exacto": true
+    },
+    {
+      "replay": "renacerHunter9.rrf",
+      "monstruo": "Gargoyle",
+      "skill": "Double Strafe",
+      "numGolpes": 4,
+      "golpes": [
+        5148,
+        5349
+      ],
+      "url": "https://www.xatiyaro.net/sim/#Wy0oMy40QTZCKiwzQy04Li0tKio3M0JDNDAzKUUoNiwyODA0Qyg3LDU5Mi0oRDE3LkRDJzIzN0E0MzM3LEEyNTIuNDQyQkEyNDAuKC4yNjc3LCgyNjVDJzMsKTEqKiExKiktISEhISEhISEpKEIhKjEwOSwhRTQqJzZCISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhJyosMyw0QjFBKi4xNywpOTApKShEMzEtRDI2Q0QyOUFFMF0hKSlFKCcoKCgwLEUnKigxLTEsLjgsQTQsQjIsQzUsRDMwRSknAUVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "replay": "renacerHunter9.rrf",
+      "monstruo": "Gargoyle",
+      "skill": "Double Strafe",
+      "numGolpes": 4,
+      "golpes": [
+        5133,
+        5442
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WzEpMzguNyw2NSkyLjYqLDg4KiopMUQ3MzIsNS4wQi0wLDZBODA0NSk3LDU5MjEpQjE3OCxCNSwoMjM3NC4zMzcuQTUyOC40MjIuQTQwOCk4QTY3NykyNjU1LCgzLEMxREQwISEqREMxJycnJychLUMyIS0xMTA5ISo3NzQ0LUM0RCg2MicnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyctMSwzLjgqNSpBNUEzLEM5MDAhKUIzMTEsQjI2NSxCMjk0IV0tQzAnISEhKDApKSwwLCosMS0hLCguLDRBLDJCMzBDKChEMCoBRENCQS4tKikoJyFf",
+      "exacto": true
+    }
+  ]
+}

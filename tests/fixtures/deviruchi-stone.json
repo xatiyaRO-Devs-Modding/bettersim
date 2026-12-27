@@ -1,0 +1,50 @@
+{
+  "replay": "beast2.rrf",
+  "casos": [
+    {
+      "nombre": "Bono del Deviruchi ya puesto al empezar a grabar",
+      "segundo": 8.8,
+      "monstruo": "Cornus",
+      "golpe": 39392,
+      "bono": true,
+      "stone": false,
+      "url": "https://www.xatiyaro.net/sim/#W0dGNSk5RzhDKio5OSwqR0YxNzBERi0tLS0hMUUxODcyOCxIRTI5NTRDSDI4MDJEMzBEKDE1MDYqNDMzRUUyMDcwKTQ1ODgsRTI0OUQ0MDlFNy4uLCgoKEZGKkZERipCMScnJycnQigqQjIsIUkxMTA5LCExNzc0Q0IoMzkqRzUyOSwnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnSSoxRTVDMkMxNiwzQzM5LCgoOTAhRzMwMzEqMzAyMikzMDI5NkEzQTMsNDgzQzU1NTA1QTIsNDg5RDQ4OTRdQigpJyEhSSkpKTAsKjEsLTQwOEQuLDI4NTIpNDA2NEEsNTU2NEJJKEM0LEQ1LEU3LEYxKUcqKUg0NDEqSSEoAUlIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "nombre": "Vespa petrificada",
+      "segundo": 199.59,
+      "monstruo": "Luciola Vespa",
+      "golpe": 20530,
+      "bono": false,
+      "stone": true,
+      "url": "https://www.xatiyaro.net/sim/#W0lENSk5MiwpODQsKio5OSwqSUQxNzMyLDVCMDMhNiwxODcyOEo3Qzk1NDRKMjgwMjUsRzUsJzE1MDYqNDMzNyw3QzA3MCk0NTg4LDdDNDk1QjA5Nyw3Li4sRUREKkQ1LEQqITEoKCgoKC0tKiEyRikxMTA5RkUzOSpJNTI2RiooKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCcpKjE3SEM0LDE2QzgsMzMsLTkwRSlJRzMxKkcyMilHMjk2QTNBM0gzNCw1NTUwNUEySDk1SDk0XSEtRSknKSkoISEpMCwqMSxFJy5DODUyKTQwNjRBLDU1NjRCLDRDLDJEMSlFLSdGLCEtRzMwSEI4SSopSkI0MSoBSklIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "nombre": "Vespa petrificada",
+      "segundo": 438.25,
+      "monstruo": "Luciola Vespa",
+      "golpe": 20291,
+      "bono": false,
+      "stone": true,
+      "url": "https://www.xatiyaro.net/sim/#W0lENSk5MiwpODQsKio5OSwqSUQxNzMyLDVCMDMhNiwxODcyOEo3Qzk1NDRKMjgwMjUsRzUsJzE1MDYqNDMzNyw3QzA3MCk0NTg4LDdDNDk1QjA5Nyw3Li4sRUREKkQ1LEQqITEoKCgoKC0tKiEyRikxMTA5RkUzOSpJNTI2RiooKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCcpKjE3SEM0LDE2QzgsMzMsLTkwRSlJRzMxKkcyMilHMjk2QTNBM0gzNCw1NTUwNUEySDk1SDk0XSEtRSknKSkoISEpMCwqMSxFJy5DODUyKTQwNjRBLDU1NjRCLDRDLDJEMSlFLSdGLCEtRzMwSEI4SSopSkI0MSoBSklIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "nombre": "Sin bono ni Pinguicula's Fruit Jam",
+      "segundo": 495.63,
+      "monstruo": "Luciola Vespa",
+      "golpe": 27694,
+      "bono": false,
+      "stone": false,
+      "url": "https://www.xatiyaro.net/sim/#WypDJzUnOTIsJzg0LCoqOTksKipDQzczMiw1QTAzISc2LDE4NzI4RzdCOTU0NEcyODAyNSxENSwnQzUwNio0MzM3LDdCMDcwJzQ1ODgsN0I0OTVBMDk3LDctLSxIMUNGMSc1LDFGIUMoKCgoKCghMiwhSDExMDksKCczOSoqJzUyNiwoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpKjE3RUI0LDE2QjgsMzMsKSc5MEhGJ0QzMSpEMjInRDI5Ni4zLjNFMzQsNTU1MDUuMkU5NUU5NF0hSCknJzAsKCEhKScnRjEsLUI4NTInNDA2NC4sNTU2NEEsNEIsMkMnMUQzMEVBOEYnKkdBNDEqSCkpAUhHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "nombre": "Bono del Deviruchi con comida de STR y DEX",
+      "segundo": 546.39,
+      "monstruo": "Luciola Vespa",
+      "golpe": 37914,
+      "bono": true,
+      "stone": false,
+      "url": "https://www.xatiyaro.net/sim/#W0hDNSk5MiwpOEIqKjk5LCpIQzE3MzIsLjQwMyE2LDE4NzI4LElFMjk1NEJJMjgwMi5HLicxNTA2KjQzM0VFMjA3MCk0NTg4LEUyNDkuNDA5RTdBQUonQ0MqQy5DKiFDLigoKCgtLS5GLksqITIsSykxMTA5SkYxNzc0QiEnMzkqSDUyNiwoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEstKjFFNUIyQjE2LDNCMzlKOTAtRkhHMzEqRzIyKUcyOTYsRDMsRDMsNDgzQjU1NTAuRDIsNDg5LjQ4OTRdSy1GRikoISEpMCwqMUonJy41LEEsMjg1Mik0MDY0QjQsQzEpRDU1NjRFNyxGJylHMzBIKilJNDQxKkosLUshLQFLSklIR0ZFRENCQS4tKikoJyFf"
+    }
+  ]
+}

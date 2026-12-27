@@ -153,5 +153,104 @@
       },
       "url": "https://www.xatiyaro.net/sim/#WzEtMjQsNyk5OS0xLi41LDEtMSkxNzQhJzE0MkEyNDMtMjY4LDMwNUEyNzlBMzExQTMxN0EzMjYtMzI2LCopMSkxJzEpNSw2LDEoKCgoKCgoISkyNzIsNS0xNCwoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKicwXSEqKicpKSghISkwLConJyctLCkuLDk5LDJBLCcBQS4tKikoJyFf"
     }
-  ]
+  ],
+  "atkPorcentaje": {
+    "replay": "Dewata.rrf",
+    "arma": "Composite Bow +10",
+    "flecha": "Silver Arrow",
+    "skill": "272",
+    "nivel": "5",
+    "casos": [
+      {
+        "monstruo": "Comodo",
+        "normal": {
+          "n": 103,
+          "min": 5460,
+          "max": 6018
+        },
+        "formula": {
+          "min": 5402,
+          "max": 6078
+        },
+        "critico": {
+          "n": 44,
+          "min": 11051,
+          "max": 11232
+        },
+        "url": "https://www.xatiyaro.net/sim/#WzFCMjQsNyc5OUIySkpBNSwqKjcwNUNJRDIuREkwOTIuRDIsKSkqQzg3MjhCRUYyODEuMTJFRjE5J0Y1Qio1RDEuMTE0LDdBMDcwSTM3Myw5QTQ5NS4wOUU3LS0sKSkxKioqJzVDKiohMSopKiwoKCgoKCgoKCknMjcyLDVCNjFFKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKTFBNiw2NkE5Q0U1M0E4LCEpRjI4NSxGMjQyQkgsSEc0RzRCNDgzM0czXSEpKSknJzAsKCEhKScnJyonMS1BODUySUQ0Liw0QSwyQiwnQywxRDA2RTcsRjMwRy44M0g1NTY0M0knNEosOTlDAUpJSEdGRURDQkEuLSopKCchXw=="
+      },
+      {
+        "monstruo": "Ancient Worm",
+        "normal": {
+          "n": 12,
+          "min": 3384,
+          "max": 3659
+        },
+        "formula": {
+          "min": 3333,
+          "max": 3666
+        },
+        "critico": {
+          "n": 13,
+          "min": 6217,
+          "max": 6312
+        },
+        "url": "https://www.xatiyaro.net/sim/#WzFCMjQsNyc5OUIySkpBNSwqKjcwNUNJRDIuREkwOTIuRDIsKSkqQzg3MjhCSEUyODEuMTJIRTE5J0U1Qio1RDEuMTE0LDdBMDcwSTM3Myw5QTQ5NS4wOUg3LS0sKSkxKioqJzVDKiohMSopKiwoKCgoKCgoKCknMjcyLDVCNDMsKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKTFBNiw2NkE5Q0g1M0E4LCEpRTI4NSxFMjQyQkcsR0Y0RjRCNDgzM0YzXSEpKSknJzAsKCEhKScnJyonMS1BODUySUQ0Liw0QSwyQiwnQywxRDA2RTMwRi44M0c1NTY0M0g3LEknNEosOTlDAUpJSEdGRURDQkEuLSopKCchXw=="
+      },
+      {
+        "monstruo": "Argiope",
+        "normal": {
+          "n": 6,
+          "min": 3832,
+          "max": 3939
+        },
+        "formula": {
+          "min": 3640,
+          "max": 3991
+        },
+        "critico": {
+          "n": 6,
+          "min": 6217,
+          "max": 6312
+        },
+        "url": "https://www.xatiyaro.net/sim/#WzFFMjQsNyc5OUUyLDlGLDlGQS4qKjcwLjFKQzJCQ0owOTJCQzIsKSkqLDE4NzI4RUlEMjgxQjEySUQxOSdELicqNUMxQjExNCw3QTA3MEozNzMsOUE0OS40MDlJNy0tLCkpMSoqKicuMSoqITEqKSosKCgoKCgoKCgpJzI3MiwuKi4oKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpMUE2LDY2QUZJNTNBOCwhKUQyOC5EMjQyRUgsSEc0RzRFNDgzM0czXSEpKSknJzAsKCEhKScnJyonMS1BODUySkM0LjUsQSwyQiw0QzA2RDMwRSwnRjksMUdCODNINTU2NDNJNyxKJzQBSklIR0ZFRENCQS4tKikoJyFf"
+      },
+      {
+        "monstruo": "Gullinbursti",
+        "normal": {
+          "n": 2,
+          "min": 4134,
+          "max": 4234
+        },
+        "formula": {
+          "min": 3942,
+          "max": 4344
+        },
+        "critico": {
+          "n": 3,
+          "min": 5329,
+          "max": 5410
+        },
+        "url": "https://www.xatiyaro.net/sim/#WzFCMjQsNyc5OUIySkpBNSwqKjcwNUNJRDIuREkwOTIuRDIsKSkqQzg3MjhCRUYyODEuMTJFRjE5J0Y1Qio1RDEuMTE0LDdBMDcwSTM3Myw5QTQ5NS4wOUU3LS0sKSkxKioqJzVDKiohMSopKiwoKCgoKCgoKCknMjcyLDVCOUUoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpMUE2LDY2QTlDRTUzQTgsISlGMjg1LEYyNDJCSCxIRzRHNEI0ODMzRzNdISkpKScnMCwoISEpJycnKicxLUE4NTJJRDQuLDRBLDJCLCdDLDFEMDZFNyxGMzBHLjgzSDU1NjQzSSc0Siw5OUMBSklIR0ZFRENCQS4tKikoJyFf"
+      },
+      {
+        "monstruo": "Savage",
+        "normal": {
+          "n": 1,
+          "min": 4123,
+          "max": 4123
+        },
+        "formula": {
+          "min": 3958,
+          "max": 4353
+        },
+        "critico": {
+          "n": 3,
+          "min": 5329,
+          "max": 5410
+        },
+        "url": "https://www.xatiyaro.net/sim/#WzFDMjQsNyc5OUMySkpBNSwqKjcwNUJJRDIuREkwOTIuRDIsKSkqQjg3MjhDRUYyODEuMTJFRjE5J0Y1Qyo1RDEuMTE0LDdBMDcwSTM3Myw5QTQ5NS4wOUU3LS0sKSkxKioqJzVCKiohMSopKiwoKCgoKCgoKCknMjcyLDUsKjJFKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKTFBNiw2NkE5QkU1M0E4LCEpRjI4NSxGMjQyQ0gsSEc0RzRDNDgzM0czXSEpKSknJzAsKCEhKScnJyonMS1BODUySUQ0Liw0QSwyQiwxQywnRDA2RTcsRjMwRy44M0g1NTY0M0knNEosOTlCAUpJSEdGRURDQkEuLSopKCchXw=="
+      }
+    ]
+  }
 }

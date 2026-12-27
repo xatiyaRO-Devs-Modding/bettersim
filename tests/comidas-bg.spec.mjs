@@ -113,6 +113,7 @@ test("Military Abrasive, Coating y Ration A aplican CRIT, PD y MAX HP", async ({
         const coating = document.getElementById("XRO_MilitaryCoating");
         const racion = document.getElementById("XRO_MilitaryRationA");
         const candy = document.getElementById("XRO_WitchsCandy");
+        const agimat = document.getElementById("XRO_AgimatDemon");
         const lucky = document.querySelector("[name=A7_Skill37]");
         const mega = document.querySelector("[name=A7_Skill42]");
         const tyr = document.querySelector("[name=A7_Skill46]");
@@ -140,7 +141,8 @@ test("Military Abrasive, Coating y Ration A aplican CRIT, PD y MAX HP", async ({
           abrasivo.closest("td")?.id === "EN741" &&
           coating.closest("td")?.id === "EN747" &&
           racion.closest("td")?.id === "EN748" &&
-          candy.closest("td")?.id === "EN749" &&
+          candy.closest("td")?.id === "EN750" &&
+          agimat.closest("td")?.id === "EN749" &&
           mismaFila(mega, "EN741") &&
           mismaFila(tyr, "EN747") &&
           mismaFila(ginger, "EN748") &&

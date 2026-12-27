@@ -1,0 +1,57 @@
+{
+  "replay": "cornus1.rrf",
+  "casos": [
+    {
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe",
+      "golpes": [
+        5933
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WypDJzUnOSk3QioqOTksKipDQzczMiw1LjAzRjYsMTg3SElCMjk1NDRJSDAyNSxHNSwpMTUwNio0MzNCQjIwNzAnNDQyMixCMjQ5NS4wOUI3LS0sKSkpMUNFMSc1LDFFIUNDKCgoKCgoIUVGMiwoKCk0Qyk1MjYsKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKClFMTRELDIzLDE2LEgsMkJGKUczMSpHMjInRzI5NkEzQTNEMzREMzRBMkQ5NUQ5NF1GKSkpKTAsKCFGJ0UxLC0sSDUyJzQwNjQuLDRBLDU1NjRCNyxDJzFELjhFJypGISlHMzBIMjhJLjQxKgFJSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "monstruo": "Luciola Vespa",
+      "skill": "Beast Strafing",
+      "golpes": [
+        26499
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WyonQzUnOSk3QioqOTksKionQzE3MzIsNS4wM0U2LDE4N0dIQjI5NTQ0SEcwMjUsRjUsKTE1MDYqNDMzQkIyMDcwJzQ0MjIsQjI0OTUuMDlCNy0tLCkpKUNDKkM1LEMqISdDMSgoKCgoKCEnKkUyLCgoKTM5KionNTI2LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpJyoxNEQsMjMsMTYsRywyQkUpRjMxKkYyMidGMjk2QTNBM0QzNEQzNEEyRDk1RDk0XUUpKSkpMCwoIUUnJyoxLC0sRzUyJzQwNjQuLDRBLDU1NjRCNyxDMSdELjhFISlGMzBHMjhILjQxKgFIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "monstruo": "Cornus",
+      "skill": "Double Strafe",
+      "golpes": [
+        6795,
+        6641,
+        6541,
+        6801
+      ],
+      "url": "https://www.xatiyaro.net/sim/#Wy1BJzUnOSk3Qy0tOTksLS1BQTcwRDEnKioqKikpKUFDMTg3R0ZDMjk1NDRGRzAyRDMwRCkxNTA2LTQzM0NDMjA3MCc0NTg4LEMyNDlENDA5QzcuLkUpKTFBJy0xJ0QxQSEsQUEwKCgoKCgoISwxIUUyKChFNEEpNTI5KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEUnLTFDNDgsMjMsMTYsRywyNyFFKTMwMzEtMzAyMiczMDI5NkIzQjMsNDgzNCw1NTUwNUIyLDQ4OUQ0ODk0XSFFKSkpMCcwLCghISknJyo0MDhELTEsLixHNTInNDA2NEEnMUIsNTU2NEM3LEQ1LEUsKUYsNDQxLUcyOAFHRkVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "monstruo": "Cornus",
+      "skill": "Beast Strafing",
+      "golpes": [
+        29695,
+        30406
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WypDJzUnOSk3QioqOTksKipDQzcwRDEnLS0tLSkpKUNCMTg3SEdCMjk1NDRHSDAyRDMwRCkxNTA2KjQzM0JCMjA3MCc0NTg4LEIyNDlENDA5QjcuLkUpKTFDRidEMUMhLENDMCgoKCgoKCEsMSFFMigoRTM5KionNTI5KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKEVGQjQ4LDIzLDE2LEgsMjchRSkzMDMxKjMwMjInMzAyOTZBM0EzLDQ4MzQsNTU1MDVBMiw0ODlENDg5NF0hRSkpKTAnMCwoISEpJ0YsLTQwOEQuLEg1Mic0MDY0QSw1NTY0QjcsQycxRDUsRSwpRicqMUcsNDQxKkgyOAFIR0ZFRENCQS4tKikoJyFf"
+    },
+    {
+      "monstruo": "Luciola Vespa",
+      "skill": "Double Strafe",
+      "golpes": [
+        5982
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WypDJzUnOSk3QSoqOTksKipDQzczMiw1QjAzRTYsMTg3R0hBMjk1NDRIRzAyNSxGNSwpMTUwNio0MzNBQTIwNzAnNDU4OCxBMjQ5NUIwOUE3LS0sKSkpMUNEMSc1LDFEIUNDKCgoKCgoIURFMiwoKCk0Qyk1MjYsKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKClEMUE0OCwyMywxNixHLDJBRSlGMzEqRjIyJ0YyOTYuMy4zQjgzNCw1NTUwNS4yQjg5NUI4OTRdRSkpKSkwLCghRSdEMSwtLEc1Mic0MDY0Liw1NTY0QTcsQiw0QycxRCcqRSEpRjMwRzI4SEI0MSoBSEdGRURDQkEuLSopKCchXw=="
+    },
+    {
+      "monstruo": "Luciola Vespa",
+      "skill": "Beast Strafing",
+      "golpes": [
+        26690
+      ],
+      "url": "https://www.xatiyaro.net/sim/#WyonQzUnOSk3QSoqOTksKionQzE3MzIsNUIwM0Q2LDE4N0ZHQTI5NTQ0R0YwMjUsRTUsKTE1MDYqNDMzQUEyMDcwJzQ1ODgsQTI0OTVCMDlBNy0tLCkpKUNDKkM1LEMqISdDMSgoKCgoKCEnKkQyLCgoKTM5KionNTI2LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpJyoxQTQ4LDIzLDE2LEYsMkFEKUUzMSpFMjInRTI5Ni4zLjNCODM0LDU1NTA1LjJCODk1Qjg5NF1EKSkpKTAsKCFEJycqMSwtLEY1Mic0MDY0Liw1NTY0QTcsQiw0QzEnRCEpRTMwRjI4R0I0MSoBR0ZFRENCQS4tKikoJyFf"
+    }
+  ]
+}
