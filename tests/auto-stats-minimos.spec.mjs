@@ -78,6 +78,11 @@ test("va debajo de Manual Edits on Enemy, cerrada y sin nada activo", async ({
 
 test("daño y ASPD mínimos, y lo que sobra a INT", async ({ page }) => {
   await abrirSeccion(page, EXOR);
+  // Con Berserk Potion: el EDP de esta build no da ASPD.
+  await page.evaluate(() => {
+    window.n_A_Buf7[35] = 3;
+    window.calc();
+  });
   const despues = await autoajustar(page, "INT", {
     "Minimum Damage": "200k",
     ASPD: "178",

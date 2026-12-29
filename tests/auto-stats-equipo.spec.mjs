@@ -157,6 +157,11 @@ test("con mínimos, el equipo libera puntos para INT y el daño aguanta al recar
   page,
 }) => {
   await abrirSeccion(page, EXOR);
+  // Con Berserk Potion: el EDP de esta build no da ASPD.
+  await page.evaluate(() => {
+    window.n_A_Buf7[35] = 3;
+    window.calc();
+  });
   await apuntar(page, [
     "Garment",
     "Aegir's Mantle [1]",

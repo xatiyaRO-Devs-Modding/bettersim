@@ -2,7 +2,7 @@
 // @name         XatiyaRO - BetterSim
 // @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
-// @version      0.7.0
+// @version      0.7.1
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
@@ -209,12 +209,8 @@
 //     comida está a 0, se elige ese +N. El endow no va aquí: lo escribe el
 //     analizador en el elemento del arma. Si el id de un monstruo de Exor
 //     no tiene ese nombre, se selecciona el que sí lo tiene.
-// 43. Enchant Deadly Poison (skill 266 del sim) aplica el +20% de ASPD de la
-//     Berserk Potion aunque el desplegable de poción esté vacío. El nivel
-//     se escribe dentro de StAllCalc, así que el primer cálculo deja la
-//     skill lista y un segundo, con A_SpeedPOT a 3, aplica el bono. El
-//     desplegable vuelve a quedar como estaba. Si ya está en Berserk, no
-//     se suma otra vez.
+// 43. Retirado en el punto 112: Enchant Deadly Poison sumaba el +20% de ASPD
+//     de la Berserk Potion.
 // 44. Katar: el ASPD mostrado es el del cliente. floor(valor + 0,1), así
 //     179,9 a 180,8 se ve como 180. El retraso entre golpes usa ese entero.
 // 45. Exor F2 Mago: VIT 10. El 150 inflaba la DEF de VIT y no es el stat
@@ -497,6 +493,13 @@
 //     muestra la pieza puesta hasta que se elige uno.
 // 110. Si la conexión corta un archivo del sim, la calculadora se quedaba vacía
 //     y sin regiones. Se recarga hasta tres veces y, si sigue igual, se avisa.
+// 111. "Auto adjust stats" se quedaba corto con Estun + Esma, Estin + Esma y
+//     las skills con cast y bono de mascota promediado: tomaba toda la espera
+//     por animación, como si dependiera solo del ASPD, y no veía el cast que
+//     quita la DEX.
+// 112. Versión 0.7.1. Enchant Deadly Poison ya no cuenta como Berserk Potion
+//     (quita el punto 43): no da ASPD. La poción solo suma si se elige en su
+//     desplegable. El ASPD de katar del punto 44 sigue igual.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
@@ -504,7 +507,7 @@
   "use strict";
 
   // Cambiar junto con @version.
-  const VERSION_DEL_SCRIPT = "0.7.0";
+  const VERSION_DEL_SCRIPT = "0.7.1";
 
   // El sim aplica el hash en URLIN, antes de que existan los slots nuevos.
   // La barra no se toca: se guarda una copia y se aplaza esa llamada.
@@ -10064,9 +10067,12 @@
         window.wCast + Math.max(delay, duracion),
         Math.max(forzado, minimo),
       ];
-      return Math.abs(Math.max(...tiempos) - espera) > 1e-6
-        ? { dano, tiempos: [espera, 0, 0] }
-        : { dano, tiempos };
+      if (Math.abs(Math.max(...tiempos) - espera) <= 1e-6) {
+        return { dano, tiempos };
+      }
+      // 111. Un combo o un bono promediado juntan varias esperas. Con cast no
+      // dependen solo del ASPD: cuenta lo que cambia con cada stat.
+      return { dano, tiempos: window.wCast > 0 ? [0, espera, 0] : [espera, 0, 0] };
     }
 
     // 96. Traduce el objetivo y los mínimos a una sola nota: primero cuenta lo
@@ -14470,9 +14476,9 @@
   arrancarInterfaz();
   addMonsters();
 
-  function fixAspdEdpYKatar() {
+  function fixAspdKatar() {
     if (typeof window.StAllCalc !== "function" || typeof window.Etc === "undefined") {
-      window.setTimeout(fixAspdEdpYKatar, 50);
+      window.setTimeout(fixAspdKatar, 50);
       return;
     }
     if (window.__xatiyaAspdKatar) {
@@ -14482,9 +14488,6 @@
     patchRuneStrawberryCake();
 
     const KATAR = 11;
-    const POCION_BERSERK = 3;
-    let aplicando = false;
-    let formulario;
     const previo = window.StAllCalc;
 
     function aspdDelCliente(valor) {
@@ -14513,48 +14516,7 @@
     }
 
     window.StAllCalc = function (...args) {
-      if (aplicando) {
-        return previo.apply(this, args);
-      }
-
-      aplicando = true;
-      let resultado;
-      try {
-        resultado = previo.apply(this, args);
-      } finally {
-        aplicando = false;
-      }
-
-      const edp =
-        Number(window.SRV) >= 50 ? 0 : Number(window.SkillSearch(266)) || 0;
-      // document.calcForm es lento y aquí se pide en cada cálculo.
-      formulario ??= document.calcForm;
-      const pocion = formulario && formulario.A_SpeedPOT;
-      const actual = pocion
-        ? Number(pocion.value) || 0
-        : Number(window.n_A_Buf7 && window.n_A_Buf7[35]) || 0;
-      if (edp > 0 && actual !== POCION_BERSERK) {
-        const guardada = pocion ? pocion.value : String(actual);
-        if (pocion) {
-          pocion.value = String(POCION_BERSERK);
-        }
-        if (window.n_A_Buf7) {
-          window.n_A_Buf7[35] = POCION_BERSERK;
-        }
-        aplicando = true;
-        try {
-          resultado = previo.apply(this, args);
-        } finally {
-          aplicando = false;
-          if (pocion) {
-            pocion.value = guardada;
-          }
-          if (window.n_A_Buf7) {
-            window.n_A_Buf7[35] = Number(guardada) || 0;
-          }
-        }
-      }
-
+      const resultado = previo.apply(this, args);
       mostrarAspdDeKatar();
       return resultado;
     };
@@ -14564,5 +14526,5 @@
     }
   }
 
-  fixAspdEdpYKatar();
+  fixAspdKatar();
 })();
