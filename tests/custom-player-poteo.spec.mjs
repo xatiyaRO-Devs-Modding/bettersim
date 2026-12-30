@@ -124,7 +124,16 @@ test.describe("Poteo", () => {
     await expect(lanza).toContainText("1,306~1,628 HP");
     // Cast 1 - 99/150 = 0,34 s más 1 s de delay, entre dos.
     await expect(lanza).toContainText("1.49");
-    await escribir(lanza.locator("[data-campo=vit]"), 100);
+    // La VIT es siempre la del personaje: aquí, 100 en total.
+    await expect(
+      page.locator("#XRO_Poteo").locator("[data-campo=vit], [data-campo=int]"),
+    ).toHaveCount(0);
+    await page.evaluate(() => {
+      const { A_VIT } = document.forms.calcForm;
+      A_VIT.value = String(100 - (window.n_A_VIT - window.n_A_BaseVIT));
+      A_VIT.dispatchEvent(new Event("change", { bubbles: true }));
+      window.calc();
+    });
     await expect(lanza).toContainText("2,925~3,645 HP");
     // Con Bragi al 100 % manda la animación: ASPD 150 son 0,5 s.
     await escribir(lanza.locator("[data-campo=retardo]"), 100);

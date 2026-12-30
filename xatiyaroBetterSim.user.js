@@ -12009,7 +12009,6 @@
         { id: 545, nombre: "Condensed Red Potion", hp: [45, 65], rango: true },
         { id: 546, nombre: "Condensed Yellow Potion", hp: [175, 235], rango: true },
         { id: 547, nombre: "Condensed White Potion", hp: [325, 405], rango: true },
-        { id: 11514, nombre: "Enriched White Slim Potion", hp: [335, 415] },
         { id: 598, nombre: "Light Red Potion", hp: [45, 65] },
         { id: 599, nombre: "Light Orange Potion", hp: [105, 145] },
         { id: 11500, nombre: "Light Yellow Potion", hp: [175, 235] },
@@ -12166,8 +12165,6 @@
   // cuenta: la skill la usa con potion_flag = 1.
   function curaDePitcher(tipo, ajustes, pj) {
     const heridas = (valor) => valor - parteDe(valor, 20 * pj.heridas);
-    const vit = ajustes.vit === "" ? pj.vit : ajustes.vit;
-    const int = ajustes.int === "" ? pj.int : ajustes.int;
     if (tipo === "slim") {
       const lanza =
         100 +
@@ -12178,7 +12175,7 @@
       const recibe = 100 + 10 * pj.recuperaHp + pj.curas;
       return {
         hp: tirada(CONSUMIBLE_POR_ID.get(pocionDeSlim(ajustes.lv)).hp, (base) =>
-          heridas(parteDe(parteDe(parteDe(base, lanza), 100 + 2 * vit), recibe)),
+          heridas(parteDe(parteDe(parteDe(base, lanza), 100 + 2 * pj.vit), recibe)),
         ),
         sp: tirada(undefined, () => 0),
       };
@@ -12194,8 +12191,8 @@
       return heridas(cura);
     };
     return {
-      hp: tirada(objeto.hp, objeto.hp ? curar(vit, pj.recuperaHp) : () => 0),
-      sp: tirada(objeto.sp, objeto.sp ? curar(int, pj.recuperaSp) : () => 0),
+      hp: tirada(objeto.hp, objeto.hp ? curar(pj.vit, pj.recuperaHp) : () => 0),
+      sp: tirada(objeto.sp, objeto.sp ? curar(pj.int, pj.recuperaSp) : () => 0),
     };
   }
 
@@ -12299,8 +12296,6 @@
       aspd: 150,
       retardo: 0,
       poder: 0,
-      vit: "",
-      int: "",
     },
     slim: {
       cuantos: 0,
@@ -12311,13 +12306,10 @@
       aspd: 150,
       retardo: 0,
       poder: 0,
-      vit: "",
-      int: "",
     },
   });
 
-  // En la build va como lista de números; vacío es -1.
-  const numeroGuardado = (valor) => (valor === "" ? -1 : Number(valor));
+  // En la build va como lista de números.
   function guardarPoteo(ajustes) {
     const suelto = ({ objetos, pp, slim, cada, ...resto }) => [
       Math.round(cada * 1000),
@@ -12329,8 +12321,8 @@
     return [
       suelto(ajustes),
       ajustes.objetos.map(({ id, rango, hp, sp }) => [id, rango, hp, sp]),
-      Object.values(ajustes.pp).map(numeroGuardado),
-      Object.values(ajustes.slim).map(numeroGuardado),
+      Object.values(ajustes.pp).map(Number),
+      Object.values(ajustes.slim).map(Number),
     ];
   }
 
@@ -12342,12 +12334,12 @@
     const [suelto, objetos, pp, slim] = guardado.map((parte) =>
       Array.isArray(parte) ? parte : [],
     );
+    // Puede traer dos números de más al final: la VIT y la INT de antes.
     const poner = (destino, claves, valores) => {
       claves.forEach((clave, i) => {
         const valor = Number(valores?.[i]);
-        if (Number.isFinite(valor) && valores.length === claves.length) {
-          destino[clave] =
-            valor === -1 && (clave === "vit" || clave === "int") ? "" : valor;
+        if (Number.isFinite(valor) && valores.length >= claves.length) {
+          destino[clave] = valor;
         }
       });
     };
@@ -12497,17 +12489,14 @@
     cabecera.addEventListener("click", () => plegar(!fila.hidden));
     plegar(!abierto);
 
-    // Un número: fuera de los límites vuelve al más cercano; vacío, si se
-    // puede, es automático.
+    // Un número: fuera de los límites vuelve al más cercano.
     function campoNumero(datos, clave, texto, [minimo, maximo, paso = 1], extra) {
-      const vacio = datos[clave] === "";
       const entrada = crear("input", {
         type: "number",
         min: minimo,
         max: maximo,
         step: paso,
         value: datos[clave],
-        placeholder: vacio || extra?.auto ? "auto" : "",
         title: extra?.nota ?? "",
       });
       entrada.dataset.campo = clave;
@@ -12515,13 +12504,13 @@
         const valor = parseFloat(entrada.value);
         if (Number.isFinite(valor)) {
           datos[clave] = Math.min(maximo, Math.max(minimo, valor));
-        } else if (extra?.auto) {
-          datos[clave] = "";
         }
         entrada.value = datos[clave];
         alCambiar();
       });
-      return crear("label", { title: extra?.nota ?? "" }, `${texto} `, entrada);
+      return texto
+        ? crear("label", { title: extra?.nota ?? "" }, `${texto} `, entrada)
+        : entrada;
     }
 
     function campoLista(datos, clave, texto, opciones, nota = "") {
@@ -12608,7 +12597,65 @@
       );
     }
 
-    function filaDeSkill(tipo, nombre, campos) {
+    // Una columna por dato: título, clave, límites (o lista) y nota.
+    const COLUMNAS_DE_SKILL = [
+      ["How many", "cuantos", [0, 50]],
+      ["Skill Lv", "lv"],
+      ["Potion Pitcher Lv", "pp", [0, 5]],
+      ["Learning Potion Lv", "pociones", [0, 10]],
+      [
+        "ASPD",
+        "aspd",
+        [100, 190, 0.1],
+        "The pitcher's. The skill delay cannot be shorter than one attack.",
+      ],
+      [
+        "DEX",
+        "dex",
+        [1, 999],
+        "The pitcher's. Reduces the 1 s cast; instant at 150.",
+      ],
+      [
+        "Alchemist Spirit base Lv",
+        "espiritu",
+        [0, 99],
+        "The pitcher's base level if linked: +1% each. 0: not linked.",
+      ],
+      [
+        "Delay reduction %",
+        "retardo",
+        [0, 100],
+        "A Poem of Bragi and equipment of the pitcher.",
+      ],
+      ["Heal bonus %", "poder", [0, 500], "From the pitcher's equipment."],
+    ];
+
+    function campoDeSkill(tipo, [titulo, clave, limites, nota]) {
+      const datos = ajustes[tipo];
+      if (!(clave in datos)) {
+        return "—";
+      }
+      let campo;
+      if (clave !== "lv") {
+        campo = campoNumero(datos, clave, "", limites, { nota });
+      } else if (tipo === "slim") {
+        campo = campoNumero(datos, clave, "", [1, 10], {
+          nota: "Lv 1-5 throws red, 6-9 yellow and 10 white slim potions.",
+        });
+      } else {
+        campo = campoLista(datos, clave, "", [
+          [1, "1 (Red)"],
+          [2, "2 (Orange)"],
+          [3, "3 (Yellow)"],
+          [4, "4 (White)"],
+          [5, "5 (Blue, SP)"],
+        ]);
+      }
+      campo.ariaLabel = titulo;
+      return campo;
+    }
+
+    function filaDeSkill(tipo, nombre) {
       const cura = crear("td", { className: "xro-cura" });
       const ritmo = crear("td", { className: "xro-cura" });
       salidas.skills[tipo] = { cura, ritmo };
@@ -12616,76 +12663,40 @@
         "tr",
         {},
         crear("td", {}, crear("b", {}, nombre)),
-        crear("td", { className: "xro-campos" }, ...campos),
+        ...COLUMNAS_DE_SKILL.map((columna) =>
+          crear("td", {}, campoDeSkill(tipo, columna)),
+        ),
         cura,
         ritmo,
-        crear("td"),
       );
       linea.dataset.skill = tipo;
       return linea;
     }
 
-    function camposDeSkill(tipo) {
-      const datos = ajustes[tipo];
-      const slim = tipo === "slim";
-      return [
-        campoNumero(datos, "cuantos", "How many", [0, 50]),
-        slim
-          ? campoNumero(datos, "lv", "Skill Lv", [1, 10], {
-              nota: "Lv 1-5 throws red, 6-9 yellow and 10 white slim potions.",
-            })
-          : campoLista(datos, "lv", "Skill Lv", [
-              [1, "1 (Red)"],
-              [2, "2 (Orange)"],
-              [3, "3 (Yellow)"],
-              [4, "4 (White)"],
-              [5, "5 (Blue, SP)"],
-            ]),
-        ...(slim
-          ? [campoNumero(datos, "pp", "Potion Pitcher Lv", [0, 5])]
-          : []),
-        campoNumero(datos, "pociones", "Learning Potion Lv", [0, 10]),
-        campoNumero(datos, "vit", "Target VIT", [1, 999], {
-          auto: true,
-          nota: "Total VIT of who receives the potion. Empty: the character's.",
-        }),
-        campoNumero(datos, "int", "Target INT", [1, 999], {
-          auto: true,
-          nota: "Total INT of who receives the potion. It only matters for SP. Empty: the character's.",
-        }),
-        campoNumero(datos, "aspd", "Pitcher ASPD", [100, 190, 0.1], {
-          nota: "The skill delay cannot be shorter than one attack.",
-        }),
-        ...(slim
-          ? [
-              campoNumero(datos, "dex", "Pitcher DEX", [1, 999], {
-                nota: "Reduces the 1 s cast; instant at 150.",
-              }),
-            ]
-          : [
-              campoNumero(datos, "espiritu", "Alchemist Spirit base Lv", [0, 99], {
-                nota: "The pitcher's base level if linked: +1% each. 0: not linked.",
-              }),
-            ]),
-        campoNumero(datos, "retardo", "Delay reduction %", [0, 100], {
-          nota: "A Poem of Bragi and equipment of the pitcher.",
-        }),
-        campoNumero(datos, "poder", "Pitcher heal bonus %", [0, 500]),
-      ];
-    }
+    const tablaDeSkills = () =>
+      crear(
+        "table",
+        { className: "xro-skills" },
+        crear(
+          "tbody",
+          {},
+          crear(
+            "tr",
+            {},
+            crear("th", {}, "Skills"),
+            ...COLUMNAS_DE_SKILL.map(([titulo, , , nota = ""]) =>
+              crear("th", { title: nota }, titulo),
+            ),
+            crear("th", {}, "Heals"),
+            crear("th", {}, "Uses / s"),
+          ),
+          filaDeSkill("pp", "Potion Pitcher"),
+          filaDeSkill("slim", "Slim Potion Pitcher"),
+        ),
+      );
 
     function montar() {
       salidas = { objetos: [], skills: {} };
-      const encabezado = (texto, segundo) =>
-        crear(
-          "tr",
-          {},
-          crear("th", {}, texto),
-          crear("th", {}, segundo),
-          crear("th", {}, "Heals"),
-          crear("th", {}, "Uses / s"),
-          crear("th"),
-        );
       const anadir = crear("button", {
         type: "button",
         className: "xro-anadir",
@@ -12704,7 +12715,7 @@
         ajustes.natural = natural.checked;
         alCambiar();
       });
-      salidas.total = crear("td", { colSpan: 5, className: "xro-total" });
+      salidas.total = crear("div", { className: "xro-total" });
       cuerpo.replaceChildren(
         crear(
           "div",
@@ -12728,15 +12739,21 @@
           crear(
             "tbody",
             {},
-            encabezado("Consumables", ""),
+            crear(
+              "tr",
+              {},
+              crear("th", {}, "Consumables"),
+              crear("th"),
+              crear("th", {}, "Heals"),
+              crear("th", {}, "Uses / s"),
+              crear("th"),
+            ),
             ...ajustes.objetos.map(filaDeObjeto),
             crear("tr", {}, crear("td", { colSpan: 5 }, anadir)),
-            encabezado("Skills", ""),
-            filaDeSkill("pp", "Potion Pitcher", camposDeSkill("pp")),
-            filaDeSkill("slim", "Slim Potion Pitcher", camposDeSkill("slim")),
-            crear("tr", {}, salidas.total),
           ),
         ),
+        tablaDeSkills(),
+        salidas.total,
       );
     }
 
@@ -13014,10 +13031,16 @@
           ".xro-poteo td{padding:2px 4px;}" +
           ".xro-poteo input[type=number]{width:52px;text-align:center;}" +
           ".xro-poteo select{max-width:230px;}" +
+          ".xro-poteo .xro-skills{margin-top:8px;border-collapse:collapse;}" +
+          ".xro-skills th,.xro-skills td{text-align:center;" +
+          "vertical-align:middle;padding:4px;}" +
+          ".xro-skills tr:first-child th{white-space:normal;}" +
+          ".xro-skills tr>:first-child{text-align:left;}" +
+          ".xro-skills tr+tr>*{border-bottom:1px solid #ccc;}" +
           ".xro-campos{display:flex;flex-wrap:wrap;gap:4px 12px;padding:3px 0;}" +
           ".xro-campos label{white-space:nowrap;}" +
           ".xro-cura{white-space:nowrap;font-weight:bold;}" +
-          ".xro-total{font-weight:bold;padding-top:6px !important;}" +
+          ".xro-total{font-weight:bold;padding:8px 4px 2px;}" +
           "#XRO_Poteo{width:1010px;max-width:100%;}" +
           "#XRO_Aguante table.xro-aguante{width:100%;max-width:760px;}" +
           "#XRO_Aguante .xro-aguante td,#XRO_Aguante .xro-aguante th{" +
