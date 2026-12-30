@@ -2,7 +2,7 @@
 // @name         XatiyaRO - BetterSim
 // @author       Cavi and xatiyaRO Devs&Modding
 // @namespace    https://www.xatiyaro.net/
-// @version      0.7.1
+// @version      0.8.0
 // @description  XatiyaRO BetterSim: monstruos, equipo, costumes y encantamientos Aegir.
 // @match        https://www.xatiyaro.net/sim/*
 // @match        https://xatiyaro.net/sim/*
@@ -460,8 +460,8 @@
 //     acertaba 27 casos y así, los 74. Contra Ant Egg y Gargoyle, sin azar en
 //     la VIT, los 34 golpes son valores posibles. En Beast Strafing solo lo
 //     distingue un caso de beast2.rrf.
-// 102. El Cavi Changelog abierto es el de la versión actual; el de la 0.6.0
-//     queda plegado debajo.
+// 102. El Cavi Changelog abierto es el de la versión actual; los de la
+//     0.7.0 y la 0.6.0 quedan plegados debajo.
 // 103. Beast Bane con el espíritu de Hunter suma la STR base, no la total
 //     (sd->status.str en Hercules). Replays cornus1, beast2 y beast3: de los 12
 //     casos de ataque básico y Charge Arrow, el sim acertaba 3 y así, los 12;
@@ -500,6 +500,47 @@
 // 112. Versión 0.7.1. Enchant Deadly Poison ya no cuenta como Berserk Potion
 //     (quita el punto 43): no da ASPD. La poción solo suma si se elige en su
 //     desplegable. El ASPD de katar del punto 44 sigue igual.
+// 113. Panel "Potions": consumibles y Potion Pitcher / Slim Potion Pitcher que
+//     recibe el personaje, y los HP y SP por segundo gastándolos sin parar. Cura
+//     como pc_itemheal, AM_POTIONPITCHER y CR_SLIMPITCHER de Hercules pre-re.
+//     Los 0,3 s entre usos salen de los replays (Hercules permite 0,1 s) y se
+//     pueden cambiar. Debajo, el daño recibido, el neto y cuántos enemigos
+//     iguales se aguantan, con la pérdida de DEF y FLEE por atacante.
+// 114. El sim activa PvP para el monstruo 586, que aquí es Bangungot, y no para
+//     el Custom Player (550). Ahora el PvP lo activa el Custom Player y
+//     Bangungot cuenta como monstruo.
+// 115. El Custom Player admite su propia build (casilla bajo el enemigo): se
+//     carga un momento en el motor del sim, se lee y se copian sus tablas, y se
+//     repone la página del usuario. Se puede copiar la propia, cargar una
+//     guardada o pegar su URL. De ahí salen sus HP, DEF, FLEE, HIT, ATK y
+//     las resistencias que bajan el daño. Se guarda en la build (959-961).
+// 116. Milisegundos entre ataques de cada monstruo: el mayor entre AttackDelay y
+//     AttackMotion de mob_db, que es lo que se mide en los replays (Satan Morroc,
+//     76 y 540: pega cada 542). Los que no están en Hercules salen de los
+//     replays o cuentan 1 s, y el panel lo dice.
+// 117. Al reabrir la sección de comidas se acumulaban casillas ocultas con el
+//     mismo nombre.
+// 118. Versión 0.8.0.
+// 119. "Enemies attacking you": al daño recibido se le suman otros enemigos,
+//     cada uno con cuántos son y sus segundos por golpe. Con un MVP o jefe hay
+//     botones con sus esclavos (mob_skill_db de Hercules). La DEF y el FLEE
+//     bajan por el total. Van en las posiciones 1100-1199 de la build, cuatro
+//     por enemigo, y solo si hay alguno; 1000-1099 quedan libres.
+// 120. El daño recibido cuenta las skills de los monstruos: cuántas veces lanzan
+//     cada una según la vida que les queda. Los usos salen de simular
+//     mob_use_skill con mob_skill_db (contrastado: Hell Fly, Wind Attack cada
+//     8,1 s y 8,3 en replays); los monstruos propios de XatiyaRO, de 302
+//     replays; y de los que no hay datos, la mediana de ocho parecidos. Con poca
+//     vida pegan más por Power Up (ATK x3) y Two-Hand Quicken; Agility Up solo
+//     les sube el FLEE y la velocidad al andar. La magia no se esquiva.
+//     Las tablas las escribe tools/skills-monstruos/generar.py (fuera de este
+//     repositorio): no editarlas a mano.
+// 121. Azure Oath (corrige el 74), medido con once Sonic Blow de Azure Oath.rrf:
+//     la LUK que cuenta es la de base, job y equipo, sin comida, Gloria ni
+//     Fortune's Kiss, y el bono entra tras el ratio y antes de la DEF, no al
+//     final con el cardfix. A +9: 6% (3778 pasa a 4004 y, con Gloria, a 4071);
+//     el sim daba 4042 y 4264. En ataques básicos y otras skills se supone el
+//     mismo sitio.
 // Agentes IA: documentad aquí cualquier cambio futuro que no esté explicado
 // en los puntos anteriores.
 
@@ -507,7 +548,7 @@
   "use strict";
 
   // Cambiar junto con @version.
-  const VERSION_DEL_SCRIPT = "0.7.1";
+  const VERSION_DEL_SCRIPT = "0.8.0";
 
   // El sim aplica el hash en URLIN, antes de que existan los slots nuevos.
   // La barra no se toca: se guarda una copia y se aplaza esa llamada.
@@ -641,6 +682,13 @@
     kerisLeft1: 964,
     kerisLeft2: 963,
     agimatDemon: 962,
+    poteo: 961,
+    rivalBuild: 960,
+    rivalPoteo: 959,
+    sinSkills: 1000, // 120
+    vidaEnemiga: 1001, // 120
+    // 1002-1099: libres para datos sueltos.
+    atacantes: 1100, // 119. Hasta 1199: ATACANTES_MAXIMOS x 4.
   };
   const SAVE_SLOT_MIN_LENGTH = 1000;
 
@@ -656,6 +704,8 @@
 
   // Lo asigna el módulo de costumes; Sonic Blow lo usa en su cálculo Hercules.
   let costumePhysicalDamagePercent = () => 0;
+  // Igual, para el bono que entra tras el ratio y antes de la DEF (punto 121).
+  let applyAzureOath = (damage) => damage;
 
   function getPetLoyaltyIntimacy() {
     return petLoyaltyIntimacy;
@@ -3382,7 +3432,7 @@
         jobs: allJobs,
         ownScript: true,
         note:
-          "For every 3 Crit from LUK and equipment (before the katar bonus), basic attacks and noncritical skill hits deal +1% physical damage, up to 3% per refine. Crit from skills, buffs or Additional Effects does not count. From the item text; not verified on the server.",
+          "For every 3 Crit from LUK and equipment (before the katar bonus), basic attacks and noncritical skill hits deal +1% physical damage, up to 3% per refine. Crit from skills, buffs, food or Additional Effects does not count, nor does the LUK they give. Measured with Sonic Blow.",
         script: "bonus bCritical,getrefine();",
       },
       {
@@ -4284,6 +4334,27 @@
       return byResistance + bySet;
     }
 
+    // LUK sin bufos: base, job, equipo (cartas incluidas) y encantamientos.
+    function lukWithoutBuffs() {
+      let luk = Number(window.n_A_BaseLUK) || 0;
+      const jobLevel = Number(form.A_JobLV.value) || 0;
+      const jobTables = [window.Etc.m_Job[window.n_A_JOB]];
+      if (Number(window.n_A_JOB) === 0 && window.n_Reborn) {
+        jobTables.push(window.Etc.m_Job[34]);
+      }
+      // Pares [nivel de job, stat]; el 5 es LUK y "n" cierra la lista.
+      for (const table of jobTables) {
+        for (let i = 0; table[i] !== "n" && table[i] <= jobLevel; i += 2) {
+          luk += table[i + 1] === 5 ? 1 : 0;
+        }
+      }
+      for (const name of ["A_HSE", "A_HSE_HEAD1"]) {
+        const enchant = Number(form.elements.namedItem(name)?.value) || 0;
+        luk += enchant >= 51 && enchant <= 59 ? enchant % 10 : 0;
+      }
+      return luk;
+    }
+
     function azureOathBonusPercent() {
       const isSkillCritical =
         Number(window.n_A_ActiveSkill) !== 0 && Number(window.wCriTyuu) === 1;
@@ -4291,13 +4362,21 @@
         return 0;
       }
       let equipmentCrit = 0;
+      let luk = lukWithoutBuffs();
+      // BetterSim guarda en el hueco 20 comidas y otros efectos: no es equipo.
+      const effects = new Set(window.n_A_EquipBonus[20]);
       sumEquipmentBonuses((bonus) => {
+        if (effects.has(bonus)) {
+          return;
+        }
         if (bonus[0] === 10) {
           equipmentCrit += Number(bonus[1]) || 0;
+        } else if (bonus[0] === 6 || bonus[0] === 7) {
+          // LUK y todos los stats.
+          luk += Number(bonus[1]) || 0;
         }
       });
-      const luk = Number(window.n_A_LUK) || 0;
-      // En décimas, como status.cri en Hercules.
+      // En décimas, como base_status.cri en Hercules.
       const crit = 10 + Math.floor((luk * 10) / 3) + 10 * equipmentCrit;
       return Math.min(3 * headRefine(), Math.max(0, Math.floor(crit / 30)));
     }
@@ -4322,7 +4401,6 @@
       return (
         wavelengthVisorBonusPercent() +
         catEarReceiversBonusPercent() +
-        azureOathBonusPercent() +
         appraisersShadesBonusPercent(false)
       );
     }
@@ -4336,9 +4414,12 @@
       return Math.floor((damage * (100 + percent)) / 100);
     }
 
-    window.BattleCalc = function (...args) {
+    applyAzureOath = (damage) =>
+      applyCostumeDamagePercent(damage, azureOathBonusPercent());
+
+    window.BattleCalc = function (damage, ...args) {
       return applyCostumeDamagePercent(
-        originalBattleCalc.apply(this, args),
+        originalBattleCalc.call(this, applyAzureOath(damage), ...args),
         physicalGearBonusPercent(),
       );
     };
@@ -7226,6 +7307,26 @@
     renderStatusExtras();
   }
 
+  // 117. Aparta ocultos los controles de una celda que se reaprovecha: el sim
+  // los sigue leyendo por su nombre. Uno por nombre: al reabrir la sección se
+  // acumulaban copias.
+  function aparcarControles(celda, form) {
+    for (const control of [...celda.querySelectorAll("input, select")]) {
+      const aparcado = [...form.children].some(
+        (otro) => otro.hidden && otro.name === control.name,
+      );
+      if (aparcado) {
+        control.remove();
+        continue;
+      }
+      control.hidden = true;
+      if (control.type === "checkbox") {
+        control.checked = false;
+      }
+      form.append(control);
+    }
+  }
+
   function addBattleGroundFoods(itemData, form) {
     if (
       typeof window.Buf7SW !== "function" ||
@@ -7321,18 +7422,8 @@
 
     const foodCells = ["EN741", "EN747", "EN748"];
 
-    function parkCellControls(cell) {
-      for (const control of [...cell.querySelectorAll("input, select")]) {
-        control.hidden = true;
-        if (control.type === "checkbox") {
-          control.checked = false;
-        }
-        form.append(control);
-      }
-    }
-
     function putCheckbox(cell, id, labelText, checked, onChange) {
-      parkCellControls(cell);
+      aparcarControles(cell, form);
       cell.hidden = false;
       cell.replaceChildren();
       const checkbox = document.createElement("input");
@@ -7592,13 +7683,7 @@
         if (!foodCell) {
           continue;
         }
-        for (const control of [...foodCell.querySelectorAll("input, select")]) {
-          control.hidden = true;
-          if (control.type === "checkbox") {
-            control.checked = false;
-          }
-          form.append(control);
-        }
+        aparcarControles(foodCell, form);
         foodCell.hidden = true;
         foodCell.replaceChildren();
       }
@@ -7641,13 +7726,7 @@
 
       // Conservar A7_Skill41 oculto: StAllCalc siempre lee c.A7_Skill41.checked.
       ensureHiddenFoodCheckbox(41);
-      for (const control of [...cell.querySelectorAll("input, select")]) {
-        control.hidden = true;
-        if (control.type === "checkbox") {
-          control.checked = false;
-        }
-        form.append(control);
-      }
+      aparcarControles(cell, form);
       cell.hidden = false;
       cell.replaceChildren();
       const checkbox = document.createElement("input");
@@ -8227,15 +8306,40 @@
       "display:inline-block;vertical-align:middle;}" +
       "#XRO_ChangelogColumn{width:680px;max-width:100%;}" +
       "#XRO_ChangelogContainer{display:block;width:100%;}" +
-      "#XRO_CaviChangelog,#XRO_CaviChangelog060,#XRO_OriginalChangelog{" +
+      "#XRO_CaviChangelog,#XRO_CaviChangelog070,#XRO_CaviChangelog060," +
+      "#XRO_OriginalChangelog{" +
       "display:block;width:auto;margin:0;padding:0;border:none;background:none;}" +
-      "#XRO_CaviChangelog>summary,#XRO_CaviChangelog060>summary," +
+      "#XRO_CaviChangelog>summary,#XRO_CaviChangelog070>summary," +
+      "#XRO_CaviChangelog060>summary," +
       "#XRO_OriginalChangelog>summary{" +
       "cursor:pointer;font-weight:700;}" +
-      "#XRO_CaviChangelog ul,#XRO_CaviChangelog060 ul{margin:0.25em 0 0.5em 1.2em;padding:0;}" +
+      "#XRO_CaviChangelog ul,#XRO_CaviChangelog070 ul,#XRO_CaviChangelog060 ul{" +
+      "margin:0.25em 0 0.5em 1.2em;padding:0;}" +
       "#changelog{display:inline;}";
 
     const entradasActuales = [
+      [
+        "Potions",
+        "Panel con consumibles, Potion Pitcher y Slim Potion Pitcher: HP y SP por segundo gastándolos sin parar, daño neto y cuántos enemigos iguales aguantas.",
+      ],
+      [
+        "Varios enemigos",
+        "El daño recibido admite varios tipos de enemigo a la vez, con botones para añadir los esclavos de cada MVP.",
+      ],
+      [
+        "Skills de los monstruos",
+        "El daño recibido cuenta las skills de cada monstruo y cuánto más pega con poca vida, y dice su golpe más fuerte.",
+      ],
+      [
+        "Custom Player",
+        "Casilla para darle su propia build (stats, equipo, buffs y pociones), también pegando su URL, y ver cuánto le bajas descontando lo que se cura. Ahora cuenta como jugador; Bangungot, como monstruo.",
+      ],
+      [
+        "Azure Oath",
+        "Bono de daño corregido con un replay: el Crit y la LUK de bufos y comida ya no lo suben.",
+      ],
+    ];
+    const entradas070 = [
       [
         "Auto adjust stats",
         "Botón que reparte los stats, y opcionalmente elige equipo y pet, para el mayor DPS.",
@@ -8299,6 +8403,12 @@
       entradas060,
     );
     details060.open = false;
+    const details070 = bloqueDeCambios(
+      "XRO_CaviChangelog070",
+      "0.7.0",
+      entradas070,
+    );
+    details070.open = false;
 
     let originalDetails = document.getElementById("XRO_OriginalChangelog");
     if (!originalDetails) {
@@ -8324,6 +8434,7 @@
     }
     changelogContainer.replaceChildren(
       caviDetails,
+      details070,
       details060,
       originalDetails,
     );
@@ -8962,6 +9073,7 @@
     addHerculesStatusResistanceSupport(form);
     installReplayFoodAndMonster(form);
     addAutoStats(form);
+    addPoteoYRival(form);
     const hayEnlace = !!enlaceCodificado();
     if (!hayEnlace) {
       window.calc();
@@ -11181,6 +11293,3225 @@
     boton.addEventListener("click", ajustar);
   }
 
+  // 120. Skills con las que pegan los monstruos. [id de la skill en el sim, nivel],
+  // [0, % del golpe básico, 1 si es mágica, nombre] o [-1, daño, 0, nombre]: las
+  // que el sim no calcula, con lo medido en replays.
+  const SKILLS_DE_MONSTRUO = [
+    [0,420,0,"Grand Cross"], [0,250,0,"Intimidate"], [456,5], [40,1], [459,2], [452,1], [454,3],
+    [83,10], [455,1], [460,3], [451,1], [6,5], [73,5], [472,4], [457,3], [65,9], [464,3], [488,2],
+    [451,2], [158,3], [455,2], [460,2], [452,2], [457,1], [487,1], [470,2], [463,3], [133,5],
+    [459,3], [481,1], [471,9], [464,5], [457,2], [0,100,0,"Spirit Destruction"], [471,5], [458,5],
+    [459,1], [56,5], [126,3], [0,100,1,"Demon Shock Attack"], [461,2], [475,2], [7,5], [65,20],
+    [475,5], [0,100,0,"Break armor"], [453,2], [248,1], [248,5], [7,20], [477,5], [51,7], [466,5],
+    [51,3], [488,3], [460,5], [56,3], [483,3], [0,100,0,"Break helm"], [259,5], [57,15], [452,5],
+    [452,3], [158,5], [0,100,0,"Break shield"], [444,5], [264,10], [6,10], [455,5], [488,5],
+    [463,5], [470,1], [451,5], [451,3], [446,10], [73,20], [0,400,0,"Intimidate"],
+    [0,200,0,"Soul Destroyer"], [454,1], [44,1], [461,5], [461,3], [19,1], [124,7], [453,1],
+    [480,1], [320,3], [17,10], [453,3], [466,3], [469,5], [483,5], [456,1], [54,3], [484,3], [83,5],
+    [465,3], [0,130,0,"Intimidate"], [454,2], [55,5], [71,10], [70,10], [55,10], [488,4], [460,1],
+    [7,9], [455,3], [70,5], [453,5], [132,2], [132,1], [132,3], [465,5], [475,3], [457,5], [466,2],
+    [461,4], [475,1], [131,10], [454,5], [55,9], [465,1], [125,5], [469,3], [446,5], [125,11],
+    [320,5], [0,100,0,"Break weapon"], [71,5], [125,3], [320,4], [472,3], [483,1], [65,5], [320,10],
+    [471,7], [158,1], [127,20], [464,1], [471,10], [483,2], [124,5], [126,28], [472,5], [133,3],
+    [0,1500,0,"Grand cross of Darkness"], [122,11], [461,1], [470,10], [475,10], [458,3], [470,3],
+    [158,2], [484,2], [469,2], [463,4], [6,9], [17,9], [456,3], [466,4], [56,7], [47,9], [47,5],
+    [47,3], [259,2], [456,10], [41,10], [40,10], [272,5], [56,10], [54,10], [52,20], [124,20],
+    [51,10], [130,10], [132,5], [451,10], [453,10], [455,10], [454,10], [483,10], [484,5], [470,4],
+    [470,6], [453,6], [57,9], [454,6], [56,8], [493,5], [46,5], [456,2], [473,3], [488,1],
+    [0,420,0,"Grand cross of Darkness"], [126,4], [472,9], [453,4], [47,10], [54,6], [46,7], [73,6],
+    [57,7], [161,3], [47,7], [448,5], [161,10], [6,3], [54,5], [451,4], [484,8], [57,5], [6,7],
+    [161,5], [465,4], [458,10], [6,4], [51,2], [22,1], [52,10], [448,3], [73,8], [41,5], [470,5],
+    [125,1], [493,10], [124,10], [259,1], [264,2], [477,3], [83,1], [83,3], [40,5], [41,3], [482,1],
+    [478,2], [497,1], [446,4], [0,1500,0,"Grand Cross"], [497,3], [473,10], [482,2], [457,10],
+    [0,30,1,"Evil Land"], [446,2], [478,3], [495,1], [320,2], [463,2],
+    [0,900,0,"Grand cross of Darkness"], [444,1], [482,9], [444,10], [272,3], [54,7], [131,5],
+    [446,3], [73,3], [57,4], [161,2], [127,10], [448,2], [320,9], [452,4], [444,2], [493,3],
+    [471,3], [7,10], [125,10], [497,10], [454,4], [478,5], [482,10],
+    [0,2811,1,"Dragon Breath - Water"], [-1,28095,0,"Chain Lightning"],
+    [-1,11304,0,"Darkness Jupitel"], [-1,41665,0,"Crimson Rock"], [-1,3308,0,"Earth Grave"],
+    [-1,20641,0,"Earth Spike"], [0,437,0,"Ghost Attribute Attack"], [0,2132,0,"Cross Impact"],
+    [0,401,0,"Fallen Empire"], [0,65,1,"Flame Launcher"], [0,73,0,"Petrify Attack"],
+    [0,202,0,"Water Attribute Attack"], [0,73,0,"Critical Wound"], [-1,11282,0,"Drain Life"],
+    [-1,23324,0,"Sucking Blood"], [-1,49488,0,"Fire Walk"], [-1,15040,0,"Vampire Gift"],
+    [0,203,0,"Joint Beat"], [0,380,0,"Head Crush"], [0,88,0,"Stun Attack"],
+    [0,872,0,"Bowling Bash"], [0,125,0,"Magnum Break"], [0,436,0,"Bash"], [0,83,0,"Critical Wound"],
+    [0,235,0,"Charge Attack"], [0,1270,0,"Sonic Wave"], [0,352,0,"Sharp Shooting"],
+    [0,79,0,"Arrow Shower"], [0,944,0,"Cold Slower"], [0,56,0,"Stun Attack"],
+    [0,57,0,"Petrify Attack"], [-1,2534,0,"Diamond Dust"], [-1,28698,0,"Comet"],
+    [-1,8208,0,"Fire Pillar"], [-1,3975,0,"Fire Bolt"], [-1,444,0,"Sanctuary"],
+    [-1,2540,0,"Frost Misty"], [-1,5215,0,"Jack Frost"], [-1,6562,0,"Chain Lightning"],
+    [0,458,0,"Bowling Bash"], [0,3000,0,"Spiral Pierce"], [0,1757,0,"Grand Cross"],
+    [0,2011,1,"Drain Life"], [0,2013,0,"Sucking Blood"], [0,132,0,"Cannon Spear"],
+    [0,198,0,"Ride in Lightning"], [0,177,0,"Pile Bunker"], [0,103,0,"Vampire Gift"],
+    [0,43,0,"Dark Illusion"], [0,827,0,"Cross Impact"], [0,411,0,"Bash"], [0,422,1,"Earth Grave"],
+    [0,259,0,"Bash"], [0,240,1,"Earth Grave"], [0,923,0,"Spiral Pierce"], [0,620,0,"Sonic Blow"],
+    [0,84,0,"Water Attribute Attack"], [0,134,1,"Extreme Vacuum"], [0,885,0,"Cross Impact"],
+    [0,459,0,"Sonic Blow"], [0,113,1,"Extreme Vacuum"], [0,138,1,"Killing Cloud"],
+    [0,1033,0,"Cross Impact"], [0,98,0,"Multi-stage Attack"], [0,377,1,"Chain Lightning"],
+    [0,197,1,"Jupitel Thunder"], [0,1212,1,"Chain Lightning"], [0,100,0,"Multi-stage Attack"],
+    [0,652,0,"Wind Attribute Attack"], [0,168,1,"Jupitel Thunder"], [-1,336,0,"Freezing Spear"],
+    [-1,928,0,"Water Ball"], [-1,3433,0,"Drain Life"], [-1,48448,0,"Hell Judgement"],
+    [0,196,1,"Killing Cloud"], [0,283,0,"Cold Slower"], [0,194,1,"Extreme Vacuum"],
+    [0,900,0,"Pulse Strike"], [0,9,1,"Extreme Vacuum"], [0,29,1,"Killing Cloud"],
+    [0,133,0,"Cold Slower"], [0,3000,0,"Pulse Strike"], [0,42,1,"Drain Life"],
+    [0,513,1,"Hell Judgement"], [0,553,1,"Frost Diver"], [0,916,0,"Charge Attack"],
+    [0,147,1,"Chain Lightning"], [0,108,1,"Jupitel Thunder"], [0,662,1,"Thunder Storm"],
+    [-1,2167,0,"Metallic Sound"], [-1,11325,0,"Great Echo"], [-1,90652,0,"Napalm Vulcan"],
+    [0,3000,1,"Chain Lightning"], [0,87,0,"Head Crush"], [0,182,1,"Frost Diver"],
+    [0,27,0,"Critical Wound"], [0,170,0,"Pulse Strike"], [0,380,0,"Ghost Attribute Attack"],
+    [0,300,0,"Bash"], [0,86,0,"Dark Illusion"], [0,1565,0,"Cross Impact"],
+    [-1,792,0,"Freezing Spear"], [-1,12068,0,"Killing Cloud"], [-1,5615,0,"Extreme Vacuum"],
+    [-1,59436,0,"Brandish Spear"], [478,4], [-1,633,0,"Killing Cloud"], [-1,49594,0,"Pulse Strike"],
+    [0,58,0,"Break armor"], [0,55,0,"Cold Slower"], [0,94,0,"Critical Wound"], [478,1], [463,1],
+    [51,5], [127,5], [126,5],
+  ];
+
+  // 116 y 120. Por monstruo del sim: [id, ms entre golpes, tramo, tramo...]. Cada
+  // tramo vale desde su % de HP hasta el del siguiente: [%, skill, usos, usos con
+  // Power Up, ...], en usos cada 1000 s; la skill 0 es el golpe básico y las demás,
+  // su posición en SKILLS_DE_MONSTRUO contando desde 1. Los usos salen de simular
+  // mob_use_skill con mob_skill_db pre-re de Hercules.
+  const RITMO_DE_MONSTRUO = new Map(
+    [
+      [0,1072,[100,0,606,0,1,199,0,2,81,0,3,30,0],[50,1,175,0]],
+      [1,2864,[100,0,339,0,4,17,0,5,16,0]], [2,100,[100,0,10000,0]], [3,100,[100,0,10000,0]],
+      [4,100,[100,0,10000,0]], [5,960,[100,0,1025,0,6,105,0]], [6,1000,[100,0,863,0,7,38,0,8,39,0]],
+      [7,1576,[100,0,609,0,9,79,0,10,30,0]], [8,900,[100,0,1048,0,11,109,0,12,42,0]],
+      [9,1840,[100,0,497,0,13,44,0,14,41,0]], [10,1156,[100,0,815,0,15,35,0,16,37,0]],
+      [11,1020,[100,0,937,0,17,40,0,18,40,0]], [12,1100,[100,0,887,0,19,38,0]],
+      [13,2304,[100,0,429,0,20,61,0]], [14,1001,[100,0,999,0]],
+      [15,1792,[100,0,511,0,10,24,0,21,23,0]], [16,1468,[100,0,644,0,9,83,0,22,35,0]],
+      [17,720,[100]], [18,1288,[100,0,759,0,23,34,0]], [19,2048,[100,0,483,0,11,69,0]],
+      [20,1384,[100,0,698,0,24,88,0,25,32,0]], [21,1160,[100,0,836,0,26,36,0]],
+      [22,2276,[100,0,403,0,17,66,0,27,21,0,28,19,0,29,19,0,30,21,0]],
+      [23,850,[100,0,1040,0,31,46,0,32,47,0,33,46,0,34,43,0]],
+      [24,770,[100,0,1080,0,8,53,0,24,108,0]], [25,1356,[100,0,585,0,18,27,0,27,30,0,35,30,0]],
+      [26,1960,[100,0,497,0]], [27,1672,[100,0,588,0,6,86,0,36,27,0]],
+      [28,1056,[100,0,716,0,37,88,0,38,41,0,39,30,0,40,37,0]],
+      [29,1056,[100,0,863,0,41,37,0,42,24,0]], [30,1344,[100,0,683,0,43,32,0],[30,0,948,0,43,42,0]],
+      [31,1276,[100,0,622,0,44,98,0,45,22,0],[80,0,539,0,44,92,0,45,20,0],[30,0,0,407,44,0,81,45,0,
+        18]], [32,1632,[100,0,588,0,41,24,0]], [33,1054,[100,0,925,0,23,39,0]],
+      [34,1816,[100,0,540,0,32,81,0,36,25,0]], [35,768,[100,0,1194,0,24,114,0,46,45,0]],
+      [36,1260,[100,0,707,0,43,32,0,47,36,0,48,7,0]], [37,1456,[100,0,684,0]],
+      [38,1344,[100,0,435,0,49,108,0,50,184,0,51,111,0],[30,0,0,429,49,0,106,50,0,186,51,0,104]],
+      [39,1552,[100,0,182,0,52,182,0,53,8,0]], [40,1372,[100,0,647,0,47,29,0,54,32,0]],
+      [41,1072,[100,0,834,0,3,37,0],[30,0,606,0,3,29,0]], [42,1772,[100,0,541,0,29,26,0,55,26,0]],
+      [43,1792,[100,0,513,0,56,24,0]], [44,1288,[100,0,776,0]],
+      [45,768,[100,0,928,0,44,108,0,45,24,0,50,123,0]], [46,1345,[100,0,644,0,57,92,0]],
+      [47,1345,[100,0,621,0,38,89,0]], [48,816,[100,0,995,0,8,51,0,15,45,0,58,40,0,59,42,0]],
+      [49,1960,[100,0,503,0,23,23,0]], [50,1864,[100,0,528,0,23,24,0]],
+      [51,2420,[100,0,404,0,25,22,0,37,59,0]], [52,2852,[100,0,343,0,25,19,0,37,58,0]],
+      [53,1728,[100,0,557,0,9,79,0,10,27,0]],
+      [54,1678,[100,0,326,0,45,14,0,46,3,0,60,49,0,61,81,0,62,59,0],[30,0,311,106,45,12,3,46,3,1,
+        60,41,14,61,67,23,62,47,16]], [55,1050,[100,0,928,0,63,40,0]],
+      [56,1248,[100,0,761,0,62,94,0,64,108,0,65,103,0],[80,0,718,0,62,92,0,64,108,0,65,97,0,66,33,
+        0],[30,0,535,182,62,69,23,64,81,26,65,73,25,66,24,8]],
+      [57,1072,[100,0,678,0,67,178,0,68,87,0,69,93,0,70,36,0,71,102,0],[30,0,502,170,67,133,45,68,
+        66,21,69,70,23,70,28,9,71,74,24]], [58,1612,[100,0,594,0,72,28,0,73,28,0]],
+      [59,864,[100,0,1137,0,11,115,0]], [60,1872,[100,0,473,0,74,21,0]],
+      [61,1344,[100,0,391,0,25,69,0,45,15,0,46,91,0,65,63,0,75,91,0,76,97,0,77,14,0,78,93,0],[30,0,
+        0,497,25,0,82,45,0,19,46,0,102,65,0,73,75,0,91,76,3,107,77,0,15,78,0,105]],
+      [62,1020,[100,0,953,0,32,43,0,79,104,0,80,43,0],[30,0,935,0,32,47,0,79,103,0,80,48,0]],
+      [63,1200,[100,0,833,0]], [64,1288,[100,0,720,0,68,93,0,81,35,0]],
+      [65,1200,[100,0,734,0,4,91,0,80,92,0]], [66,1000,[100,0,891,0,82,38,0]],
+      [67,1848,[100,0,533,0,6,78,0,83,24,0]], [68,100,[100,0,10000,0]],
+      [69,1152,[100,0,639,0,32,34,0,84,69,0,85,86,0]], [70,2012,[100,0,488,0,74,22,0,86,23,0]],
+      [71,1248,[100,0,783,0,19,35,0]], [72,992,[100,0,991,0,11,111,0]],
+      [73,1152,[100,0,863,0,12,36,0]], [74,2016,[100,0,486,0]],
+      [75,1430,[100,0,652,0,19,29,0,87,30,0]], [76,100,[100,0,10000,0]],
+      [77,1264,[100,0,744,0,47,34,0,88,32,0],[30,0,698,0,47,35,0,88,30,0]],
+      [78,100,[100,0,10000,0]], [79,772,[100,0,1123,0,28,48,0,65,45,0,89,49,0]],
+      [80,1672,[100,0,558,0,56,27,0,90,27,0,91,27,0]], [81,1276,[100,0,739,0,16,33,0,42,22,0]],
+      [82,1604,[100,0,613,0,6,80,0,92,27,0]], [83,2536,[100,0,394,0]],
+      [84,1528,[100,0,613,0,25,29,0,63,27,0,72,31,0]], [85,2456,[100,0,400,0,10,19,0]],
+      [86,1776,[100,0,556,0,11,79,0]], [87,1248,[100,0,602,0,93,84,0,94,34,0]],
+      [88,1036,[100,0,959,0,36,41,0],[30,0,699,0,36,31,0]],
+      [89,840,[100,0,1154,0,95,48,0],[30,0,1042,0,95,42,0]],
+      [90,1000,[100,0,941,0,9,107,0,10,45,0]], [91,1460,[100,0,606,0,89,30,0,96,32,0]],
+      [92,1136,[100,0,862,0,79,95,0,97,40,0]], [93,1136,[100,0,834,0,32,39,0,71,37,0,98,35,0]],
+      [94,1120,[100,0,785,0,99,35,0,100,39,0]], [95,1492,[100,0,620,0,82,28,0,101,31,0]],
+      [96,704,[100,0,1275,0,25,54,0,79,122,0,102,58,0]], [97,1960,[100,0,472,0,63,22,0,81,23,0]],
+      [98,1296,[100,0,750,0,72,33,0]], [99,100,[100,0,10000,0]],
+      [100,1092,[100,0,798,0,27,39,0,63,38,0,82,37,0]],
+      [101,816,[100,0,801,0,65,244,0,70,106,0,103,125,0],[80,0,700,0,65,221,0,70,98,0,103,118,0],
+        [30,0,0,693,65,0,215,70,0,97,103,0,120]], [102,528,[100,0,1813,0,25,66,0]],
+      [103,1864,[100,0,531,0,6,74,0]], [104,1220,[100,0,761,0,36,33,0,104,34,0]],
+      [105,1380,[100,0,939,0,82,40,0]], [106,1608,[100,0,594,0,82,27,0]],
+      [107,1100,[100,0,770,0,28,35,0,89,35,0]], [108,1320,[100,0,742,0,47,31,0]],
+      [109,1320,[100,0,742,0,47,31,0]], [110,1120,[100,0,871,0,99,37,0]],
+      [111,1624,[100,0,605,0,23,28,0]], [112,3074,[100,0,322,0,19,15,0]],
+      [113,1172,[100,0,804,0,21,34,0,105,37,0]], [114,1008,[100,0,872,0,79,104,0,106,41,0]],
+      [115,1120,[100,0,850,0,20,36,0]], [116,1028,[100,0,948,0,7,40,0]],
+      [117,1528,[100,0,642,0,107,29,0]], [118,1528,[100,0,642,0,107,29,0]],
+      [119,1008,[100,0,918,0,4,42,0,47,39,0]], [120,1028,[100,0,1345,0,20,52,0]],
+      [121,1148,[100,0,880,0,7,37,0]], [122,1576,[100,0,591,0,10,27,0,107,27,0,108,29,0]],
+      [123,1306,[100,0,734,0,15,33,0,32,36,0,86,94,0]],
+      [124,1920,[100,0,481,0,109,25,0,110,18,0,111,18,0,112,19,0]],
+      [125,1260,[100,0,768,0,101,34,0]], [126,1048,[100,0,898,0,63,37,0,72,41,0]],
+      [127,1960,[100,0,503,0,63,23,0]], [128,1624,[100,0,608,0,6,86,0]],
+      [129,672,[100,0,1411,0,29,54,0,98,55,0]], [130,1672,[100,0,591,0,93,83,0]],
+      [131,1672,[100,0,569,0,6,84,0,83,25,0]], [132,860,[100,0,1128,0,23,46,0]],
+      [133,1132,[100,0,812,0,11,96,0,87,40,0]], [134,1078,[100,0,913,0,79,101,0]],
+      [135,2276,[100,0,404,0,8,22,0,26,19,0]], [136,1308,[100,0,761,0,113,32,0]],
+      [137,1468,[100,0,658,0,56,33,0]], [138,1292,[100,0,710,0,58,35,0,82,34,0,99,32,0]],
+      [139,1180,[100,0,796,0,17,36,0,27,35,0,89,33,0]], [140,2304,[100,0,428,0,89,20,0]],
+      [141,1364,[100,0,731,0]], [142,2112,[100,0,433,0,8,22,0,114,16,0]], [143,100,[100,0,10000,0]],
+      [144,1500,[100,0,625,0,46,30,0,76,32,0,115,30,0]],
+      [145,672,[100,0,1438,0,114,30,0],[30,0,1137,0,114,28,0]], [146,2228,[100,0,445,0,37,62,0]],
+      [147,1848,[100,0,533,0,25,24,0]], [148,2420,[100,0,408,0,25,20,0]],
+      [149,988,[100,0,995,0,85,111,0]], [150,1564,[100,0,615,0,10,28,0,85,78,0]],
+      [151,1688,[100,0,571,0,79,81,0,116,28,0]], [152,1264,[100,0,742,0,117,35,0]],
+      [153,1076,[100,0,882,0,79,100,0,116,42,0]],
+      [154,528,[100,0,1515,0,63,57,0,101,63,0],[30,0,1370,0,63,56,0,101,60,0]],
+      [155,1500,[100,0,639,0,7,29,0,118,20,0]],
+      [156,468,[100,0,539,0,64,35,0,119,131,0,120,81,0],[80,0,481,0,64,35,0,119,119,0,120,75,0],
+        [30,0,0,490,64,0,34,119,0,117,120,0,77]],
+      [157,1872,[100,0,415,0,11,65,0,57,22,0,87,19,0,121,45,0]],
+      [158,1576,[100,0,610,0,6,80,0,22,28,0]], [159,1120,[100,0,874,0,6,101,0,68,36,0]],
+      [160,1872,[100,0,526,0,11,74,0,122,25,0]], [161,1576,[100,0,623,0,23,28,0]],
+      [162,1350,[100,0,709,0,83,31,0,113,32,0]], [163,936,[100,0,1018,0]],
+      [164,1180,[100,0,799,0,15,37,0,22,35,0]], [165,1780,[100,0,553,0,89,25,0]],
+      [166,1968,[100,0,482,0,11,74,0,87,24,0]], [167,2112,[100,0,466,0,74,20,0]],
+      [168,1452,[100,0,639,0,63,31,0,82,31,0]], [169,2276,[100,0,426,0,37,64,0,72,23,0]],
+      [170,2612,[100,0,372,0,37,62,0,105,20,0]], [171,1768,[100,0,542,0,5,23,0,10,28,0]],
+      [172,2612,[100,0,369,0,10,17,0,13,19,0]], [173,1024,[100,0,742,0,42,22,0,123,39,0]],
+      [174,920,[100,0,1001,0,17,46,0,27,41,0,86,45,0,124,40,0]],
+      [175,868,[100,0,109,0,59,35,0,125,77,0,126,107,0]],
+      [176,1000,[100,0,694,0,8,118,0,62,98,0,81,91,0,127,38,0,128,23,0]],
+      [177,1004,[100,0,921,0,17,115,0,79,105,0,90,43,0,97,42,0]], [178,2016,[100,0,474,0,74,68,0]],
+      [179,1744,[100,0,553,0,24,82,0,105,24,0]], [180,768,[100,0,1280,0,7,115,0]],
+      [181,672,[100,0,1409,0,49,53,0],[30,0,985,0,49,40,0]],
+      [182,1008,[100,0,902,0,25,40,0,41,39,0]], [183,1500,[100,0,658,0,85,82,0]],
+      [184,1076,[100,0,915,0,79,102,0]], [185,1100,[100,0,853,0,83,98,0,98,36,0,129,43,0]],
+      [186,1080,[100,0,756,0,47,34,0,130,36,0]], [187,1260,[100,0,772,0,32,33,0,91,34,0]],
+      [188,1120,[100,0,875,0,83,34,0,85,97,0]], [189,1600,[100,0,618,0,85,78,0]],
+      [190,1816,[100,0,525,0,56,24,0,71,25,0]], [191,1288,[100,0,760,0,23,33,0]],
+      [192,1680,[100,0,553,0,74,29,0,131,29,0]],
+      [193,980,[100,0,894,0,24,108,0,27,44,0,132,40,0],[30,0,888,0,24,108,0,27,43,0,30,38,0,132,40,
+        0]], [194,1020,[100,0,932,0,89,68,0,133,39,0]], [195,1024,[100,0,834,0,89,36,0,106,39,0]],
+      [196,1152,[100,0,848,0,47,36,0]], [197,840,[100,0,699,0,17,32,0,38,122,0]],
+      [198,1008,[100,0,989,0],[30,0,715,0]], [199,1288,[100,0,776,0]], [200,988,[100,0,1012,0]],
+      [201,988,[100,0,1012,0]], [202,701,[100,0,1427,0]], [203,1236,[100,0,791,0,74,35,0]],
+      [204,1072,[100,0,887,0,53,42,0,113,38,0]], [205,1156,[100,0,1006,0,24,109,0,134,47,0]],
+      [206,480,[100,0,1863,0,25,137,0,46,139,0],[80,0,1276,0,25,112,0,46,117,0,60,98,0],[30,0,0,
+        1213,25,0,104,46,0,108,60,0,97]],
+      [207,1290,[100,0,677,0,53,85,0,86,418,0],[80,0,654,0,53,84,0,75,49,0,86,410,0]],
+      [208,862,[100,0,1110,0,86,46,0,97,47,0,99,44,0]], [209,1076,[100,0,877,0,53,38,0,120,36,0]],
+      [210,2520,[100,0,386,0,63,20,0]], [211,1300,[100,0,710,0,6,89,0,26,35,0]],
+      [212,620,[100,0,1413,0,45,32,0,46,16,0,73,129,0,135,128,0]],
+      [213,1276,[100,0,764,0,17,37,0,24,95,0,86,37,0]], [214,1372,[100,0,719,0,85,88,0]],
+      [215,1816,[100,0,518,0,17,26,0,27,28,0,34,27,0,36,24,0]],
+      [216,1216,[100,0,729,0,27,36,0,34,32,0,89,33,0,136,32,0]], [217,776,[100,0,1245,0,63,52,0]],
+      [218,1504,[100,0,615,0,27,31,0,30,28,0,90,27,0]],
+      [219,972,[100,0,924,0,7,38,0,53,40,0,72,42,0,86,42,0]],
+      [220,1100,[100,0,858,0,63,40,0,83,34,0],[30,0,687,0,63,36,0,83,31,0]],
+      [221,1500,[100,0,650,0,47,31,0,137,27,0]], [222,1754,[100,0,561,0,12,29,0,37,82,0]],
+      [223,1560,[100,0,600,0,37,76,0,82,32,0]], [224,976,[100,0,954,0,12,40,0,25,41,0,72,43,0]],
+      [225,608,[100,0,423,0,45,16,0,73,58,0,119,133,0,128,16,0]],
+      [226,1632,[100,0,575,0,11,84,0,41,30,0]], [227,576,[100,0,1625,0,102,65,0,113,58,0]],
+      [228,768,[100,0,370,0,45,16,0,46,62,0,70,68,0,76,81,0,125,84,0,138,90,0],[80,0,337,0,45,15,0,
+        46,59,0,66,31,0,70,67,0,76,84,0,125,84,0,138,83,0],[30,0,0,329,45,0,14,46,0,56,66,8,24,70,
+        0,64,76,6,77,125,0,83,138,0,84]], [229,868,[100,0,1037,0,27,45,0,33,44,0]],
+      [230,916,[100,0,1020,0,74,43,0,108,45,0]], [231,1500,[100,0,643,0,79,83,0,124,35,0]],
+      [232,676,[100,0,1366,0,72,58,0,79,122,0,86,58,0]], [233,1008,[100,0,880,0,79,103,0,106,38,0]],
+      [234,1452,[100,0,676,0,89,28,0]], [235,1247,[100,0,760,0,23,36,0,72,34,0]],
+      [236,1288,[100,0,760,0,23,32,0]], [237,1768,[100,0,559,0,6,81,0],[30,0,467,0,6,67,0]],
+      [238,988,[100,0,995,0,85,110,0]], [239,1260,[100,0,739,0,6,94,0,41,33,0]],
+      [240,1264,[100,0,791,0]], [241,800,[100,0,1211,0,19,48,0]], [242,1672,[100,0,590,0,6,85,0]],
+      [243,1672,[100,0,598,0]], [244,1276,[100,0,768,0,24,96,0,139,35,0]],
+      [245,868,[100,0,1052,0,30,108,0,80,325,0,140,115,0],[30,0,0,1045,30,0,108,80,8,324,140,0,
+        114]], [246,864,[100,0,1027,0,10,43,0,27,47,0,124,43,0]],
+      [247,920,[100,0,937,0,53,42,0,71,41,0,136,44,0]], [248,2544,[100,0,388,0,74,20,0]],
+      [249,1744,[100,0,525,0,22,25,0,82,27,0,99,26,0]], [250,1420,[100,0,691,0,7,29,0]],
+      [251,1624,[100,0,605,0,63,27,0]], [252,1001,[100,0,999,0]],
+      [253,828,[100,0,1095,0,13,48,0,33,44,0,64,44,0,128,20,0],[20,0,417,0,13,26,0,33,23,0,64,25,0,
+        123,108,0,128,13,0]], [254,2208,[100,0,449,0,11,64,0]],
+      [255,1452,[100,0,565,0,74,27,0,94,30,0,121,29,0]],
+      [256,1020,[100,0,960,0],[30,0,693,235],[20,0,647,217]],
+      [257,1500,[100,0,633,0,47,32,0,90,30,0,141,30,0]], [258,1540,[100,0,603,0,72,32,0,85,82,0]],
+      [259,1732,[100,0,523,0,89,25,0,142,26,0]], [260,2413,[100,0,407,0,47,21,0,141,21,0]],
+      [261,1432,[100,0,686,0,6,86,0,86,32,0]], [262,1564,[100,0,580,0,85,76,0,96,29,0]],
+      [263,1001,[100,0,999,0]], [264,700,[100,0,1210,0,24,116,0,72,52,0,105,50,0]],
+      [265,832,[100,0,1120,0,9,114,0,72,51,0,86,51,0]], [266,2468,[100,0,398,0,22,19,0]],
+      [267,1672,[100,0,574,0,9,81,0,10,30,0]], [268,1080,[100,0,851,0,6,103,0,26,41,0,90,37,0]],
+      [269,1480,[100,0,643,0,63,30,0]], [270,1292,[100,0,759,0,79,95,0,141,35,0]],
+      [271,1672,[100,0,574,0,9,80,0,22,30,0]], [272,1872,[100,0,528,0,11,76,0]],
+      [273,1528,[100,0,644,0,6,82,0,141,29,0]], [274,1888,[100,0,513,0,26,25,0,85,73,0]],
+      [275,1720,[100,0,542,0,82,27,0,129,26,0]], [276,432,[100,0,1756,0,24,129,0,96,78,0]],
+      [277,1480,[100,0,664,0,6,83,0,83,31,0],[30,0,623,0,6,92,0,83,27,0]],
+      [278,1872,[100,0,492,0,11,70,0,100,27,0]], [279,1072,[100,0,910,0,73,38,0]],
+      [280,1772,[100,0,544,0,37,78,0,72,29,0]],
+      [281,1000,[100,0,821,0,28,99,0,45,25,0,46,106,0,76,114,0],[80,0,770,0,28,97,0,45,24,0,46,102,
+        0,76,109,0],[30,0,446,151,28,62,21,45,16,6,46,67,23,76,76,26]],
+      [282,1024,[100,0,857,0,28,40,0,76,38,0]], [283,1480,[100,0,673,0,36,29,0]],
+      [284,2280,[100,0,426,0,19,20,0,25,24,0]], [285,1201,[100,0,833,0]],
+      [286,1272,[100,0,723,0,19,32,0,41,36,0]], [287,1956,[100,0,499,0,32,72,0,74,21,0]],
+      [288,1540,[100,0,564,0,40,25,0,54,31,0,85,76,0]], [289,1528,[100,0,626,0,23,29,0,72,30,0]],
+      [290,1768,[100,0,559,0,6,82,0]], [291,1152,[100,0,781,0,15,37,0,65,36,0,118,23,0]],
+      [292,1576,[100,0,603,0,32,29,0,34,29,0,107,29,0]], [293,1248,[100,0,736,0,129,32,0,134,33,0]],
+      [294,1148,[100,0,831,0,45,27,0,53,103,0,143,96,0],[80,0,782,0,45,25,0,53,103,0,143,95,0],[30,
+        0,625,0,45,23,0,53,89,0,143,81,0]], [295,100,[100,0,10000,0]],
+      [296,1000,[100,0,881,0,18,42,0,24,104,0,144,38,0]], [297,1360,[100,0,640,0,89,30,0,145,29,0]],
+      [298,972,[100,0,1022,0,86,44,0]], [299,2112,[100,0,452,0,17,22,0,27,25,0,90,22,0]],
+      [300,1280,[100,0,699,0,50,33,0,109,32,0]], [301,1960,[100,0,501,0,58,21,0,63,23,0]],
+      [302,2468,[100,0,392,0,41,20,0]], [303,1332,[100,0,751,0]], [304,2492,[100,0,400,0,5,18,0]],
+      [305,1708,[100,0,566,0,85,83,0,90,25,0]], [306,1720,[100,0,546,0,91,26,0]],
+      [307,1054,[100,0,934,0,6,104,0]], [308,2190,[100,0,451,0,89,21,0]],
+      [309,864,[100,0,1133,0,17,47,0,58,46,0,86,47,0]], [310,1790,[100,0,509,0,8,24,0,22,23,0]],
+      [311,1456,[100,0,687,0]], [312,1816,[100,0,533,0,17,27,0,27,27,0,30,23,0]],
+      [313,824,[100,0,981,0,15,43,0,106,45,0]], [314,1152,[100,0,841,0,15,38,0,80,36,0]],
+      [315,1260,[100,0,673,0,6,94,0,82,33,0,106,33,0]], [316,1516,[100,0,620,0,24,80,0,82,29,0]],
+      [317,1000,[100,0,946,0,26,44,0,79,106,0]],
+      [318,756,[100,0,1249,0,40,48,0],[30,0,783,0,40,34,0]], [319,2416,[100,0,407,0,72,20,0]],
+      [320,1864,[100,0,530,0,6,75,0]], [321,2016,[100,0,491,0,11,69,0]],
+      [322,1048,[100,0,931,0,23,37,0]], [323,964,[100,0,894,0,79,95,0,96,44,0]],
+      [324,960,[100,0,724,0],[30,0,523,0]], [325,1248,[100,0,731,0,34,31,0]],
+      [326,1632,[100,0,541,0],[50,0,531,0,35,25,0]], [327,1536,[100,0,599,0]],
+      [328,1584,[100,0,590,0,5,28,0,27,49,0]], [329,1152,[100,0,812,0,15,35,0,25,64,0]],
+      [330,768,[100,0,1202,0,72,83,0,92,45,0]], [331,1344,[100,0,657,0,27,29,0,96,32,0]],
+      [332,1446,[100,0,547,0,75,93,0,76,96,0,81,138,0],[30,0,0,463,75,0,93,76,0,93,81,0,113,146,0,
+        54]], [333,2016,[100,0,70,0,86,63,0,126,113,0,147,47,0]], [334,1257,[100,0,694,0,132,35,0]],
+      [335,1056,[100,0,925,0]], [336,840,[100,0,1140,0]], [337,1320,[100,0,712,0,25,30,0,96,18,0]],
+      [338,1120,[100,0,871,0,25,37,0]], [339,879,[100,0,1119,0]],
+      [340,1072,[100,0,664,0,33,88,0,35,323,0]], [341,1700,[100,0,530,0,54,28,0,89,23,0]],
+      [342,1536,[100,0,619,0,25,29,0,72,30,0,148,28,0]],
+      [343,1020,[100,0,880,0,25,97,0,34,115,0,46,118,0,81,108,0,149,111,0,150,103,0]],
+      [344,1152,[100,0,795,0,53,98,0]], [345,960,[100,0,1042,0],[30,0,742,0]],
+      [346,672,[100,0,1302,0,134,83,0]], [347,720,[100,0,1371,0,23,86,0],[25,0,1185,0,23,80,0]],
+      [348,1440,[100,0,652,0,34,27,0,151,60,0]], [349,1440,[100,0,654,0,10,56,0,17,28,0]],
+      [350,960,[100,0,997,0,83,43,0,152,43,0],[40,0,22,921,83,1,43,152,1,41]],
+      [351,864,[100,0,1014,0,23,44,0,153,74,0],[30,0,870,0,23,40,0,153,72,0]],
+      [352,648,[100,0,1313,0,154,53,0],[30,0,1088,0,154,47,0]],
+      [353,1152,[100,0,762,0,82,67,0,95,31,0]],
+      [354,576,[100,0,1519,0,55,61,0,86,58,0,107,89,0,155,97,0]],
+      [355,780,[100,0,1182,0,25,48,0,156,40,0]],
+      [356,1104,[100,0,396,356,8,25,23,25,52,47,128,8,6],[50,0,365,329,8,24,21,25,50,45,66,17,15,
+        128,7,7]], [357,576,[100,0,1531,0,25,93,0,89,57,0,157,100,0]],
+      [358,576,[100,0,1390,0,56,87,0,107,54,0,158,95,0]],
+      [359,576,[100,0,1383,0,159,56,0,160,91,0],[30,0,952,0,159,41,0,160,74,0]],
+      [360,576,[100,0,1515,0,4,96,0,7,58,0,92,54,0]],
+      [361,576,[100,0,153,0,161,48,0,162,275,0,163,82,0,164,39,0],[30,0,123,0,161,48,0,162,269,0,
+        163,83,0,164,39,0]], [362,576,[100,0,1541,0,16,100,0,63,56,0,82,61,0]],
+      [363,1008,[100,0,686,0,25,90,0,65,96,0,68,75,0,165,119,0],[30,0,920,0,25,102,0,65,108,0,68,
+        85,0,165,134,0]], [364,384,[100,0,1119,467,25,96,40,60,108,46,68,75,31,81,93,38,109,91,38]],
+      [365,384,[100,0,1421,0,25,93,0,67,80,0,69,88,0,81,92,0,88,67,0,96,149,0]],
+      [366,1152,[100,0,442,0,25,42,0,81,41,0,166,40,0],[99,0,337,0,25,42,0,81,40,0,166,38,0]],
+      [367,384,[100,0,561,243,25,46,18,80,111,45,81,43,19,120,41,17,167,115,48,168,122,50,169,195,
+        80],[30,0,17,785,25,1,64,80,5,154,81,1,59,120,2,58,167,5,162,168,6,167,169,7,266]],
+      [368,1152,[100,0,9,0,28,4,0,61,41,0,103,61,0,143,44,0,170,9,0,171,39,0,172,29,0,173,24,0,174,
+        15,0,175,6,0,176,5,0]],
+      [369,384,[100,0,2270,961,16,116,48,25,93,38,46,93,40,177,91,38,178,89,38]],
+      [370,384,[100,0,2360,1001,25,94,38,68,95,40,81,92,38,178,94,37],[60,0,1522,642,25,80,34,60,
+        113,49,68,81,35,81,78,34,178,77,32],[30,0,10,1877,25,1,108,60,1,164,68,4,574,81,1,104,178,
+        0,100]],
+      [371,384,[100,0,1451,0,8,150,0,25,93,0,67,79,0,81,89,0,88,69,0,150,58,0,179,89,0],[30,0,525,
+        0,8,340,0,25,46,0,67,59,0,81,44,0,88,54,0,150,53,0,179,46,0]],
+      [372,1152,[100,0,437,0,25,43,0,81,40,0,166,37,0],[99,0,334,0,25,44,0,81,41,0,166,41,0],[10]],
+      [373,384,[100,0,584,239,25,46,19,80,111,45,81,44,19,167,117,47,168,123,52,169,186,79,180,43,
+        18],[30,0,17,794,25,2,63,80,4,154,81,2,61,167,5,159,168,5,171,169,5,258,180,1,58]],
+      [374,1152,[100,119,36,0,126,34,0,138,36,0,147,9,0]],
+      [375,384,[100,0,1259,534,25,72,29,44,106,45,46,80,34,59,79,34,65,76,33,177,67,28],[30,0,8,
+        1633,25,1,94,44,5,678,46,1,111,59,1,109,65,0,107,177,0,91]],
+      [376,864,[100,0,1072,0,26,45,0,86,47,0,99,43,0]],
+      [377,960,[100,0,968,0,63,44,0,72,42,0,83,40,0],[30,0,898,0,63,42,0,72,38,0,83,39,0]],
+      [378,540,[100,0,1665,0,7,63,0,129,63,0]], [379,540,[100,0,1665,0,7,63,0,129,63,0]],
+      [380,1536,[100,0,629,0,12,31,0,29,28,0]], [381,1872,[100,0,500,0,72,21,0,108,46,0,181,44,0]],
+      [382,1080,[100,0,836,0,42,24,0,92,70,0,95,35,0,129,38,0]],
+      [383,580,[100,0,1435,0,42,31,0,92,92,0,129,63,0,182,89,0]],
+      [384,1020,[100,0,882,0,41,40,0,97,38,0,114,25,0]],
+      [385,1020,[100,0,883,0,41,39,0,74,37,0,114,26,0]],
+      [386,1020,[100,0,852,0,41,38,0,89,34,0,90,41,0,114,25,0]],
+      [387,1020,[100,0,853,0,41,42,0,63,36,0,95,41,0,114,25,0]],
+      [388,1020,[100,0,876,0,7,37,0,17,39,0,41,40,0,114,26,0]],
+      [389,720,[100,0,1309,0,58,85,0,183,52,0]], [390,720,[100,0,1315,0,7,51,0,183,53,0]],
+      [391,720,[100,0,1239,0,74,82,0,104,55,0,184,51,0]],
+      [392,720,[100,0,1238,0,63,52,0,154,85,0,183,53,0]], [393,720,[100,0,1311,0,89,52,0,183,56,0]],
+      [394,1368,[100,85,6667,0]], [395,912,[100,0,20,561,25,9,123,126,1,25]],
+      [396,540,[100,0,1660,0,25,59,0]], [397,840,[100,0,1097,0,34,48,0,124,45,0]],
+      [398,1728,[100,0,520,0,64,138,0,88,43,0,98,65,0]], [399,960,[100,0,963,0,127,69,0]],
+      [400,528,[100,0,1894,0]], [401,288,[100,0,2901,0,12,91,0,72,94,0,86,87,0,141,86,0]],
+      [402,816,[100,0,1102,0,12,48,0,90,48,0]], [403,720,[100,0,1389,0]],
+      [404,384,[100,0,2126,0,7,74,0,25,111,0,26,75,0]],
+      [405,576,[100,0,1356,0,26,58,0,62,59,0,76,63,0,92,52,0,101,54,0]],
+      [406,576,[100,0,1320,0,25,54,0,26,55,0,76,60,0,101,53,0,109,59,0]],
+      [407,1008,[100,0,819,0,25,65,0,81,64,0,185,41,0]],
+      [408,768,[100,0,702,0,186,62,0,187,35,0,188,65,0]], [409,100,[100,0,10000,0]],
+      [410,672,[100,0,589,0,8,96,0,25,33,0,26,33,0,104,29,0,126,28,0,182,36,0],[30,0,121,293,8,28,
+        59,25,10,21,26,8,18,104,8,16,126,10,17,182,10,19]],
+      [411,936,[100,0,173,0,25,19,0,46,52,0,70,20,0,126,65,0,128,11,0,138,51,0,189,17,0],[80,0,161,
+        0,25,18,0,46,49,0,70,17,0,126,65,0,128,11,0,138,47,0,189,18,0],[30,0,0,96,25,1,19,46,0,50,
+        70,2,18,126,0,60,128,0,11,138,0,49,189,2,18]], [412,480,[100,0,2060,0,86,70,0]],
+      [413,912,[100,0,1037,0,27,43,0,58,43,0,86,45,0]],
+      [414,576,[100,0,1059,0,190,73,0,191,47,0],[50,0,798,0,1,77,0,190,60,0,191,41,0]],
+      [415,480,[100,0,1627,0,27,66,0,33,67,0,192,65,0,193,61,0],[50,0,1378,0,27,54,0,33,59,0,192,
+        58,0,193,56,0,194,65,0]], [416,432,[100,0,1976,0,14,75,0,33,73,0]],
+      [417,480,[100,0,1569,0,2,64,0,191,64,0,195,96,0],[50,0,1040,0,2,54,0,191,55,0,195,83,0]],
+      [418,480,[100,0,1597,0,8,65,0,31,99,0,36,95,0]],
+      [419,672,[100,0,1192,0,34,42,0,40,82,0,196,52,0],[70,0,1076,0,34,41,0,40,82,0,196,50,0]],
+      [420,528,[100,0,1763,0,25,105,0,36,65,0,117,100,0,197,109,0]],
+      [421,288,[100,0,1194,1676,58,39,53,115,39,55,151,50,71],[40,0,0,2832,58,0,90,115,0,96,151,0,
+        120]],
+      [422,816,[100,0,183,69,68,28,11,119,25,10,126,25,10,138,23,9,198,35,13],[60,0,164,64,68,28,
+        10,119,23,9,126,23,10,138,24,9,198,33,15],[30,0,43,207,68,8,33,119,5,30,126,5,30,138,5,29,
+        198,9,41]], [423,1440,[100,0,340,0,74,32,0,87,17,0,121,81,0,199,102,0]],
+      [424,1440,[100,0,431,0,52,105,0,89,36,0,113,49,0]],
+      [425,1440,[100,0,489,0,63,41,0,176,109,0]], [426,1440,[100,0,618,0,15,49,0,27,34,0,31,108,0]],
+      [427,1440,[100,0,440,0,36,38,0,82,52,0,162,114,0,200,73,0]],
+      [428,576,[100,0,1571,0,25,62,0,45,32,0,72,96,0,80,134,0,81,58,0],[60,0,1442,0,25,60,0,45,29,
+        0,72,92,0,80,131,0,81,54,0],[30,0,0,1116,25,1,49,45,1,27,72,2,81,80,3,118,81,1,46]],
+      [429,864,[100,0,1108,0,12,45,0]], [430,720,[100,0,1389,0]], [431,1440,[100,0,673,0,68,27,0]],
+      [432,1080,[100,0,867,0,15,39,0,118,33,0]], [433,1296,[100,0,707,0,25,57,0,101,60,0]],
+      [434,1152,[100,0,390,0,43,153,0,68,48,0,201,69,0]],
+      [435,1152,[100,0,245,75,50,46,14,68,33,9,76,45,14],[80,0,230,70,50,47,15,68,33,9,76,45,13],
+        [30,0,53,226,50,16,49,68,10,32,76,11,43]], [436,576,[100,0,1636,0,56,97,0,115,93,0]],
+      [437,720,[100,0,1353,0,71,87,0,115,85,0]],
+      [438,780,[100,0,795,0,155,39,0,159,36,0,202,58,0],[30,0,574,0,155,32,0,159,28,0,202,50,0]],
+      [439,780,[100,0,1023,0,159,45,0,203,78,0,204,50,0],[30,0,758,0,159,33,0,203,64,0,204,38,0]],
+      [440,576,[100,0,423,0,8,93,0,76,66,0,138,46,0,166,79,0,205,28,0,206,72,0],[30,0,0,421,8,0,95,
+        66,0,36,76,0,69,138,0,45,166,0,80,205,0,28,206,0,72]], [441,1536,[100,11,6666,0]],
+      [442,1536,[100,6,6667,0]], [443,1536,[100,79,6666,0]], [444,1536,[100,85,6666,0]],
+      [445,936,[100,0,1062,0,207,40,0],[25,0,974,0,207,38,0]],
+      [446,840,[100,0,1118,0,99,48,0,183,46,0]],
+      [447,864,[100,0,923,0,7,44,0,24,100,0,72,45,0,96,45,0]],
+      [448,864,[100,0,1036,0,6,76,0,86,79,0,108,49,0,113,41,0,114,26,0]],
+      [449,672,[100,0,1356,0,6,86,0,86,90,0,91,53,0,129,57,0]],
+      [450,600,[100,0,1075,432,15,42,16,51,68,27,68,66,26,205,22,9],[30,0,920,1174,15,33,42,51,49,
+        60,68,49,60,205,14,18]], [451,1344,[100,0,744,0]],
+      [452,648,[100,0,1279,0,19,120,0,41,61,0,116,59,0]],
+      [453,576,[100,0,1247,0,19,118,0,42,29,0,208,134,0]],
+      [454,1020,[100,0,864,0,12,36,0,19,33,0,25,40,0,209,35,0]],
+      [455,861,[100,0,764,0,72,67,0,74,95,0,100,115,0]],
+      [456,840,[100,0,454,194,46,64,25,119,33,13,135,33,12,175,33,12,177,50,20,210,49,20],[30,0,0,
+        621,46,1,89,119,0,47,135,1,45,175,1,46,177,1,72,210,1,70]],
+      [457,768,[100,0,912,0,96,44,0,97,42,0,203,43,0]],
+      [458,960,[100,0,822,0,17,39,0,25,38,0,33,37,0,96,42,0]],
+      [459,768,[100,0,918,0,71,39,0,191,41,0,211,37,0],[50,0,770,0,71,39,0,191,39,0,211,36,0]],
+      [460,576,[100,0,1664,0,34,25,0,124,26,0]],
+      [461,768,[100,0,760,0,25,34,0,96,76,0,159,35,0,212,68,0,213,72,0,214,40,0]],
+      [462,768,[100,0,524,0,71,25,0,159,50,0,162,65,0,186,67,0],[50,0,420,0,71,24,0,159,49,0,162,
+        66,0,186,66,0]],
+      [463,2880,[100,0,134,144,49,34,33,102,18,18,172,9,11,173,29,30,178,23,23,215,21,21],[30,0,0,
+        271,49,0,70,102,0,38,172,0,20,173,0,59,178,0,48,215,0,44]],
+      [464,1472,[100,0,563,0,43,29,0,47,27,0,216,26,0,217,28,0]],
+      [465,1548,[100,0,629,0,23,82,0,83,51,0,218,38,0]],
+      [466,824,[100,0,285,0,109,38,0,173,60,0,174,75,0,219,67,0,220,37,0,221,57,0]],
+      [467,384,[100,0,2271,0,51,130,0,80,149,0,81,134,0,168,154,0,222,152,0,223,132,0]],
+      [468,800,[100,0,511,0,219,85,0,224,84,0,225,5,0,226,30,0,227,55,0]],
+      [469,384,[100,0,2451,0,64,119,0,81,136,0,223,134,0],[50,0,3471,0,64,135,0,81,151,0,223,150,
+        0]], [470,800,[100,0,951,0,12,52,0,25,72,0,81,73,0,96,82,0,228,48,0]],
+      [471,384,[100,0,2054,0,8,72,0,25,138,0,109,5,0,229,54,0],[40,0,2853,0,8,79,0,25,148,0,109,5,
+        0,229,62,0]],
+      [472,384,[100,0,1338,0,230,144,0],[90,0,282,0,126,88,0,230,64,0],[80,0,262,0,126,83,0,225,61,
+        0,230,67,0],[60,0,213,0,126,84,0,205,47,0,225,61,0,230,66,0],[40,0,190,0,66,39,0,126,83,0,
+        205,44,0,225,62,0,230,66,0],[20,0,0,198,66,0,38,126,0,84,205,0,42,225,0,61,230,0,66]],
+      [473,972,[100,0,1022,0,86,44,0]], [474,824,[100,0,1070,0,231,46,0],[30,231,126,0]],
+      [475,1960,[100,0,493,0,32,25,0,40,25,0,232,22,0,233,21,0]],
+      [476,676,[100,0,998,0,32,44,0,56,46,0,72,43,0,96,84,0]],
+      [477,576,[100,0,1532,0,15,90,0,31,132,0,234,60,0,235,65,0]],
+      [478,1816,[100,0,364,0,15,65,0,35,60,0,211,72,0,235,15,0,236,18,0]],
+      [479,1152,[100,0,391,0,25,43,0,140,104,0,146,37,0,206,59,0,235,43,0,237,47,0,238,35,0,239,61,
+        0,240,64,0,241,30,0,242,40,0],[80,0,375,0,25,38,0,140,104,0,146,37,0,206,61,0,235,43,0,237,
+        47,0,238,37,0,239,61,0,240,63,0,241,31,0,242,37,0,243,29,0]],
+      [480,504,[100,0,832,0,65,30,0,205,177,0,227,130,0,244,109,0,245,30,0,246,109,0],[80,0,772,0,
+        65,30,0,205,176,0,227,128,0,244,104,0,245,30,0,246,106,0],[50,0,631,0,65,30,0,205,176,0,
+        227,125,0,234,58,0,243,65,0,244,103,0,245,30,0,246,102,0],[3,0,584,0,65,30,0,205,175,0,227,
+        124,0,234,54,0,243,65,0,244,102,0,245,30,0,246,97,0],[1]],
+      [481,576,[100,0,1054,0,8,134,0,46,41,0,76,73,0,143,10,0,166,121,0]], [482,1816,[100,0,551,0]],
+      [483,432,[100,0,2100,0,115,69,0,240,93,0],[30,0,1653,0,115,60,0,240,93,0]],
+      [484,1250,[100,0,498,0,8,22,0,29,28,0,31,87,0,39,27,0,40,29,0,55,29,0,211,49,0,235,34,0],[20,
+        0,362,0,8,17,0,29,28,0,31,83,0,39,25,0,40,29,0,55,27,0,211,49,0,235,31,0]],
+      [485,1728,[100,0,514,0,22,43,0,26,108,0,229,94,0]], [486,2304,[100,0,404,0,6,62,0,82,36,0]],
+      [487,1536,[100,0,479,0,72,72,0,247,81,0]], [488,672,[100,0,703,0,22,102,0,87,120,0,248,58,0]],
+      [489,1536,[100,0,561,0,23,102,0,116,57,0]],
+      [490,1536,[100,0,219,0,28,34,0,50,128,0,53,33,0,172,131,0],[50,0,13,0,28,12,0,50,25,0,53,3,0,
+        126,99,0,172,34,0],[30,0,1,3,28,2,4,50,4,8,53,0,1,126,44,61,172,18,19]],
+      [491,576,[100,0,1443,0,205,30,0],[80,0,1251,0,205,30,0,249,33,0]],
+      [492,576,[100,0,1022,0,50,128,0,86,500,0],[10,0,965,0,50,122,0,86,470,0,250,10,0]],
+      [493,540,[100,0,1796,0,245,200,0],[80,0,1691,0,245,199,0]], [494,1536,[100,0,651,0],[70]],
+      [495,540,[100,0,1806,0,65,66,0],[80,0,1085,0,65,49,0,103,49,0,143,49,0,174,49,0],[61,0,1806,
+        0,65,66,0],[60,0,1662,0,65,65,0,125,28,0],[51,0,1806,0,65,66,0],[50,0,1679,0,65,65,0,243,
+        20,0,251,20,0],[41,0,1806,0,65,66,0],[40,0,1624,0,65,65,0,123,17,0,205,17,0],[31,0,1806,0,
+        65,66,0],[30,0,1747,0,65,65,0,252,6,0],[11,0,1806,0,65,66,0]],
+      [496,576,[100,0,1694,0,65,65,0],[80,0,1024,0,65,49,0,103,49,0,143,49,0,174,49,0],[61,0,1694,
+        0,65,65,0],[60,0,1558,0,65,65,0,125,28,0],[51,0,1694,0,65,65,0],[50,0,1574,0,65,65,0,243,
+        20,0,251,20,0],[41,0,1694,0,65,65,0],[40,0,1523,0,65,65,0,123,17,0,205,17,0],[31,0,1694,0,
+        65,65,0],[30,0,1638,0,65,65,0,252,6,0],[11,0,1694,0,65,65,0]],
+      [497,384,[100,0,2398,1018,25,93,38,68,95,40,81,93,39,178,92,38],[60,0,1542,654,25,81,33,60,
+        116,49,68,83,35,81,80,33,178,78,33],[30,0,11,1914,25,1,109,60,1,165,68,4,588,81,0,106,178,
+        1,104]],
+      [498,384,[100,0,1487,0,8,149,0,25,97,0,67,83,0,81,92,0,88,69,0,150,58,0,179,90,0],[30,0,568,
+        0,8,334,0,25,53,0,67,73,0,81,49,0,88,54,0,150,53,0,179,44,0]],
+      [499,1152,[100,0,444,0,25,43,0,81,41,0,166,40,0],[99,0,343,0,25,42,0,81,41,0,166,37,0]],
+      [500,384,[100,0,573,240,25,47,19,80,113,45,81,43,17,167,117,47,168,122,50,169,195,80,180,40,
+        17],[30,0,18,767,25,1,61,80,5,153,81,1,59,167,5,160,168,5,168,169,6,271,180,1,54]],
+      [501,1152,[100,119,36,0,126,35,0,138,36,0,147,7,0]],
+      [502,384,[100,0,2221,936,25,90,39,44,116,48,46,92,40,59,93,38,65,92,39,177,88,38],[30,0,3,
+        2750,25,0,120,44,1,897,46,0,127,59,0,123,65,0,124,177,0,120]], [503,1288,[100,0,776,0]],
+      [504,1288,[100,0,776,0]], [505,2864,[100,0,349,0]],
+      [506,432,[100,0,1774,0,233,63,0,253,75,0]],
+      [507,1024,[100,0,43,0,52,45,0,121,46,0,144,3,0,145,18,0,161,45,0,162,75,0,211,68,0,254,43,0,
+        255,3,0]], [508,432,[100,0,1774,0,233,63,0,253,75,0]],
+      [509,540,[100,0,508,0,15,73,0,126,77,0,140,129,0,233,29,0],[70,0,490,0,15,71,0,126,77,0,140,
+        119,0,233,26,0,243,19,0],[40,0,411,0,15,63,0,126,73,0,140,107,0,205,30,0,233,25,0,243,19,
+        0],[30,0,363,0,15,60,0,78,21,0,126,70,0,140,95,0,205,31,0,233,20,0,243,19,0]],
+      [510,432,[100,0,159,0,11,71,0,41,93,0,65,11,0,78,42,0,85,67,0,119,52,0,126,50,0,256,44,0,257,
+        74,0],[50,0,154,0,11,71,0,41,85,0,65,11,0,78,43,0,85,68,0,119,53,0,126,52,0,256,44,0,257,
+        76,0]], [511,780,[100,0,953,0,155,43,0,191,40,0,258,39,0]],
+      [512,780,[100,0,1051,0,163,48,0,191,42,0,259,76,0]], [513,1500,[100,0,667,0]],
+      [514,648,[100,0,1313,0,154,53,0],[30,0,1082,0,154,47,0]], [515,672,[100,0,1238,0,134,83,0]],
+      [516,580,[100,0,1444,0,42,31,0,92,92,0,129,60,0,182,87,0]],
+      [517,1840,[100,0,490,0,13,47,0,14,44,0,25,40,0]], [518,964,[100,0,1037,0]],
+      [519,768,[100,0,909,0,96,45,0,97,41,0,203,43,0]],
+      [520,768,[100,0,903,0,71,41,0,191,41,0,211,38,0],[50,0,753,0,71,39,0,191,40,0,211,38,0]],
+      [521,840,[100,0,1150,0,34,21,0,124,21,0]],
+      [522,676,[100,0,1309,0,15,85,0,31,127,0,234,54,0,235,58,0,243,50,0]],
+      [523,768,[100,0,498,0,46,71,0,76,46,0,193,78,0,205,32,0,260,67,0],[70,0,479,0,46,68,0,76,46,
+        0,193,76,0,205,32,0,243,19,0,260,66,0],[50,0,368,0,46,59,0,76,45,0,193,67,0,205,32,0,239,
+        88,0,243,19,0,256,62,0,260,58,0],[30,0,329,0,46,54,0,76,45,0,96,23,0,193,62,0,205,31,0,239,
+        87,0,243,19,0,256,61,0,260,56,0]], [524,576,[100,0,1555,0,6,129,0,21,59,0,30,60,0]],
+      [525,700,[100,0,986,0,6,115,0,82,83,0,97,78,0]],
+      [526,1000,[100,0,901,0,21,107,0,72,124,0,92,49,0,261,25,0]],
+      [527,780,[100,0,1211,0,25,23,0,152,135,0,235,16,0]], [528,1000,[100,0,727,0,82,35,0]],
+      [529,1000,[100,0,943,0,25,20,0,152,133,0,220,25,0,235,16,0],[80,0,629,0,25,20,0,152,117,0,
+        220,24,0,235,15,0]], [530,1000,[100,0,841,0,10,42,0,21,41,0,72,122,0]],
+      [531,1000,[100,0,657,0,10,41,0,21,37,0,72,115,0]],
+      [532,864,[100,0,1076,0,13,47,0,102,75,0,262,35,0],[80,0,977,0,13,47,0,102,77,0,262,34,0]],
+      [533,960,[100,0,419,0,8,86,0,25,18,0,43,39,0,112,37,0,152,111,0,235,15,0,263,39,0],[80,0,391,
+        0,8,85,0,25,19,0,43,39,0,112,36,0,152,110,0,235,15,0,263,39,0]],
+      [534,1000,[100,0,610,0,112,32,0,135,65,0,227,29,0,235,15,0],[50,0,579,0,112,30,0,135,63,0,
+        227,34,0,235,15,0],[30,0,688,0,112,37,0,135,68,0,227,37,0,235,15,0,264,32,0]],
+      [535,100,[100,0,10000,0]], [536,960,[100,0,922,0,26,42,0,62,43,0,92,39,0,265,39,0]],
+      [537,1426,[100,0,562,0,6,85,0,82,51,0,97,51,0],[40,0,500,0,6,85,0,82,50,0,86,148,0,97,49,0]],
+      [538,960,[100,0,680,0,94,66,0,97,64,0,131,67,0],[40,0,584,0,94,59,0,97,60,0,131,63,0,175,47,
+        0]], [539,780,[100,0,712,0,11,90,0,87,61,0,94,141,0]],
+      [540,660,[100,0,1407,0,25,56,0,81,23,0]], [541,1200,[100,0,781,0,117,35,0]],
+      [542,960,[100,0,961,0,41,43,0,141,39,0]],
+      [543,792,[100,0,557,0,9,81,0,23,31,0,26,25,0,27,32,0,58,34,0,96,42,0,176,128,0,228,26,0,266,
+        106,0,267,35,0],[60,0,531,0,9,78,0,23,32,0,26,26,0,27,31,0,46,100,0,58,32,0,96,45,0,176,
+        127,0,228,26,0,266,107,0,267,35,0]],
+      [544,672,[100,0,731,0,29,38,0,39,37,0,40,38,0,96,37,0,211,71,0,235,41,0,266,100,0],[50,0,818,
+        0,29,38,0,39,40,0,40,41,0,96,37,0,211,76,0,235,46,0,266,107,0],[20,0,549,0,29,34,0,39,35,0,
+        40,38,0,96,29,0,211,71,0,235,38,0,266,99,0]], [545,1776,[100,0,538,0,89,27,0,236,24,0]],
+      [546,1620,[100,0,239,0,205,17,0,268,49,0],[95,0,222,0,25,29,0,205,18,0,268,45,0],[75,0,178,0,
+        25,27,0,189,56,0,205,16,0,268,45,0],[70,0,174,0,25,26,0,189,55,0,205,16,0,245,25,0,268,45,
+        0],[50,0,110,0,25,17,0,189,47,0,205,13,0,244,36,0,245,22,0,268,30,0,269,26,0],[40,0,104,0,
+        25,18,0,189,47,0,205,13,0,244,36,0,245,23,0,268,30,0,269,26,0],[30,0,92,0,25,14,0,189,46,0,
+        205,13,0,244,36,0,245,22,0,264,5,0,268,27,0,269,25,0],[28,0,87,0,25,15,0,189,45,0,205,12,0,
+        244,35,0,245,22,0,264,5,0,268,27,0,269,25,0],[15,0,44,48,25,7,7,189,22,23,205,5,7,243,8,6,
+        244,17,18,245,11,11,264,3,3,268,13,13,269,13,12]],
+      [547,1672,[100,0,102,0,8,45,0,50,30,0,119,24,0,126,26,0,138,31,0]],
+      [548,676,[100,0,1359,0,34,25,0,72,59,0,86,58,0,270,123,0,271,1,0]],
+      [549,576,[100,0,663,0,60,129,0,65,114,0,125,61,0,205,109,0,245,29,0],[70,0,522,0,60,126,0,65,
+        112,0,125,61,0,205,102,0,245,29,0,272,87,0],[50]], [551,1078,[100,273,90,0],[26,273,8,82]],
+      [552,1000,[100,274,17,0,275,267,0,276,16,0,277,66,0,278,8,0]],
+      [553,496,[100,0,1294,0,279,97,0,280,269,0,281,175,0,282,1000,0],[16,0,841,449,279,63,34,280,
+        175,94,281,114,61,282,652,348]],
+      [554,268,[100,0,2778,0,25,1385,0,283,64,0,284,95,0,285,67,0],[26,0,1125,1616,25,568,817,283,
+        26,38,284,39,56,285,28,40]],
+      [555,1000,[100,286,167,0,287,3155,0,288,75,0],[21,286,152,0,287,2882,0,288,69,0,289,172,0]],
+      [556,382,[100,0,1527,0,290,866,0,291,704,0,292,180,0,293,165,0,294,166,0,295,172,0,296,109,0,
+        297,376,0,298,36,0]],
+      [557,384,[100,0,1697,0,25,827,0,299,770,0,300,170,0,301,193,0,302,139,0,303,65,0],[81,0,1586,
+        0,25,827,0,299,770,0,300,170,0,301,193,0,302,139,0,303,65,0]],
+      [558,1000,[100,304,300,0,305,35,0,306,37,0,307,94,0,308,84,0],[80,304,269,0,305,31,0,306,33,
+        0,307,85,0,308,76,0,309,44,0,310,45,0],[61,304,238,0,305,28,0,306,29,0,307,75,0,308,67,0,
+        309,39,0,310,39,0,311,37,0]],
+      [559,806,[100,0,922,0,312,522,0,313,155,0,314,62,0,315,42,0],[81,0,870,0,312,522,0,313,155,0,
+        314,62,0,315,42,0],[76,0,858,0,312,522,0,313,155,0,314,62,0,315,42,0,316,65,0]],
+      [560,1110,[100,0,590,0,317,188,0,318,189,0,319,189,0,320,79,0,321,54,0,322,15,0]],
+      [561,720,[100,0,1220,0,323,170,0,324,94,0]],
+      [562,714,[100,0,1136,0,25,318,0,325,181,0,326,96,0,327,70,0]],
+      [563,792,[100,0,1022,0,25,169,0,328,173,0,329,162,0,330,58,0,331,15,0]],
+      [564,781,[100,0,940,0,25,125,0,332,167,0,333,68,0,334,91,0,335,47,0]],
+      [565,795,[100,0,870,0,336,257,0,337,175,0,338,356,0]],
+      [566,795,[100,0,808,0,339,230,0,340,242,0,341,110,0,342,360,0]],
+      [567,1000,[100,343,901,0,344,38,0]], [568,1000,[100,345,823,0,346,92,0]],
+      [569,1000,[100,0,437,0,347,89,0,348,71,0,349,51,0,350,4,0]],
+      [570,1000,[100,0,400,0,351,101,0,352,60,0,353,41,0,354,10,0],[81,0,232,0,351,101,0,352,60,0,
+        353,41,0,354,10,0]], [571,1000,[100,0,627,0,355,717,0,356,88,0,357,39,0,358,146,0]],
+      [572,677,[100,0,414,0,359,955,0,360,1000,0,361,300,0],[11,0,9,397,359,22,933,360,23,977,361,
+        7,293]], [574,1000,[100,362,814,0,363,90,0,364,69,0]],
+      [575,1275,[100,0,324,0,365,317,0],[26,0,295,0,365,317,0]],
+      [576,299,[100,0,0,2206,25,0,558,366,0,615,367,0,207,368,0,88,369,0,63,370,0,48,371,0,72,372,
+        0,15,373,0,6]], [577,1000,[100,374,849,0,375,80,0,376,67,0]],
+      [586,1081,[100,0,713,0,8,131,0,206,112,0,377,93,0,378,90,0,379,38,0,380,31,0]],
+      [588,386,[100,0,2289,0,25,52,0,128,28,0,381,153,0,382,96,0,383,22,0],[31,0,12,2162,25,0,52,
+        128,0,27,381,1,153,382,1,96,383,0,22]], [590,100,[100,0,10000,0]], [594,1379,[100,0,725,0]],
+      [596,1446,[100,0,547,0,75,93,0,76,96,0,81,138,0],[30,0,0,463,75,0,93,76,0,93,81,0,113,146,0,
+        54]], [597,1632,[100,0,541,0],[50,0,531,0,35,25,0]], [598,1248,[100,0,731,0,34,31,0]],
+      [599,960,[100,0,724,0],[30,0,523,0]], [600,768,[100,0,1202,0,72,83,0,92,45,0]],
+      [601,1152,[100,0,812,0,15,35,0,25,64,0]], [602,1344,[100,0,657,0,27,29,0,96,32,0]],
+      [603,1536,[100,0,599,0]], [604,1584,[100,0,590,0,5,28,0,27,49,0]],
+      [605,768,[100,0,1016,0,19,50,0,25,49,0,86,40,0,87,45,0,94,47,0,229,45,0,384,6,0]],
+      [606,672,[100,0,908,0,12,40,0,74,43,0,87,41,0,100,42,0]],
+      [607,1150,[100,0,742,0,8,49,0,25,91,0,109,5,0,229,33,0],[40,0,1027,0,8,57,0,25,107,0,109,5,0,
+        229,40,0],[20,0,0,1007,8,2,57,25,3,102,109,0,5,229,1,39]],
+      [608,1216,[100,0,470,0,12,22,0,89,32,0,90,24,0,229,24,0,385,53,0,386,93,0]],
+      [609,1250,[100,0,669,0,24,88,0,63,35,0,72,36,0,231,36,0]],
+      [610,1450,[100,0,644,0,7,33,0,90,28,0]], [611,530,[100,0,1726,0,17,64,0,23,71,0]],
+      [618,576,[100,0,1116,0,205,29,0,249,22,0,387,35,0,388,42,0],[45,0,1517,0,205,30,0,249,24,0,
+        387,36,0,388,42,0]],
+      [619,576,[100,0,1025,0,50,127,0,86,499,0],[10,0,1018,0,50,125,0,86,508,0,250,10,0]],
+      [620,540,[100,0,1682,0,378,198,0]], [621,1536,[100,0,648,0]],
+      [622,2304,[100,0,429,0,20,61,0]], [623,1552,[100,0,182,0,52,182,0,53,8,0]],
+      [624,1345,[100,0,644,0,57,92,0]], [625,1345,[100,0,621,0,38,89,0]],
+      [626,972,[100,0,1022,0,86,44,0]], [627,864,[100,0,1133,0,17,47,0,58,46,0,86,47,0]],
+      [628,480,[100,0,2060,0,86,70,0]], [629,912,[100,0,1037,0,27,43,0,58,43,0,86,45,0]],
+      [630,576,[100,0,1059,0,190,73,0,191,47,0],[50,0,798,0,1,77,0,190,60,0,191,41,0]],
+      [631,480,[100,0,1627,0,27,66,0,33,67,0,192,65,0,193,61,0],[50,0,1378,0,27,54,0,33,59,0,192,
+        58,0,193,56,0,194,65,0]], [632,432,[100,0,1976,0,14,75,0,33,73,0]],
+      [633,480,[100,0,1569,0,2,64,0,191,64,0,195,96,0],[50,0,1040,0,2,54,0,191,55,0,195,83,0]],
+      [634,480,[100,0,1597,0,8,65,0,31,99,0,36,95,0]],
+      [635,672,[100,0,1192,0,34,42,0,40,82,0,196,52,0],[70,0,1076,0,34,41,0,40,82,0,196,50,0]],
+      [636,528,[100,0,1763,0,25,105,0,36,65,0,117,100,0,197,109,0]],
+      [637,288,[100,0,1194,1676,58,39,53,115,39,55,151,50,71],[40,0,0,2832,58,0,90,115,0,96,151,0,
+        120]],
+      [638,816,[100,0,183,69,68,28,11,119,25,10,126,25,10,138,23,9,198,35,13],[60,0,164,64,68,28,
+        10,119,23,9,126,23,10,138,24,9,198,33,15],[30,0,43,207,68,8,33,119,5,30,126,5,30,138,5,29,
+        198,9,41]], [639,1440,[100,0,340,0,74,32,0,87,17,0,121,81,0,199,102,0]],
+      [640,1440,[100,0,431,0,52,105,0,89,36,0,113,49,0]],
+      [641,1440,[100,0,489,0,63,41,0,176,109,0]], [642,1440,[100,0,618,0,15,49,0,27,34,0,31,108,0]],
+      [643,1440,[100,0,440,0,36,38,0,82,52,0,162,114,0,200,73,0]], [644,1180,[100,0,847,0]],
+      [645,1248,[100,0,602,0,93,84,0,94,34,0]], [646,1864,[100,0,536,0]],
+      [647,1248,[100,0,732,0,129,34,0,134,34,0]], [649,1672,[100,0,591,0,93,83,0]],
+    ].map(([id, ms, ...tramos]) => [id, { ms, tramos }]),
+  );
+  // Los que no están en Hercules: medidos en replays de XatiyaRO.
+  const RITMO_MEDIDO = new Set([551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 574, 575, 576, 577, 586, 588, 594]);
+
+  // 119. Esclavos de cada monstruo, por los ids del sim (NPC_SUMMONSLAVE de
+  // mob_skill_db pre-re de Hercules; Amon Ra, NPC_SUMMONMONSTER). Tras el id,
+  // una lista por tanda: [monstruo, cuántos, ...].
+  const ESCLAVOS = new Map(
+    [
+      [0, [98, 2, 87, 2, 134, 1, 293, 1, 323, 1]],
+      [6, [6, 3]],
+      [10, [205, 2]],
+      [13, [323, 1]],
+      [31, [89, 5]],
+      [37, [311, 8]],
+      [38, [239, 8]],
+      [41, [271, 3, 130, 2]],
+      [43, [15, 2]],
+      [45, [200, 10]],
+      [47, [46, 2]],
+      [54, [221, 8]],
+      [56, [49, 6]],
+      [57, [42, 5], [20, 7]],
+      [61, [73, 5]],
+      [69, [274, 2]],
+      [79, [62, 4]],
+      [81, [89, 2]],
+      [84, [289, 2]],
+      [93, [92, 3]],
+      [97, [127, 4]],
+      [101, [197, 4, 198, 1]],
+      [104, [83, 5]],
+      [107, [297, 2]],
+      [115, [94, 1, 108, 2, 111, 1, 112, 1]],
+      [120, [116, 2, 117, 2, 119, 1]],
+      [126, [33, 5]],
+      [135, [169, 1, 1, 1]],
+      [137, [16, 2]],
+      [142, [24, 3]],
+      [144, [66, 2]],
+      [156, [94, 6], [339, 2]],
+      [172, [85, 2]],
+      [175, [173, 3]],
+      [176, [6, 2, 255, 1, 234, 1, 220, 1, 168, 1]],
+      [181, [293, 3]],
+      [183, [307, 3]],
+      [203, [321, 6]],
+      [206, [215, 1]],
+      [207, [244, 16]],
+      [209, [184, 8]],
+      [212, [190, 5], [312, 4]],
+      [225, [339, 5]],
+      [228, [229, 6]],
+      [245, [288, 3, 224, 3]],
+      [256, [131, 6], [269, 10]],
+      [268, [320, 8]],
+      [279, [272, 3, 214, 2], [272, 10]],
+      [281, [5, 10]],
+      [282, [5, 3]],
+      [294, [138, 5], [250, 4]],
+      [296, [193, 2]],
+      [308, [259, 2]],
+      [315, [125, 3]],
+      [332, [129, 2, 324, 1, 325, 1, 26, 1]],
+      [333, [298, 2, 5, 2, 66, 1]],
+      [340, [278, 6, 193, 1]],
+      [343, [303, 5]],
+      [354, [347, 3]],
+      [356, [353, 3, 349, 1, 348, 1], [353, 5]],
+      [363, [358, 1, 362, 1, 359, 1, 360, 1, 361, 1]],
+      [370, [498, 1, 502, 1, 499, 1, 500, 1, 501, 1]],
+      [371, [497, 1, 502, 1, 499, 1, 500, 1, 501, 1]],
+      [372, [497, 1, 498, 1, 502, 1, 500, 1, 501, 1]],
+      [373, [497, 1, 498, 1, 502, 1, 499, 1, 501, 1]],
+      [374, [497, 1, 498, 1, 502, 1, 499, 1, 500, 1]],
+      [375, [497, 1, 498, 1, 499, 1, 500, 1, 501, 1]],
+      [395, [9, 1, 389, 1, 386, 1], [9, 2]],
+      [399, [398, 3]],
+      [410, [407, 1, 406, 1, 408, 1, 405, 1]],
+      [411, [410, 1]],
+      [422, [418, 2, 420, 2, 421, 1, 419, 1]],
+      [428, [342, 5]],
+      [429, [50, 1, 55, 1]],
+      [435, [432, 3, 433, 3]],
+      [436, [437, 1]],
+      [437, [436, 1]],
+      [438, [511, 2]],
+      [439, [512, 2]],
+      [440, [481, 3]],
+      [447, [446, 3]],
+      [450, [447, 3]],
+      [456, [455, 4]],
+      [463, [462, 2, 461, 2]],
+      [470, [469, 1, 467, 1]],
+      [472, [471, 1, 468, 1]],
+      [478, [476, 2]],
+      [479, [477, 4]],
+      [480, [548, 7, 184, 3]],
+      [490, [489, 5]],
+      [495, [618, 1, 619, 1, 620, 1, 621, 1]],
+      [496, [618, 1, 619, 1, 620, 1, 621, 1]],
+      [510, [173, 4]],
+      [516, [383, 2]],
+      [517, [9, 2]],
+      [521, [460, 2]],
+      [522, [477, 2]],
+      [523, [229, 6]],
+      [534, [528, 3]],
+      [546, [545, 5]],
+      [547, [205, 6, 229, 5, 193, 5]],
+      [549, [548, 7, 184, 3]],
+    ].map(([id, ...tandas]) => [id, tandas]),
+  );
+  // Por fila guardada: monstruo, cuántos, ms entre golpes (0: automático) y si
+  // es un esclavo puesto con su botón.
+  const ATACANTES_MAXIMOS = 25;
+  const DATOS_POR_ATACANTE = 4;
+
+  // 113. Lo que curan los consumibles, de item_db pre-re de Hercules (los [WOE]
+  // y Siege, de su ficha en xatiyaro.net): id, nombre, HP mínimo y máximo, SP
+  // mínimo y máximo. `rango`: se prepara y puede ser de un TOP10. `espera`:
+  // segundos hasta poder repetirlo. `parte`: % del máximo, sin bonos.
+  const CONSUMIBLES = [
+    [
+      "Potions",
+      [
+        { id: 501, nombre: "Red Potion", hp: [45, 65], rango: true },
+        { id: 502, nombre: "Orange Potion", hp: [105, 145] },
+        { id: 503, nombre: "Yellow Potion", hp: [175, 235], rango: true },
+        { id: 504, nombre: "White Potion", hp: [325, 405], rango: true },
+        { id: 505, nombre: "Blue Potion", sp: [40, 60], rango: true },
+        { id: 545, nombre: "Condensed Red Potion", hp: [45, 65], rango: true },
+        { id: 546, nombre: "Condensed Yellow Potion", hp: [175, 235], rango: true },
+        { id: 547, nombre: "Condensed White Potion", hp: [325, 405], rango: true },
+        { id: 598, nombre: "Light Red Potion", hp: [45, 65] },
+        { id: 599, nombre: "Light Orange Potion", hp: [105, 145] },
+        { id: 11500, nombre: "Light Yellow Potion", hp: [175, 235] },
+        { id: 11501, nombre: "Light White Potion", hp: [325, 405] },
+        { id: 11502, nombre: "Light Blue Potion", sp: [40, 60] },
+        { id: 11503, nombre: "Siege White Potion", hp: [400, 500] },
+        { id: 11504, nombre: "Siege Blue Potion", sp: [50, 70] },
+        { id: 50450, nombre: "[WOE] Condensed White Potion L", hp: [325, 405] },
+        { id: 50451, nombre: "[WOE] Blue Potion L", sp: [40, 60] },
+      ],
+    ],
+    [
+      "HP food",
+      [
+        {
+          id: 536,
+          nombre: "Ice Cream",
+          hp: [105, 145],
+          nota: "It can freeze you (25% before resistances). The time spent frozen is not subtracted.",
+        },
+        { id: 509, nombre: "White Herb", hp: [75, 115] },
+        { id: 517, nombre: "Meat", hp: [70, 100] },
+        { id: 520, nombre: "Hinalle Leaflet", hp: [175, 235] },
+        { id: 521, nombre: "Aloe Leaflet", hp: [325, 405] },
+        { id: 522, nombre: "Mastela Fruit", hp: [400, 600] },
+        { id: 529, nombre: "Candy", hp: [45, 65] },
+        { id: 530, nombre: "Candy Cane", hp: [105, 145] },
+        { id: 538, nombre: "Well-baked Cookie", hp: [160, 200] },
+        { id: 539, nombre: "Piece of Cake", hp: [270, 330] },
+        { id: 579, nombre: "Fresh Fish", hp: [100, 150] },
+        { id: 589, nombre: "Pizza", hp: [375, 445] },
+        { id: 11515, nombre: "Coconut", hp: [300, 400] },
+        { id: 11522, nombre: "Red Raffle Sap", hp: [400, 800], espera: 1 },
+        { id: 11523, nombre: "Yellow Raffle Sap", hp: [600, 1000], espera: 2 },
+        { id: 11524, nombre: "White Raffle Sap", hp: [800, 1200], espera: 3 },
+        { id: 11525, nombre: "Mora Hip Tea", hp: [1500, 2000], espera: 5 },
+      ],
+    ],
+    [
+      "SP food",
+      [
+        { id: 510, nombre: "Blue Herb", sp: [15, 30] },
+        { id: 514, nombre: "Grape", sp: [10, 15] },
+        { id: 533, nombre: "Grape Juice", sp: [15, 25] },
+        { id: 568, nombre: "Lemon", sp: [10, 20] },
+        { id: 578, nombre: "Strawberry", sp: [16, 28] },
+        { id: 11505, nombre: "Iris", sp: [150, 150] },
+        { id: 11520, nombre: "Mora Mandarin", sp: [50, 80] },
+        { id: 11526, nombre: "Rafflecino", sp: [120, 160] },
+      ],
+    ],
+    [
+      "HP and SP food",
+      [
+        { id: 518, nombre: "Honey", hp: [70, 100], sp: [20, 40] },
+        { id: 526, nombre: "Royal Jelly", hp: [325, 405], sp: [40, 60] },
+        { id: 566, nombre: "Tom Yum Goong", hp: [244, 350], sp: [10, 30] },
+        { id: 573, nombre: "Chocolate Drink", hp: [330, 410], sp: [45, 65] },
+        { id: 576, nombre: "Prickly Fruit", hp: [150, 300], sp: [20, 30] },
+        { id: 591, nombre: "Caviar Pancake", hp: [325, 405], sp: [40, 60] },
+        { id: 11521, nombre: "Pinguicula Berry Juice", hp: [400, 800], sp: [50, 80] },
+      ],
+    ],
+    [
+      "% of Max HP / SP",
+      [
+        { id: 607, nombre: "Yggdrasil Berry", parte: [100, 100] },
+        { id: 608, nombre: "Yggdrasil Seed", parte: [50, 50] },
+        { id: 12709, nombre: "Guyak Candy", parte: [30, 30] },
+        { id: 12196, nombre: "Hearty Rice Cake", parte: [50, 0] },
+        { id: 12195, nombre: "Plain Rice Cake", parte: [0, 20] },
+        { id: 12197, nombre: "Salty Rice Cake", parte: [10, 10] },
+        { id: 12192, nombre: "Pumpkin Pie", parte: [5, 5] },
+      ],
+    ],
+  ];
+  // Un consumible que no está en la lista: se escribe lo que cura de base.
+  const CONSUMIBLE_LIBRE = 1;
+  const CONSUMIBLE_POR_ID = new Map(
+    CONSUMIBLES.flatMap(([, lista]) => lista.map((uno) => [uno.id, uno])),
+  );
+  // Los scripts del equipo nombran unos objetos por su id y otros así.
+  const ID_DE_CONSUMIBLE = {
+    Red_Potion: 501,
+    Orange_Potion: 502,
+    Yellow_Potion: 503,
+    White_Potion: 504,
+    Red_Slim_Potion: 545,
+    Yellow_Slim_Potion: 546,
+    White_Slim_Potion: 547,
+    White_Herb: 509,
+    Meat: 517,
+    Candy: 529,
+    Candy_Striper: 530,
+    Well_Baked_Cookie: 538,
+    Piece_Of_Cake: 539,
+  };
+  // Lo que lanza cada nivel de Potion Pitcher y de Slim Potion Pitcher.
+  const POCION_DE_PITCHER = [501, 502, 503, 504, 505];
+  const pocionDeSlim = (nivel) => (nivel >= 10 ? 547 : nivel >= 6 ? 546 : 545);
+  // Clases del sim que aprenden cada pasiva.
+  const APRENDE_HP = new Set([1, 7, 13, 20, 21, 27, 35]);
+  const APRENDE_SP = new Set([5, 9, 11, 18, 20, 23, 25, 32, 39]);
+  const APRENDE_POCIONES = new Set([19, 33]);
+
+  const parteDe = (valor, porcentaje) => Math.trunc((valor * porcentaje) / 100);
+
+  // Mínimo, máximo y media de una tirada entera entre dos valores.
+  function tirada([minimo, maximo] = [0, 0], curar) {
+    let suma = 0;
+    for (let base = minimo; base <= maximo; base++) {
+      suma += curar(base);
+    }
+    return {
+      min: curar(minimo),
+      max: curar(maximo),
+      media: suma / (maximo - minimo + 1),
+    };
+  }
+
+  // pc_itemheal de Hercules. `rango`: 0 normal, 1 TOP10 (+50 %) y 2 TOP10 con
+  // Rogue Spirit (+100 %).
+  function curaDeConsumible(objeto, pj, rango) {
+    const heridas = (valor) => valor - parteDe(valor, 20 * pj.heridas);
+    if (objeto.parte) {
+      const [hp, sp] = objeto.parte;
+      const fijo = (valor) => ({ min: valor, max: valor, media: valor });
+      return {
+        hp: fijo(parteDe(pj.maxHp, hp)),
+        sp: fijo(parteDe(pj.maxSp, sp)),
+      };
+    }
+    const conRango = (bono) => bono + parteDe(bono, 50 * rango);
+    let bonoHp = conRango(
+      100 + 2 * pj.vit + 10 * pj.recuperaHp + 5 * pj.pociones,
+    );
+    bonoHp += pj.objetos;
+    bonoHp += parteDe(bonoHp, pj.porObjeto.get(objeto.id) ?? 0);
+    const bonoSp = conRango(
+      100 + 2 * pj.int + 10 * pj.recuperaSp + 5 * pj.pociones,
+    );
+    return {
+      hp: tirada(objeto.hp, (base) => {
+        const cura = Math.max(base, parteDe(base, bonoHp));
+        return heridas(cura + (pj.regeneracion ? parteDe(cura, 20) : 0));
+      }),
+      sp: tirada(objeto.sp, (base) =>
+        heridas(Math.max(base, parteDe(base, bonoSp))),
+      ),
+    };
+  }
+
+  // AM_POTIONPITCHER y CR_SLIMPITCHER de Hercules. El rango de la poción no
+  // cuenta: la skill la usa con potion_flag = 1.
+  function curaDePitcher(tipo, ajustes, pj) {
+    const heridas = (valor) => valor - parteDe(valor, 20 * pj.heridas);
+    if (tipo === "slim") {
+      const lanza =
+        100 +
+        10 * ajustes.lv +
+        10 * ajustes.pp +
+        5 * ajustes.pociones +
+        ajustes.poder;
+      const recibe = 100 + 10 * pj.recuperaHp + pj.curas;
+      return {
+        hp: tirada(CONSUMIBLE_POR_ID.get(pocionDeSlim(ajustes.lv)).hp, (base) =>
+          heridas(parteDe(parteDe(parteDe(base, lanza), 100 + 2 * pj.vit), recibe)),
+        ),
+        sp: tirada(undefined, () => 0),
+      };
+    }
+    const objeto = CONSUMIBLE_POR_ID.get(POCION_DE_PITCHER[ajustes.lv - 1]);
+    const lanza = 100 + 10 * ajustes.lv + 5 * ajustes.pociones;
+    const curar = (stat, pasiva) => (base) => {
+      let cura = Math.trunc((base * lanza * (100 + ajustes.espiritu)) / 10000);
+      cura = parteDe(cura, 100 + 2 * stat);
+      cura = parteDe(cura, 100 + 10 * pasiva);
+      cura += parteDe(cura, ajustes.poder);
+      cura += parteDe(cura, pj.curas + pj.curasDePitcher);
+      return heridas(cura);
+    };
+    return {
+      hp: tirada(objeto.hp, objeto.hp ? curar(pj.vit, pj.recuperaHp) : () => 0),
+      sp: tirada(objeto.sp, objeto.sp ? curar(pj.int, pj.recuperaSp) : () => 0),
+    };
+  }
+
+  // skill_castfix y skill_delay_fix: el cast baja con la DEX y el delay nunca
+  // baja del ataque de quien lanza. `minimo`: lo que se tarda en repetir.
+  function segundosPorPitcher(tipo, ajustes, minimo) {
+    const cast = tipo === "slim" ? Math.max(0, 1 - ajustes.dex / 150) : 0;
+    const delay = (tipo === "slim" ? 1 : 0.5) * (1 - ajustes.retardo / 100);
+    const ataque = (200 - ajustes.aspd) / 100;
+    return Math.max(cast + Math.max(delay, ataque, 0.1), minimo);
+  }
+
+  // El % por objeto del equipo ("bonus2 bAddItemHealRate"), que el sim ignora.
+  function curasPorObjeto() {
+    const { items, cards, combo } = window.Item.j_Items;
+    const refines = [
+      window.n_A_Weapon_refine,
+      window.n_DualWielding ? window.n_A_Weapon2_refine : 0,
+      window.n_A_HEAD_REFINE,
+      0,
+      0,
+      window.n_A_LEFT_REFINE,
+      window.n_A_BODY_REFINE,
+      window.n_A_SHOULDER_REFINE,
+      window.n_A_SHOES_REFINE,
+    ];
+    const total = new Map();
+    const sumar = (pieza, refine = 0) => {
+      // Lo que va detrás de un "if" depende de algo que aquí no se mira.
+      const [seguro] = String(pieza?.script ?? "").split(/\bif\s*\(/);
+      const bonos = seguro.matchAll(
+        /bonus2[\s(]*bAddItemHealRate\s*,\s*(\w+)\s*,\s*(\d+)(\s*\*\s*getrefine)?/g,
+      );
+      for (const [, objeto, valor, porRefine] of bonos) {
+        const id = Number(objeto) || ID_DE_CONSUMIBLE[objeto];
+        const bono = Number(valor) * (porRefine ? Number(refine) || 0 : 1);
+        total.set(id, (total.get(id) ?? 0) + bono);
+      }
+    };
+    window.n_A_Equip.forEach((id, hueco) => {
+      sumar(hueco > 10 ? combo[id] : items[id], refines[hueco]);
+    });
+    window.n_A_card.forEach((id) => sumar(cards[id]));
+    return total;
+  }
+
+  // Lo que el poteo y el combate necesitan del personaje que hay en la página.
+  function leerPersonaje() {
+    const w = window;
+    const tok = w.n_tok;
+    const numero = (id) =>
+      parseFloat(document.getElementById(id)?.textContent) || 0;
+    const regeneracion = !!w.n_A_Buf7[45];
+    return {
+      clase: w.n_A_JOB,
+      nivel: w.n_A_BaseLV,
+      str: w.n_A_STR,
+      agi: w.n_A_AGI,
+      vit: w.n_A_VIT,
+      int: w.n_A_INT,
+      dex: w.n_A_DEX,
+      luk: w.n_A_LUK,
+      maxHp: w.n_A_MaxHP,
+      maxSp: w.n_A_MaxSP,
+      regenHp: numero("A_HPR"),
+      regenSp: numero("A_SPR"),
+      frenesi: !!w.SkillSearch(258),
+      heridas: Number(w.n_A_Buf6[18]) || 0,
+      regeneracion,
+      objetos: Number(tok[103]) || 0,
+      // El sim suma aquí la Regeneration Potion, que solo cuenta en objetos.
+      curas: (Number(tok[100]) || 0) - (regeneracion ? 20 : 0),
+      curasDePitcher:
+        Number(
+          w.Etc.GetValueByKey(
+            tok[112],
+            w.Item.GetCalculatorCanonicalSkillId(245),
+          ),
+        ) || 0,
+      porObjeto: curasPorObjeto(),
+    };
+  }
+
+  // Lo más rápido que se usa un consumible seguido, en segundos. Hercules deja
+  // 0,1, pero en 60 replays nadie baja de 0,3 al mantener el poteo.
+  const SEGUNDOS_POR_USO = 0.3;
+  const AUTOMATICO = -1;
+
+  const poteoVacio = () => ({
+    cada: SEGUNDOS_POR_USO,
+    natural: true,
+    recuperaHp: AUTOMATICO,
+    recuperaSp: AUTOMATICO,
+    pociones: AUTOMATICO,
+    objetos: [],
+    pp: {
+      cuantos: 0,
+      lv: 4,
+      pociones: 10,
+      espiritu: 0,
+      aspd: 150,
+      retardo: 0,
+      poder: 0,
+    },
+    slim: {
+      cuantos: 0,
+      lv: 10,
+      pp: 5,
+      pociones: 10,
+      dex: 99,
+      aspd: 150,
+      retardo: 0,
+      poder: 0,
+    },
+  });
+
+  // En la build va como lista de números.
+  function guardarPoteo(ajustes) {
+    const suelto = ({ objetos, pp, slim, cada, ...resto }) => [
+      Math.round(cada * 1000),
+      ...Object.values(resto).map(Number),
+    ];
+    if (JSON.stringify(ajustes) === JSON.stringify(poteoVacio())) {
+      return 0;
+    }
+    return [
+      suelto(ajustes),
+      ajustes.objetos.map(({ id, rango, hp, sp }) => [id, rango, hp, sp]),
+      Object.values(ajustes.pp).map(Number),
+      Object.values(ajustes.slim).map(Number),
+    ];
+  }
+
+  function cargarPoteo(guardado) {
+    const ajustes = poteoVacio();
+    if (!Array.isArray(guardado)) {
+      return ajustes;
+    }
+    const [suelto, objetos, pp, slim] = guardado.map((parte) =>
+      Array.isArray(parte) ? parte : [],
+    );
+    // Puede traer dos números de más al final: la VIT y la INT de antes.
+    const poner = (destino, claves, valores) => {
+      claves.forEach((clave, i) => {
+        const valor = Number(valores?.[i]);
+        if (Number.isFinite(valor) && valores.length >= claves.length) {
+          destino[clave] = valor;
+        }
+      });
+    };
+    if (suelto?.length === 5) {
+      const [cada, natural, recuperaHp, recuperaSp, pociones] =
+        suelto.map(Number);
+      Object.assign(ajustes, {
+        cada: Math.max(0.1, cada / 1000 || SEGUNDOS_POR_USO),
+        natural: !!natural,
+        recuperaHp,
+        recuperaSp,
+        pociones,
+      });
+    }
+    poner(ajustes.pp, Object.keys(ajustes.pp), pp);
+    poner(ajustes.slim, Object.keys(ajustes.slim), slim);
+    ajustes.objetos = (objetos ?? [])
+      .map(([id, rango, hp, sp]) => ({
+        id: Number(id),
+        rango: Number(rango) || 0,
+        hp: Number(hp) || 0,
+        sp: Number(sp) || 0,
+      }))
+      .filter(
+        ({ id }) => id === CONSUMIBLE_LIBRE || CONSUMIBLE_POR_ID.has(id),
+      );
+    return ajustes;
+  }
+
+  // Lo que recupera por segundo un personaje usando todo lo elegido sin parar.
+  function calcularPoteo(ajustes, leido) {
+    const auto = (valor, aprende) =>
+      valor === AUTOMATICO ? (aprende.has(leido.clase) ? 10 : 0) : valor;
+    const pj = {
+      ...leido,
+      recuperaHp: auto(ajustes.recuperaHp, APRENDE_HP),
+      recuperaSp: auto(ajustes.recuperaSp, APRENDE_SP),
+      pociones: auto(ajustes.pociones, APRENDE_POCIONES),
+    };
+    const nada = { hp: tirada(undefined, () => 0), sp: tirada(undefined, () => 0) };
+    // Con Frenzy no se usan objetos ni se recibe cura.
+    const objetos = ajustes.objetos.map((uno) => {
+      const objeto =
+        uno.id === CONSUMIBLE_LIBRE
+          ? { id: uno.id, hp: [uno.hp, uno.hp], sp: [uno.sp, uno.sp] }
+          : CONSUMIBLE_POR_ID.get(uno.id);
+      return {
+        espera: objeto.espera ?? 0,
+        cura: pj.frenesi ? nada : curaDeConsumible(objeto, pj, uno.rango),
+        porSegundo: 0,
+      };
+    });
+    // Un solo objeto por turno: primero los que tienen espera propia y el resto
+    // de los turnos, a partes iguales.
+    let turnos = 1 / ajustes.cada;
+    for (const objeto of objetos.filter(({ espera }) => espera)) {
+      objeto.porSegundo = Math.min(1 / objeto.espera, turnos);
+      turnos -= objeto.porSegundo;
+    }
+    const seguidos = objetos.filter(({ espera }) => !espera);
+    seguidos.forEach((objeto) => {
+      objeto.porSegundo = turnos / seguidos.length;
+    });
+    const skills = Object.fromEntries(
+      ["pp", "slim"].map((tipo) => {
+        const segundos = segundosPorPitcher(tipo, ajustes[tipo], ajustes.cada);
+        return [
+          tipo,
+          {
+            segundos,
+            porSegundo: ajustes[tipo].cuantos / segundos,
+            cura: pj.frenesi ? nada : curaDePitcher(tipo, ajustes[tipo], pj),
+          },
+        ];
+      }),
+    );
+    // Cada 6 s y 8 s, y cada 10 s las pasivas. Es la de estar quieto.
+    const natural =
+      ajustes.natural && !pj.frenesi
+        ? {
+            hp:
+              pj.regenHp / 6 +
+              pj.recuperaHp * (0.5 + pj.maxHp / 5000),
+            sp:
+              pj.regenSp / 8 +
+              pj.recuperaSp * (0.3 + pj.maxSp / 5000),
+          }
+        : { hp: 0, sp: 0 };
+    const fuentes = [...objetos, ...Object.values(skills)];
+    const suma = (que) =>
+      natural[que] +
+      fuentes.reduce(
+        (total, { cura, porSegundo }) => total + cura[que].media * porSegundo,
+        0,
+      );
+    return {
+      pj,
+      objetos,
+      skills,
+      natural,
+      hp: suma("hp"),
+      sp: suma("sp"),
+      potea: fuentes.some(({ porSegundo }) => porSegundo > 0),
+    };
+  }
+
+  const crearElemento = (etiqueta, propiedades = {}, ...hijos) => {
+    const elemento = Object.assign(
+      document.createElement(etiqueta),
+      propiedades,
+    );
+    elemento.append(...hijos);
+    return elemento;
+  };
+  const cifra = (valor, decimales = 0) =>
+    Number(valor).toLocaleString("en-US", {
+      minimumFractionDigits: decimales,
+      maximumFractionDigits: decimales,
+    });
+
+  // 113. El panel de pociones, igual para ti y para el Custom Player.
+  function crearPanelDePoteo({ id, titulo, abierto, alCambiar }) {
+    const crear = crearElemento;
+    let ajustes = poteoVacio();
+    let salidas = {};
+
+    const marca = crear("b", { className: "xro-activo" });
+    const aviso = crear("div", { className: "right" });
+    const cabecera = crear(
+      "td",
+      { className: "subheader point" },
+      `${titulo} `,
+      marca,
+      aviso,
+    );
+    const cuerpo = crear("td", { className: "xro-poteo" });
+    const fila = crear("tr", {}, cuerpo);
+    const elemento = crear(
+      "table",
+      { className: "tborder", id },
+      crear("tbody", {}, crear("tr", {}, cabecera), fila),
+    );
+    const plegar = (cerrado) => {
+      fila.hidden = cerrado;
+      aviso.textContent = cerrado ? "(click to show)" : "(click to hide)";
+    };
+    cabecera.addEventListener("click", () => plegar(!fila.hidden));
+    plegar(!abierto);
+
+    // Un número: fuera de los límites vuelve al más cercano.
+    function campoNumero(datos, clave, texto, [minimo, maximo, paso = 1], extra) {
+      const entrada = crear("input", {
+        type: "number",
+        min: minimo,
+        max: maximo,
+        step: paso,
+        value: datos[clave],
+        title: extra?.nota ?? "",
+      });
+      entrada.dataset.campo = clave;
+      entrada.addEventListener("change", () => {
+        const valor = parseFloat(entrada.value);
+        if (Number.isFinite(valor)) {
+          datos[clave] = Math.min(maximo, Math.max(minimo, valor));
+        }
+        entrada.value = datos[clave];
+        alCambiar();
+      });
+      return texto
+        ? crear("label", { title: extra?.nota ?? "" }, `${texto} `, entrada)
+        : entrada;
+    }
+
+    function campoLista(datos, clave, texto, opciones, nota = "") {
+      const select = crear("select", { title: nota });
+      select.append(...opciones.map(([valor, rotulo]) => new Option(rotulo, valor)));
+      select.value = String(datos[clave]);
+      select.dataset.campo = clave;
+      select.addEventListener("change", () => {
+        datos[clave] = Number(select.value);
+        alCambiar();
+      });
+      return texto
+        ? crear("label", { title: nota }, `${texto} `, select)
+        : select;
+    }
+
+    const niveles = (hasta) =>
+      Array.from({ length: hasta + 1 }, (_, i) => [i, String(i)]);
+    const conAuto = (hasta) => [
+      [AUTOMATICO, "auto (class)"],
+      ...niveles(hasta),
+    ];
+
+    function filaDeObjeto(uno) {
+      const elegir = crear("select", { ariaLabel: "Consumable" });
+      elegir.dataset.campo = "consumible";
+      for (const [grupo, lista] of CONSUMIBLES) {
+        elegir.append(
+          crear(
+            "optgroup",
+            { label: grupo },
+            ...lista.map(({ id: valor, nombre }) => new Option(nombre, valor)),
+          ),
+        );
+      }
+      elegir.append(new Option("Other (type its base heal)", CONSUMIBLE_LIBRE));
+      elegir.value = String(uno.id);
+      elegir.addEventListener("change", () => {
+        uno.id = Number(elegir.value);
+        uno.rango = 0;
+        montar();
+        alCambiar();
+      });
+      const objeto = CONSUMIBLE_POR_ID.get(uno.id);
+      const detalle = crear("td");
+      if (objeto?.rango) {
+        detalle.append(
+          campoLista(uno, "rango", "", [
+            [0, "Not ranked"],
+            [1, "TOP10 (+50%)"],
+            [2, "TOP10 + Rogue Spirit (+100%)"],
+          ]),
+        );
+      } else if (uno.id === CONSUMIBLE_LIBRE) {
+        detalle.append(
+          campoNumero(uno, "hp", "HP", [0, 99999]),
+          campoNumero(uno, "sp", "SP", [0, 9999]),
+        );
+      } else if (objeto?.espera) {
+        detalle.append(`${objeto.espera} s cooldown`);
+      }
+      const quitar = crear("button", {
+        type: "button",
+        textContent: "×",
+        title: "Remove",
+        ariaLabel: "Remove consumable",
+      });
+      quitar.addEventListener("click", () => {
+        ajustes.objetos.splice(ajustes.objetos.indexOf(uno), 1);
+        montar();
+        alCambiar();
+      });
+      const cura = crear("td", { className: "xro-cura" });
+      const ritmo = crear("td", { className: "xro-cura" });
+      salidas.objetos.push({ cura, ritmo });
+      return crear(
+        "tr",
+        { title: objeto?.nota ?? "" },
+        crear("td", {}, elegir, objeto?.nota ? " ⚠" : ""),
+        detalle,
+        cura,
+        ritmo,
+        crear("td", {}, quitar),
+      );
+    }
+
+    // Una columna por dato: título, clave, límites (o lista) y nota.
+    const COLUMNAS_DE_SKILL = [
+      ["How many", "cuantos", [0, 50]],
+      ["Skill Lv", "lv"],
+      ["Potion Pitcher Lv", "pp", [0, 5]],
+      ["Learning Potion Lv", "pociones", [0, 10]],
+      [
+        "ASPD",
+        "aspd",
+        [100, 190, 0.1],
+        "The pitcher's. The skill delay cannot be shorter than one attack.",
+      ],
+      [
+        "DEX",
+        "dex",
+        [1, 999],
+        "The pitcher's. Reduces the 1 s cast; instant at 150.",
+      ],
+      [
+        "Alchemist Spirit base Lv",
+        "espiritu",
+        [0, 99],
+        "The pitcher's base level if linked: +1% each. 0: not linked.",
+      ],
+      [
+        "Delay reduction %",
+        "retardo",
+        [0, 100],
+        "A Poem of Bragi and equipment of the pitcher.",
+      ],
+      ["Heal bonus %", "poder", [0, 500], "From the pitcher's equipment."],
+    ];
+
+    function campoDeSkill(tipo, [titulo, clave, limites, nota]) {
+      const datos = ajustes[tipo];
+      if (!(clave in datos)) {
+        return "—";
+      }
+      let campo;
+      if (clave !== "lv") {
+        campo = campoNumero(datos, clave, "", limites, { nota });
+      } else if (tipo === "slim") {
+        campo = campoNumero(datos, clave, "", [1, 10], {
+          nota: "Lv 1-5 throws red, 6-9 yellow and 10 white slim potions.",
+        });
+      } else {
+        campo = campoLista(datos, clave, "", [
+          [1, "1 (Red)"],
+          [2, "2 (Orange)"],
+          [3, "3 (Yellow)"],
+          [4, "4 (White)"],
+          [5, "5 (Blue, SP)"],
+        ]);
+      }
+      campo.ariaLabel = titulo;
+      return campo;
+    }
+
+    function filaDeSkill(tipo, nombre) {
+      const cura = crear("td", { className: "xro-cura" });
+      const ritmo = crear("td", { className: "xro-cura" });
+      salidas.skills[tipo] = { cura, ritmo };
+      const linea = crear(
+        "tr",
+        {},
+        crear("td", {}, crear("b", {}, nombre)),
+        ...COLUMNAS_DE_SKILL.map((columna) =>
+          crear("td", {}, campoDeSkill(tipo, columna)),
+        ),
+        cura,
+        ritmo,
+      );
+      linea.dataset.skill = tipo;
+      return linea;
+    }
+
+    const tablaDeSkills = () =>
+      crear(
+        "table",
+        { className: "xro-skills" },
+        crear(
+          "tbody",
+          {},
+          crear(
+            "tr",
+            {},
+            crear("th", {}, "Skills"),
+            ...COLUMNAS_DE_SKILL.map(([titulo, , , nota = ""]) =>
+              crear("th", { title: nota }, titulo),
+            ),
+            crear("th", {}, "Heals"),
+            crear("th", {}, "Uses / s"),
+          ),
+          filaDeSkill("pp", "Potion Pitcher"),
+          filaDeSkill("slim", "Slim Potion Pitcher"),
+        ),
+      );
+
+    function montar() {
+      salidas = { objetos: [], skills: {} };
+      const anadir = crear("button", {
+        type: "button",
+        className: "xro-anadir",
+        textContent: "Add consumable",
+      });
+      anadir.addEventListener("click", () => {
+        ajustes.objetos.push({ id: 547, rango: 0, hp: 0, sp: 0 });
+        montar();
+        alCambiar();
+      });
+      const natural = crear("input", {
+        type: "checkbox",
+        checked: ajustes.natural,
+      });
+      natural.addEventListener("change", () => {
+        ajustes.natural = natural.checked;
+        alCambiar();
+      });
+      salidas.total = crear("div", { className: "xro-total" });
+      cuerpo.replaceChildren(
+        crear(
+          "div",
+          { className: "xro-campos" },
+          campoNumero(ajustes, "cada", "Seconds between uses", [0.1, 10, 0.05], {
+            nota: "Full spam. In replays nobody keeps it below 0.3 s; the server limit is 0.1 s. It is also the shortest time between two casts of a pitcher.",
+          }),
+          campoLista(ajustes, "recuperaHp", "Increase HP Recovery Lv", conAuto(10)),
+          campoLista(ajustes, "recuperaSp", "Increase SP Recovery Lv", conAuto(10)),
+          campoLista(ajustes, "pociones", "Learning Potion Lv", conAuto(10)),
+          crear(
+            "label",
+            { title: "Standing still and below 50% weight." },
+            natural,
+            " Natural regen",
+          ),
+        ),
+        crear(
+          "table",
+          {},
+          crear(
+            "tbody",
+            {},
+            crear(
+              "tr",
+              {},
+              crear("th", {}, "Consumables"),
+              crear("th"),
+              crear("th", {}, "Heals"),
+              crear("th", {}, "Uses / s"),
+              crear("th"),
+            ),
+            ...ajustes.objetos.map(filaDeObjeto),
+            crear("tr", {}, crear("td", { colSpan: 5 }, anadir)),
+          ),
+        ),
+        tablaDeSkills(),
+        salidas.total,
+      );
+    }
+
+    function pintar(resultado) {
+      const rango = ({ min, max }, que) =>
+        max > 0
+          ? `${min === max ? cifra(max) : `${cifra(min)}~${cifra(max)}`} ${que}`
+          : "";
+      const escribir = ({ cura, ritmo }, fuente) => {
+        cura.textContent =
+          [rango(fuente.cura.hp, "HP"), rango(fuente.cura.sp, "SP")]
+            .filter(Boolean)
+            .join(" + ") || "0";
+        ritmo.textContent = cifra(fuente.porSegundo, 2);
+      };
+      salidas.objetos.forEach((salida, i) => {
+        escribir(salida, resultado.objetos[i]);
+      });
+      for (const tipo of ["pp", "slim"]) {
+        escribir(salidas.skills[tipo], resultado.skills[tipo]);
+      }
+      salidas.total.textContent = resultado.pj.frenesi
+        ? "Frenzy: no items and no healing."
+        : `Total: ${cifra(resultado.hp)} HP/s and ${cifra(resultado.sp, 1)} SP/s` +
+          (ajustes.natural
+            ? ` (${cifra(resultado.natural.hp)} HP/s and ${cifra(resultado.natural.sp, 1)} SP/s are natural regen)`
+            : "");
+      marca.textContent = resultado.potea ? "[Active]" : "";
+    }
+
+    montar();
+    return {
+      elemento,
+      leer: () => ajustes,
+      poner(nuevos) {
+        ajustes = nuevos;
+        montar();
+      },
+      pintar,
+    };
+  }
+
+  // 114. El Custom Player es el monstruo 550 del sim, pero ClickB_Enemy pone
+  // PvP a 1 con el 586, que aquí es Bangungot. Solo mientras corre, el Custom
+  // Player lleva ese número.
+  const ID_PVP_DEL_SIM = 586;
+
+  // 115. Secciones plegables del sim: su estado y la función que las pinta. Con
+  // una abierta, StAllCalc lee de sus controles.
+  const SECCIONES = [
+    ["n_SkillSW", "BufSW"],
+    ["n_Skill3SW", "Buf3SW"],
+    ["n_Skill4SW", "Buf4SW"],
+    ["n_Skill6SW", "Buf6SW"],
+    ["n_Skill7SW", "Buf7SW"],
+    ["n_Skill8SW", "Buf8SW"],
+    ["n_Skill9SW", "Buf9SW"],
+    ["n_IjyouSW", "IjyouSW"],
+    ["n_KyoukaSW", "EnemyKyoukaSW"],
+    ["n_Skill10SW", "Buf10SW"],
+  ];
+  const PESTANA_DE_RESISTENCIAS = "12";
+
+  // 115. Lo que hay en la página, para dejarla luego igual.
+  function guardarPagina(form) {
+    return {
+      datos: window.SaveDataToArray(),
+      secciones: SECCIONES.map(([estado]) => window[estado]),
+      pestana: {
+        valor: form.A_Kakutyou.value,
+        campos: camposDePestana().map((campo) => campo.value),
+      },
+      bonos: visibleStatBonuses,
+    };
+  }
+
+  const camposDePestana = () => [
+    ...document.querySelectorAll("#A_KakutyouSel select, #A_KakutyouSel input"),
+  ];
+
+  function ponerPagina(form, { datos, secciones, pestana, bonos }) {
+    const copia = structuredClone(datos);
+    // Los bonos de un replay se devuelven al final, sin volver a deducirlos.
+    copia[SAVE_SLOT.statBonusKnown] = 0;
+    for (const [estado] of SECCIONES) {
+      window[estado] = 0;
+    }
+    const antes = window.g_loadingData;
+    const calcular = window.calc;
+    // Cada módulo recalcula al cargar: basta con hacerlo una vez, al final.
+    window.g_loadingData = 1;
+    window.calc = () => {};
+    try {
+      window.LoadDataFromArray(copia);
+      SECCIONES.forEach(([, pintar], i) => window[pintar](secciones[i]));
+      form.A_Kakutyou.value = pestana.valor;
+      window.SetOtherInfoTab();
+      camposDePestana().forEach((campo, i) => {
+        if (pestana.campos[i] !== undefined) {
+          campo.value = pestana.campos[i];
+        }
+      });
+    } finally {
+      window.calc = calcular;
+      visibleStatBonuses = bonos;
+    }
+    try {
+      window.calc();
+      window.calc();
+    } finally {
+      window.g_loadingData = antes;
+    }
+  }
+
+  // 115. Tablas de la página que se copian para editar al Custom Player.
+  const tablasDelPersonaje = (form) =>
+    [
+      document.getElementById("t_stats"),
+      document.getElementById("t_equipment"),
+      form.A_Kakutyou.closest("table"),
+      document.getElementById("P_Skill0").closest("table"),
+      ...[
+        "SIENSKILL",
+        "SP_SIEN05",
+        "SP_SIEN02",
+        "SP_SIEN01",
+        "SP_SIEN04",
+        "ID_ETC",
+        "ID_ARG",
+      ].map((id) => document.getElementById(id)),
+    ].filter(Boolean);
+
+  // Una copia que no hace nada por sí sola: cada control sabe a cuál imita.
+  function copiarTabla(tabla, numero) {
+    const copia = tabla.cloneNode(true);
+    const originales = [tabla, ...tabla.querySelectorAll("*")];
+    [copia, ...copia.querySelectorAll("*")].forEach((nodo, i) => {
+      const original = originales[i];
+      if (original.id) {
+        nodo.dataset.xroId = original.id;
+      }
+      const actua =
+        original.matches("select, input, button") ||
+        original.hasAttribute("onclick");
+      if (actua) {
+        nodo.dataset.xroControl = `${numero}.${i}`;
+      }
+      if (original.matches("select, input")) {
+        nodo.value = original.value;
+        nodo.checked = original.checked;
+        nodo.setAttribute(
+          "aria-label",
+          `Custom Player ${original.name || original.id}`,
+        );
+      }
+      for (const { name } of [...nodo.attributes]) {
+        if (name === "id" || name === "name" || name === "for" || /^on/i.test(name)) {
+          nodo.removeAttribute(name);
+        }
+      }
+    });
+    copia.style.float = "none";
+    return copia;
+  }
+
+  // Hace en el control de verdad lo que se hizo en su copia.
+  function repetirEnLaPagina(form, control, { valor, marcado }) {
+    const [numero, i] = control.split(".").map(Number);
+    const tabla = tablasDelPersonaje(form)[numero];
+    const original = [tabla, ...tabla.querySelectorAll("*")][i];
+    if (!original) {
+      return;
+    }
+    if (original.type === "checkbox") {
+      if (original.checked !== marcado) {
+        original.click();
+      }
+    } else if (original.matches("select, input:not([type=button])")) {
+      original.value = valor;
+      for (const tipo of ["input", "keyup", "change"]) {
+        original.dispatchEvent(new Event(tipo, { bubbles: true }));
+      }
+    } else {
+      original.click();
+    }
+  }
+
+  // El personaje de la página, visto como enemigo.
+  function leerRival(form) {
+    const w = window;
+    const conArco = !!w.Etc.IsRangedWeapon(w.n_A_WeaponType);
+    return {
+      ...leerPersonaje(),
+      def: w.n_A_totalDEF,
+      mdef: w.n_A_MDEF,
+      hit: w.n_A_HIT,
+      flee: w.n_A_FLEE,
+      esquiva: w.n_A_LUCKY,
+      segundosPorGolpe: w.n_A_ASPD,
+      elemento: w.n_A_Bodyelement,
+      tamano: form.A_adopted.checked ? 0 : 1,
+      atk: [w.BK_n_A_DMG[0], w.BK_n_A_DMG[2]].map(Math.floor),
+      conArco,
+      elementoDelArma: w.n_A_Weapon_element,
+      tok: structuredClone(w.n_tok),
+      assumptio: !!w.n_A_Buf2[5],
+      autoGuard: Number(w.n_A_Buf2[13]) || 0,
+      defender: Number(w.n_A_Buf2[15]) || 0,
+      energyCoat: Number(w.SkillSearch(58)) || 0,
+    };
+  }
+
+  // Reducciones del equipo del rival, en el orden de battle_calc_cardfix y en
+  // milésimas. Van tras las tuyas, como el resto de lo que resta el enemigo.
+  function reducirPorRival(dano, rival) {
+    const { Etc } = window;
+    const { tok } = rival;
+    const magia = window.n_rangedAtk === 2;
+    if (magia && Number(tok[79]) === 1) {
+      return 0;
+    }
+    const deLejos =
+      window.n_rangedAtk === 1 || Number(window.n_A_WeaponType) === 10;
+    // Tú, como atacante: Demi-Human, con tu elemento de armadura y tu tamaño.
+    const yo = [];
+    yo[2] = 7;
+    yo[3] = 10 * window.n_A_Bodyelement + 1;
+    yo[4] = document.forms.calcForm.A_adopted.checked ? 0 : 1;
+    const pasos = [
+      Etc.GetValueByElement(tok[51], window.n_A_Weapon_element),
+      Etc.GetValueByTargetElement(tok[52], yo),
+      Etc.GetValueByTargetSize(tok[61], yo),
+      Etc.GetValueByTargetRace(tok[33], yo),
+      Etc.GetValueByRace(tok[33], Etc.RC_NonBoss),
+      deLejos || magia ? tok[78] : 0,
+    ];
+    const arreglo = pasos.reduce(
+      (total, paso) => Math.trunc((total * (100 - (Number(paso) || 0))) / 100),
+      1000,
+    );
+    let resto = arreglo === 1000 ? dano : Math.trunc((dano * arreglo) / 1000);
+    if (rival.energyCoat && !magia) {
+      resto -= parteDe(resto, 6 * rival.energyCoat);
+    }
+    return Math.max(0, resto);
+  }
+
+  // 113-116. Pociones, Custom Player con equipo y recuperación frente a daño.
+  function addPoteoYRival(form) {
+    const adicionales = document.getElementById("ID_ETC");
+    const combate = form.B_Enemy.closest(".main");
+    const monstruos = window.Monster.m_Monster;
+    const CUSTOM_PLAYER = monstruos.findIndex(
+      (monstruo) => monstruo?.[1] === "[Custom Player]",
+    );
+    if (!adicionales || !combate || CUSTOM_PLAYER < 0) {
+      throw new Error("[XatiyaRO] Could not find the Custom Player controls.");
+    }
+    const crear = crearElemento;
+    const fila = monstruos[CUSTOM_PLAYER];
+    const FILA_VACIA = [...fila];
+
+    // Con la página prestada al rival, nada de esto actúa.
+    let prestada = false;
+    const rival = { activo: false, pagina: null, pj: null };
+    const elegido = () => Number(form.B_Enemy.value) === CUSTOM_PLAYER;
+    const enCombate = () =>
+      !prestada && rival.activo && !!rival.pj && elegido();
+
+    document.head.append(
+      crear("style", {
+        textContent:
+          ".xro-poteo table{width:100%;}" +
+          ".xro-poteo th{text-align:left;padding:6px 4px 2px;white-space:nowrap;}" +
+          ".xro-poteo td{padding:2px 4px;}" +
+          ".xro-poteo input[type=number]{width:52px;text-align:center;}" +
+          ".xro-poteo select{max-width:230px;}" +
+          ".xro-poteo .xro-skills{margin-top:8px;border-collapse:collapse;}" +
+          ".xro-skills th,.xro-skills td{text-align:center;" +
+          "vertical-align:middle;padding:4px;}" +
+          ".xro-skills tr:first-child th{white-space:normal;}" +
+          ".xro-skills tr>:first-child{text-align:left;}" +
+          ".xro-skills tr+tr>*{border-bottom:1px solid #ccc;}" +
+          ".xro-campos{display:flex;flex-wrap:wrap;gap:4px 12px;padding:3px 0;}" +
+          ".xro-campos label{white-space:nowrap;}" +
+          ".xro-cura{white-space:nowrap;font-weight:bold;}" +
+          ".xro-total{font-weight:bold;padding:8px 4px 2px;}" +
+          "#XRO_Poteo{width:1010px;max-width:100%;}" +
+          "#XRO_Aguante table.xro-aguante{width:100%;max-width:760px;}" +
+          "#XRO_Aguante .xro-aguante td,#XRO_Aguante .xro-aguante th{" +
+          "padding:3px 6px;text-align:left;vertical-align:top;}" +
+          "#XRO_Aguante input[type=number]{width:60px;text-align:center;}" +
+          // La página se ensancha con su contenido: esta sección no cuenta.
+          "#XRO_Aguante{contain:inline-size;}" +
+          "#XRO_Atacantes{width:100%;max-width:760px;margin-top:10px;}" +
+          "#XRO_Atacantes table{width:100%;}" +
+          "#XRO_Esclavos button{margin:0 4px 4px 0;}" +
+          "#XRO_RivalPanel{margin-top:10px;}" +
+          "#XRO_RivalUrl{width:460px;max-width:100%;}" +
+          "#XRO_RivalEspejo>table{margin:0 0 8px;max-width:100%;}" +
+          "#XRO_RivalEspejo [data-xro-id=t_stats]{font-weight:bold;}" +
+          "#XRO_RivalEspejo [data-xro-id=XRO_StatBoard]{" +
+          "display:flex;align-items:flex-start;width:100%;}" +
+          "#XRO_RivalEspejo [data-xro-id=XRO_StatBoard]>table{flex:1 1 0;}" +
+          "#XRO_RivalPanel>div{margin-bottom:8px;}" +
+          "#XRO_RivalEspejo [data-xro-id=leftweapon]{" +
+          "border-left:1px solid #999;border-right:1px solid #999;}",
+      }),
+    );
+
+    // --- Interfaz ---------------------------------------------------------
+    const miPoteo = crearPanelDePoteo({
+      id: "XRO_Poteo",
+      titulo: "Potions / HP and SP recovery",
+      abierto: false,
+      alCambiar: () => pintar(),
+    });
+    let despues = adicionales;
+    while (
+      despues.nextElementSibling &&
+      despues.style.clear !== "both"
+    ) {
+      despues = despues.nextElementSibling;
+    }
+    despues.after(
+      miPoteo.elemento,
+      crear("div", { style: "clear: both;" }),
+    );
+
+    const suPoteo = crearPanelDePoteo({
+      id: "XRO_RivalPoteo",
+      titulo: "Custom Player: Potions / HP and SP recovery",
+      abierto: true,
+      alCambiar: () => pintar(),
+    });
+    const casilla = crear("input", {
+      type: "checkbox",
+      id: "XRO_RivalActivo",
+    });
+    const filaCasilla = crear(
+      "div",
+      { id: "XRO_RivalCasilla", hidden: true },
+      casilla,
+      crear(
+        "label",
+        { htmlFor: casilla.id },
+        " Custom Player with its own equipment, stats and resistances",
+      ),
+    );
+    const copiarMia = crear("button", {
+      type: "button",
+      id: "XRO_RivalCopiar",
+      textContent: "Copy my build",
+    });
+    const partidas = crear("select", {
+      id: "XRO_RivalPartida",
+      ariaLabel: "Saved build",
+    });
+    const cargarPartida = crear("button", {
+      type: "button",
+      id: "XRO_RivalCargar",
+      textContent: "Load saved build",
+    });
+    const enlace = crear("input", {
+      type: "text",
+      id: "XRO_RivalUrl",
+      ariaLabel: "Custom Player build URL",
+      placeholder: "Paste a build URL (https://www.xatiyaro.net/sim/#...)",
+    });
+    const cargarEnlace = crear("button", {
+      type: "button",
+      id: "XRO_RivalCargarUrl",
+      textContent: "Load URL",
+    });
+    const avisoEnlace = crear("span", { id: "XRO_RivalAviso", role: "status" });
+    const espejo = crear("div", { id: "XRO_RivalEspejo" });
+    const panelRival = crear(
+      "div",
+      { id: "XRO_RivalPanel", hidden: true },
+      crear(
+        "div",
+        {},
+        copiarMia,
+        " ",
+        partidas,
+        " ",
+        cargarPartida,
+        " Manual Edits on Enemy are added on top.",
+      ),
+      crear("div", {}, enlace, " ", cargarEnlace, " ", avisoEnlace),
+      espejo,
+      suPoteo.elemento,
+    );
+    const intervalo = crear("input", {
+      type: "number",
+      id: "XRO_IntervaloEnemigo",
+      min: 0.05,
+      max: 60,
+      step: 0.01,
+    });
+    const origen = crear("span", { id: "XRO_IntervaloOrigen" });
+    const cuerpoAguante = crear("tbody");
+    const cajaAtacantes = crear("td", { className: "xro-poteo" });
+    const seccion = crear(
+      "div",
+      { className: "main", id: "XRO_Aguante" },
+      crear(
+        "table",
+        { className: "tborder xro-aguante" },
+        crear(
+          "thead",
+          {},
+          crear(
+            "tr",
+            {},
+            crear(
+              "td",
+              { className: "subheader", colSpan: 3 },
+              "Recovery vs damage ",
+              crear(
+                "div",
+                { className: "right" },
+                crear("label", {}, "Enemy attacks every ", intervalo, " s "),
+                origen,
+              ),
+            ),
+          ),
+        ),
+        cuerpoAguante,
+      ),
+      crear(
+        "table",
+        { className: "tborder", id: "XRO_Atacantes" },
+        crear(
+          "tbody",
+          {},
+          crear(
+            "tr",
+            {},
+            crear("td", { className: "subheader" }, "Enemies attacking you"),
+          ),
+          crear("tr", {}, cajaAtacantes),
+        ),
+      ),
+      filaCasilla,
+      panelRival,
+    );
+    combate.after(crear("br"), seccion);
+
+    // --- Enemigo ----------------------------------------------------------
+    function ponerFila() {
+      fila.splice(0, fila.length, ...FILA_VACIA);
+      if (!rival.activo || !rival.pj) {
+        return;
+      }
+      const { pj } = rival;
+      const valores = {
+        3: 10 * pj.elemento + 1,
+        4: pj.tamano,
+        5: pj.nivel,
+        6: pj.maxHp,
+        7: pj.vit,
+        8: pj.agi,
+        9: pj.int,
+        10: pj.dex,
+        11: pj.luk,
+        12: pj.atk[0],
+        13: Math.max(...pj.atk),
+        14: pj.def,
+        15: pj.mdef,
+        20: pj.conArco ? 1 : 0,
+      };
+      Object.assign(fila, valores);
+    }
+
+    const clickEnemigo = window.ClickB_Enemy;
+    window.ClickB_Enemy = function (...args) {
+      const id = Number(form.B_Enemy.value);
+      const actual = monstruos[id];
+      const cambiar = id === CUSTOM_PLAYER || id === ID_PVP_DEL_SIM;
+      if (!cambiar) {
+        return clickEnemigo.apply(this, args);
+      }
+      actual[0] = id === CUSTOM_PLAYER ? ID_PVP_DEL_SIM : -1;
+      try {
+        return clickEnemigo.apply(this, args);
+      } finally {
+        actual[0] = id;
+        window.n_B[0] = id;
+        if (enCombate()) {
+          sumarHitYFlee();
+        }
+      }
+    };
+
+    // El sim saca HIT y FLEE del nivel y los stats: falta lo del equipo.
+    function sumarHitYFlee() {
+      const { pj } = rival;
+      const { n_B: enemigo } = window;
+      const hit = pj.hit - (pj.nivel + pj.dex);
+      enemigo[26] += hit;
+      enemigo[22] += hit;
+      window.n_B_HIT += hit;
+      // -19: no puede esquivar (Stun, Frozen...).
+      if (window.n_B_FLEE > 0) {
+        const flee = pj.flee - (pj.nivel + pj.agi);
+        enemigo[27] += flee;
+        enemigo[21] += flee;
+        window.n_B_FLEE += flee;
+      }
+      window.myInnerHtml("B_21", enemigo[21], 0);
+      window.myInnerHtml("B_22", enemigo[22], 0);
+    }
+
+    // Los bufos del rival, donde el sim mira los del enemigo.
+    function conBufos(accion) {
+      const { pj } = rival;
+      const bufos = window.n_B_KYOUKA;
+      const antes = [...bufos];
+      bufos[1] = bufos[1] || pj.assumptio;
+      bufos[11] = Math.max(Number(bufos[11]) || 0, pj.autoGuard);
+      bufos[13] = Math.max(Number(bufos[13]) || 0, pj.defender);
+      try {
+        return accion();
+      } finally {
+        bufos.splice(0, bufos.length, ...antes);
+      }
+    }
+    const recortar = window.tPlusDamCut;
+    window.tPlusDamCut = function (dano) {
+      return enCombate()
+        ? reducirPorRival(conBufos(() => recortar(dano)), rival.pj)
+        : recortar(dano);
+    };
+    const autoGuard = window.tPlusAG;
+    window.tPlusAG = function () {
+      return enCombate() ? conBufos(() => autoGuard()) : autoGuard();
+    };
+    const esquivar = window.tPlusLucky;
+    window.tPlusLucky = function (dano) {
+      if (!enCombate()) {
+        return esquivar(dano);
+      }
+      // El sim cuenta LUK / 10: falta el 1 de base y lo del equipo.
+      const { esquiva, luk } = rival.pj;
+      const falta = Math.max(0, esquiva - luk / 10);
+      return (esquivar(dano) * (100 - Math.min(100, falta))) / 100;
+    };
+    // Su ataque básico va con el elemento de su arma.
+    const danoRecibido = window.BattleHiDam;
+    window.BattleHiDam = function (...args) {
+      const select = form.B_AtkElem;
+      if (
+        !enCombate() ||
+        Number(form.B_AtkSkill.value) !== 0 ||
+        select.value !== "10"
+      ) {
+        return danoRecibido.apply(this, args);
+      }
+      select.value = String(rival.pj.elementoDelArma);
+      try {
+        return danoRecibido.apply(this, args);
+      } finally {
+        select.value = "10";
+      }
+    };
+
+    // --- Página prestada --------------------------------------------------
+    // Los datos del rival no llevan enemigo, debuffs ni ajustes de la página.
+    function limpiarDatos(datos, mios) {
+      const limpios = datos.slice(0, SAVE_SLOT_MIN_LENGTH);
+      for (let i = 238; i < 420; i++) {
+        // 303-362: "Manual Edits on Player" es del personaje.
+        if (i < 303 || i > 362) {
+          limpios[i] = 0;
+        }
+      }
+      for (const i of [237, 239, 240, 425, 426, 427, 428, 429, 430, 431, 432]) {
+        limpios[i] = mios[i];
+      }
+      limpios[246] = CUSTOM_PLAYER;
+      limpios[434] = 0;
+      limpios[435] = 10;
+      limpios[SAVE_SLOT.instanceDifficulty] = 0;
+      limpios[SAVE_SLOT.statBonusKnown] = 0;
+      limpios[SAVE_SLOT.rivalBuild] = 0;
+      limpios[SAVE_SLOT.rivalPoteo] = 0;
+      limpios[SAVE_SLOT.poteo] = 0;
+      return limpios;
+    }
+
+    const paginaNueva = (datos) => ({
+      datos,
+      secciones: SECCIONES.map(() => 0),
+      pestana: { valor: PESTANA_DE_RESISTENCIAS, campos: [] },
+      bonos: null,
+    });
+
+    // Carga al rival en la página, hace algo, lo mide, lo copia abajo y deja la
+    // página como estaba. Todo seguido: no se llega a pintar.
+    function conRival(accion = () => {}) {
+      window.clearTimeout(pendiente);
+      prestada = true;
+      const mia = guardarPagina(form);
+      const [ventanaX, ventanaY] = [window.scrollX, window.scrollY];
+      const foco = document.activeElement?.dataset?.xroControl;
+      try {
+        if (!rival.pagina) {
+          window.ResetState();
+          rival.pagina = paginaNueva(window.SaveDataToArray());
+        }
+        rival.pagina.datos = limpiarDatos(rival.pagina.datos, mia.datos);
+        ponerPagina(form, rival.pagina);
+        accion();
+        window.calc();
+        rival.pagina = guardarPagina(form);
+        rival.pagina.bonos = null;
+        rival.pj = leerRival(form);
+        espejo.replaceChildren(
+          ...tablasDelPersonaje(form).map(copiarTabla),
+        );
+      } finally {
+        ponerPagina(form, mia);
+        prestada = false;
+      }
+      if (foco) {
+        espejo
+          .querySelector(`[data-xro-control="${foco}"]`)
+          ?.focus({ preventScroll: true });
+      }
+      window.scrollTo(ventanaX, ventanaY);
+      ponerFila();
+      window.calc();
+      pintar();
+    }
+
+    espejo.addEventListener("change", ({ target }) => {
+      const control = target.dataset.xroControl;
+      if (control) {
+        const cambio = { valor: target.value, marcado: target.checked };
+        conRival(() => repetirEnLaPagina(form, control, cambio));
+      }
+    });
+    espejo.addEventListener("click", ({ target }) => {
+      if (target.closest("select, input:not([type=button])")) {
+        return;
+      }
+      const control = target.closest("[data-xro-control]")?.dataset.xroControl;
+      if (control) {
+        conRival(() => repetirEnLaPagina(form, control, {}));
+      }
+    });
+
+    function activar(activo) {
+      rival.activo = activo;
+      casilla.checked = activo;
+      mostrar();
+      if (activo) {
+        conRival();
+      } else {
+        ponerFila();
+        window.calc();
+      }
+    }
+    casilla.addEventListener("change", () => activar(casilla.checked));
+    copiarMia.addEventListener("click", () => {
+      rival.pagina = paginaNueva(window.SaveDataToArray());
+      suPoteo.poner(cargarPoteo(guardarPoteo(miPoteo.leer())));
+      conRival();
+    });
+    const leerPartida = (nombre) => {
+      try {
+        const datos = JSON.parse(window.localStorage.getItem(`Slot${nombre}`));
+        return Array.isArray(datos) ? datos : null;
+      } catch {
+        return null;
+      }
+    };
+    function listarPartidas() {
+      const antes = partidas.value;
+      partidas.replaceChildren(
+        ...[...form.A_SaveSlotLocal.options]
+          .filter(({ value }) => leerPartida(value))
+          .map(({ text, value }) => new Option(text, value)),
+      );
+      partidas.value = antes;
+      if (partidas.selectedIndex < 0) {
+        partidas.selectedIndex = 0;
+      }
+      cargarPartida.disabled = !partidas.options.length;
+      if (!partidas.options.length) {
+        partidas.append(new Option("No saved builds", ""));
+      }
+    }
+    partidas.addEventListener("pointerdown", listarPartidas);
+    function cargarRival(datos) {
+      suPoteo.poner(cargarPoteo(datos[SAVE_SLOT.poteo]));
+      rival.pagina = paginaNueva(ensureSaveSlots(datos));
+      conRival();
+    }
+    cargarPartida.addEventListener("click", () => {
+      const datos = leerPartida(partidas.value);
+      if (datos) {
+        cargarRival(datos);
+      }
+    });
+
+    // Vale el enlace entero o solo lo que va detrás de la almohadilla.
+    function leerEnlace(texto) {
+      const codigo = texto.trim().split(/[#?]/).pop().replace(/%3D/gi, "=");
+      try {
+        const datos = JSON.parse(
+          window.JSONCrush.uncrush(window.atob(codigo)),
+        );
+        // Los primeros son nivel y clase: sin ellos no es una build.
+        return Array.isArray(datos) && datos.length > 200 ? datos : null;
+      } catch {
+        return null;
+      }
+    }
+    function ponerEnlace() {
+      const datos = leerEnlace(enlace.value);
+      avisoEnlace.textContent = datos ? "" : "That is not a build URL.";
+      if (datos) {
+        cargarRival(datos);
+        enlace.value = "";
+        avisoEnlace.textContent = "Build loaded.";
+      }
+    }
+    cargarEnlace.addEventListener("click", ponerEnlace);
+    enlace.addEventListener("input", () => {
+      avisoEnlace.textContent = "";
+    });
+    enlace.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter") {
+        evento.preventDefault();
+        ponerEnlace();
+      }
+    });
+
+    function mostrar() {
+      filaCasilla.hidden = !elegido();
+      panelRival.hidden = !elegido() || !rival.activo;
+      if (!panelRival.hidden) {
+        listarPartidas();
+      }
+    }
+
+    // --- Más enemigos encima ----------------------------------------------
+    // Además del elegido: [{ id, cuantos, ms, esclavo }].
+    let otros = [];
+    // De quién son los esclavos puestos: al cambiar de enemigo se van con él.
+    let amo = null;
+    const cuantosOtros = () => otros.reduce((n, { cuantos }) => n + cuantos, 0);
+    const TOPE_DEL_SIM = form.B_num.options.length;
+
+    // El sim cuenta un solo tipo de enemigo; para la DEF y el FLEE que se
+    // pierden al estar rodeado cuentan todos.
+    function conAtacantes(total, accion) {
+      const antes = form.B_num.selectedIndex;
+      form.B_num.selectedIndex = Math.min(TOPE_DEL_SIM, total) - 1;
+      try {
+        return accion();
+      } finally {
+        form.B_num.selectedIndex = antes;
+      }
+    }
+
+    // Otro monstruo pega con su ataque básico. Los debuffs, buffs y Manual Edits
+    // on Enemy son del enemigo elegido; la dificultad de instancia, de todos.
+    function comoEnemigo(id, accion) {
+      const campos = [
+        ["B_AtkSkill", "0"],
+        ["B_AtkRange", "0"],
+        ["B_AtkElem", "10"],
+      ];
+      const antes = campos.map(([nombre]) => form[nombre].value);
+      const enemigo = form.B_Enemy.value;
+      const listas = [window.n_B_IJYOU, window.n_B_KYOUKA, window.n_B_manual];
+      const copias = listas.map((lista) => [...lista]);
+      const secciones = ["n_IjyouSW", "n_KyoukaSW", "n_Skill10SW"];
+      const abiertas = secciones.map((nombre) => window[nombre]);
+      // Puede no estar en el desplegable si hay una región elegida.
+      const opcion = new Option("", id);
+      form.B_Enemy.append(opcion);
+      try {
+        form.B_Enemy.selectedIndex = opcion.index;
+        campos.forEach(([nombre, valor]) => {
+          form[nombre].value = valor;
+        });
+        listas.forEach((lista) => lista.fill(0));
+        secciones.forEach((nombre) => {
+          window[nombre] = 0;
+        });
+        return accion();
+      } finally {
+        opcion.remove();
+        form.B_Enemy.value = enemigo;
+        campos.forEach(([nombre], i) => {
+          form[nombre].value = antes[i];
+        });
+        listas.forEach((lista, i) =>
+          lista.splice(0, lista.length, ...copias[i]),
+        );
+        secciones.forEach((nombre, i) => {
+          window[nombre] = abiertas[i];
+        });
+      }
+    }
+
+    const segundosDe = ({ id, ms }) => (ms || 1000 * retardoDe(id) || 1000) / 1000;
+
+    // 120. Lo que pega el enemigo puesto con una skill, sin contar los golpes que
+    // no dan: { medio, maximo }. `poder`: con Power Up (ATK x3 y HIT x2).
+    const PRECISAS = new Set([444, 445, 475, 476, 481]);
+    const VARIAS_VECES = { 125: 2, 131: 3 };
+    // calc() las lee antes de que BattleHiDam las ponga: valen las de la vez
+    // anterior, así que medir no puede cambiarlas.
+    const DEL_ULTIMO_GOLPE = [
+      "n_B_AtkSkill",
+      "n_B_rangedAtk",
+      "n_B_rangedMAtk",
+      "n_B_ignoreFlee",
+      "BskillHitNum",
+      "n_B_HIT",
+    ];
+    // Con una skill puesta, calc() deja el Perfect Dodge en 0.
+    let suerte = 0;
+    const estado = window.StAllCalc;
+    window.StAllCalc = function (...args) {
+      const resultado = estado.apply(this, args);
+      suerte = window.n_A_LUCKY;
+      return resultado;
+    };
+    function golpeDeSkill([skill, nivel, magica], poder) {
+      if (skill === -1) {
+        return { medio: nivel, maximo: nivel };
+      }
+      const { B_AtkSkill: lista } = form;
+      const filaPuesta = monstruos[window.n_B[0]];
+      const elegida = lista.selectedIndex;
+      const elemento = form.B_AtkElem.value;
+      const enemigo = [...window.n_B];
+      const antes = filaPuesta[24];
+      const hit = window.n_B_HIT;
+      const ultimo = DEL_ULTIMO_GOLPE.map((nombre) => window[nombre]);
+      const opcion = new Option("", skill);
+      // El sim lee el nivel en la fila del monstruo, según el puesto en la lista.
+      lista.add(opcion, 1);
+      const campo = document.createElement("input");
+      campo.type = "hidden";
+      campo.name = "BSkillSubNum";
+      campo.value = VARIAS_VECES[skill] ?? 1;
+      const suyo = document.getElementsByName(campo.name)[0];
+      suyo?.removeAttribute("name");
+      form.append(campo);
+      try {
+        lista.selectedIndex = skill ? 1 : 0;
+        if (skill) {
+          // El elemento elegido a mano es el del golpe básico.
+          form.B_AtkElem.value = "10";
+        }
+        filaPuesta[24] = nivel;
+        if (poder) {
+          window.n_B[12] *= 3;
+          window.n_B[13] *= 3;
+        }
+        const golpe = window.BattleHiDam();
+        const porCien = skill ? 100 : nivel;
+        const veces = Math.max(1, Number(window.BskillHitNum) || 1);
+        const deMagia = !!Number(window.n_B_rangedMAtk) || !!magica;
+        const maximo = (Math.max(0, window.w_HiDam[6]) * veces * porCien) / 100;
+        let medio = (Math.max(0, golpe) * veces * porCien) / 100;
+        if (!deMagia) {
+          let flee = window.n_A_FLEE + 20 - hit * (poder ? 2 : 1);
+          flee = Math.min(95, Math.max(5, flee));
+          if (PRECISAS.has(skill)) {
+            flee = 0;
+          }
+          if (window.n_A_Buf6[3] && window.n_B_rangedAtk) {
+            flee = 75;
+          }
+          medio *= (100 - flee) / 100;
+          if (!skill && porCien === 100) {
+            medio *= (100 - Math.min(100, suerte)) / 100;
+          }
+          medio *= window.w_AG[window.n_A_Buf2[13] || 0] / 100;
+          if (window.n_A_WeaponType === 3) {
+            const parrying = window.SkillSearch(255);
+            medio *= parrying ? (80 - 3 * parrying) / 100 : 1;
+          }
+          medio *= (100 - 7.5 * window.SkillSearch(287)) / 100;
+        }
+        return { medio, maximo };
+      } finally {
+        campo.remove();
+        suyo?.setAttribute("name", "BSkillSubNum");
+        opcion.remove();
+        lista.selectedIndex = elegida;
+        form.B_AtkElem.value = elemento;
+        filaPuesta[24] = antes;
+        window.n_B.splice(0, window.n_B.length, ...enemigo);
+        DEL_ULTIMO_GOLPE.forEach((nombre, i) => {
+          window[nombre] = ultimo[i];
+        });
+      }
+    }
+
+    const BASICO = [0, 100, 0];
+    const nombreDeSkill = ([skill, nivel, , nombre]) =>
+      nombre ?? `${window.Skill.m_Skill[skill][2].split(" / ").pop()} Lv ${nivel}`;
+
+    // Lo que quita el enemigo puesto en cada tramo de su vida, golpe a golpe.
+    // `segundos` solo cambia el ritmo de los golpes básicos.
+    function tramosDe(id, segundos) {
+      const { ms, tramos } = RITMO_DE_MONSTRUO.get(id);
+      const medidos = new Map();
+      const golpe = (skill, poder) => {
+        const clave = `${skill}/${poder}`;
+        if (!medidos.has(clave)) {
+          const datos = skill ? SKILLS_DE_MONSTRUO[skill - 1] : BASICO;
+          medidos.set(clave, golpeDeSkill(datos, poder));
+        }
+        return medidos.get(clave);
+      };
+      return tramos.map(([tope, ...usos], i) => {
+        const partes = [];
+        for (let j = 0; j < usos.length; j += 3) {
+          const [skill, normales, fuertes] = usos.slice(j, j + 3);
+          const ritmo = skill ? 1 : ms / (1000 * segundos);
+          const suyos = [
+            [normales, false],
+            [fuertes, true],
+          ].filter(([veces]) => veces);
+          const dps = suyos.reduce(
+            (suma, [veces, poder]) =>
+              suma + (veces * ritmo * golpe(skill, poder).medio) / 1000,
+            0,
+          );
+          partes.push({
+            nombre: skill
+              ? nombreDeSkill(SKILLS_DE_MONSTRUO[skill - 1])
+              : "Basic attack",
+            usos: ((normales + fuertes) * ritmo) / 1000,
+            conPoder: fuertes / (normales + fuertes),
+            maximo: Math.max(
+              ...suyos.map(([, poder]) => golpe(skill, poder).maximo),
+            ),
+            dps,
+          });
+        }
+        return {
+          tope,
+          ancho: tope - (tramos[i + 1]?.[0] ?? 0),
+          partes,
+          dps: partes.reduce((suma, parte) => suma + parte.dps, 0),
+        };
+      });
+    }
+    const tramoCon = (tramos, vida) =>
+      tramos.findLast(({ tope }) => tope >= vida) ?? tramos[0];
+
+    // De los que no hay datos se usa lo que las skills suben el daño, de media, a
+    // los ocho de su clase con el nivel más parecido.
+    const TRAMOS_TIPO = [100, 80, 50, 30];
+    const clase = (monstruo) => (monstruo[19] ? 1 : 0);
+    const parecidos = (id) => {
+      const suyo = monstruos[id];
+      return [...RITMO_DE_MONSTRUO.keys()]
+        .filter(
+          (otro) =>
+            monstruos[otro] &&
+            clase(monstruos[otro]) === clase(suyo) &&
+            RITMO_DE_MONSTRUO.get(otro).tramos[0].length > 4,
+        )
+        .sort(
+          (a, b) =>
+            Math.abs(monstruos[a][5] - suyo[5]) -
+              Math.abs(monstruos[b][5] - suyo[5]) || a - b,
+        )
+        .slice(0, 8);
+    };
+    let subidas = new Map();
+    function subidaTipo(id) {
+      if (!subidas.has(id)) {
+        const suyos = parecidos(id).map((otro) =>
+          comoEnemigo(otro, () => {
+            window.ClickB_Enemy();
+            const basico = golpeDeSkill(BASICO, false).medio;
+            const { ms } = RITMO_DE_MONSTRUO.get(otro);
+            const tramos = tramosDe(otro, ms / 1000);
+            return TRAMOS_TIPO.map((vida) =>
+              basico ? (tramoCon(tramos, vida).dps * ms) / 1000 / basico : 1,
+            );
+          }),
+        );
+        // La mediana: un solo monstruo desmedido no arrastra a los demás.
+        subidas.set(
+          id,
+          TRAMOS_TIPO.map((_, i) => {
+            const orden = suyos.map((uno) => uno[i]).sort((a, b) => a - b);
+            const mitad = orden.length / 2;
+            return (
+              (orden[Math.floor(mitad)] + orden[Math.ceil(mitad) - 1]) / 2
+            );
+          }),
+        );
+        window.ClickB_Enemy();
+      }
+      return subidas.get(id);
+    }
+
+    // Lo que quita por segundo el enemigo puesto: ahora, en su último tramo
+    // de vida (`alFinal`, desde `pocaVida` %; 100 si no cambia) y su golpe
+    // más fuerte. Sin skills, o con una elegida a mano, solo ese ataque.
+    let conSkills = true;
+    let vidaElegida = 0; // 0: media de toda la pelea.
+    function ritmoDe(id, segundos, medido, suelto) {
+      const fijo = {
+        dps: medido.medio / segundos,
+        alFinal: medido.medio / segundos,
+        pocaVida: 100,
+        fuerte: { nombre: "Basic attack", maximo: medido.maximo },
+        partes: [],
+        origen: "",
+      };
+      if (!conSkills || suelto || id === CUSTOM_PLAYER) {
+        return fijo;
+      }
+      if (!RITMO_DE_MONSTRUO.has(id)) {
+        const subida = subidaTipo(id);
+        const dps = (vida) =>
+          fijo.dps * subida[TRAMOS_TIPO.findLastIndex((tope) => tope >= vida)];
+        const media = TRAMOS_TIPO.reduce(
+          (suma, tope, i) =>
+            suma +
+            (fijo.dps * subida[i] * (tope - (TRAMOS_TIPO[i + 1] ?? 0))) / 100,
+          0,
+        );
+        return {
+          ...fijo,
+          dps: vidaElegida ? dps(vidaElegida) : media,
+          alFinal: dps(1),
+          pocaVida: TRAMOS_TIPO.at(-1),
+          origen: "no data: average of similar monsters",
+        };
+      }
+      const tramos = tramosDe(id, segundos);
+      const media = tramos.reduce(
+        (suma, { dps, ancho }) => suma + (dps * ancho) / 100,
+        0,
+      );
+      const partes = tramos.flatMap((tramo) =>
+        tramo.partes.map((parte) => ({ ...parte, tramo })),
+      );
+      return {
+        dps: vidaElegida ? tramoCon(tramos, vidaElegida).dps : media,
+        alFinal: tramoCon(tramos, 1).dps,
+        pocaVida: tramoCon(tramos, 1).tope,
+        fuerte: partes.reduce((a, b) => (b.maximo > a.maximo ? b : a)),
+        partes: tramos,
+        origen: RITMO_MEDIDO.has(id) ? "measured in replays" : "Hercules",
+      };
+    }
+
+    // Lo que hace cada uno de los demás. El motor tiene que venir de un cálculo
+    // con todos los atacantes; se le deja puesto el último.
+    const medirOtros = () =>
+      otros.map((otro) =>
+        comoEnemigo(otro.id, () => {
+          window.ClickB_Enemy();
+          const golpe = golpeDeSkill(BASICO, false);
+          return { ...golpe, ...ritmoDe(otro.id, segundosDe(otro), golpe, false) };
+        }),
+      );
+    const porSegundo = (medidas, cual = "dps") =>
+      otros.reduce(
+        (suma, { cuantos }, i) => suma + cuantos * medidas[i][cual],
+        0,
+      );
+    // El elegido, con todo lo que tenga puesto.
+    function medirElegido(segundos) {
+      const id = Number(form.B_Enemy.value);
+      const medido = medirRecibido();
+      const suelto = Number(form.B_AtkSkill.value) !== 0;
+      return { ...medido, ...ritmoDe(id, segundos, medido, suelto) };
+    }
+    const deGolpe = (medidas) =>
+      otros.reduce((suma, { cuantos }, i) => suma + cuantos * medidas[i].maximo, 0);
+
+    const conNombre = monstruos
+      .map((monstruo, id) => [id, monstruo?.[1]])
+      .filter(([id, nombre]) => nombre && id !== CUSTOM_PLAYER)
+      .sort(([, a], [, b]) => a.localeCompare(b));
+    const plantillas = crear("div", { id: "XRO_Esclavos" });
+    const filasOtros = crear("tbody");
+    const anadirOtro = crear("button", {
+      type: "button",
+      id: "XRO_AtacanteAnadir",
+      textContent: "Add enemy",
+    });
+    const vaciarOtros = crear("button", {
+      type: "button",
+      id: "XRO_AtacantesVaciar",
+      textContent: "Remove all",
+    });
+    const casillaSkills = crear("input", {
+      type: "checkbox",
+      id: "XRO_ConSkills",
+      checked: true,
+    });
+    casillaSkills.addEventListener("change", () => {
+      conSkills = casillaSkills.checked;
+      pintar();
+    });
+    const vidaEnemiga = crear("select", { id: "XRO_VidaEnemiga" });
+    vidaEnemiga.append(
+      new Option("average of the whole fight", 0),
+      ...[100, 75, 50, 25, 10].map((vida) => new Option(`at ${vida}%`, vida)),
+    );
+    vidaEnemiga.addEventListener("change", () => {
+      vidaElegida = Number(vidaEnemiga.value);
+      pintar();
+    });
+    function ponerOpciones(skills, vida) {
+      conSkills = skills;
+      casillaSkills.checked = skills;
+      vidaEnemiga.value = String(vida);
+      if (vidaEnemiga.selectedIndex < 0) {
+        vidaEnemiga.selectedIndex = 0;
+      }
+      vidaElegida = Number(vidaEnemiga.value);
+    }
+    const tablaSkills = crear("tbody");
+    const detalleSkills = crear(
+      "details",
+      { id: "XRO_SkillsEnemigas" },
+      crear("summary", {}, "Skills counted"),
+      crear("table", {}, tablaSkills),
+    );
+
+    // Una fila por ataque y tramo de vida, del que más quita al que menos.
+    function pintarSkills(todos) {
+      const filas = todos.flatMap(([nombre, { partes, origen }]) => [
+        crear(
+          "tr",
+          {},
+          crear(
+            "td",
+            { colSpan: 5 },
+            crear("b", {}, nombre),
+            origen ? ` (${origen})` : " (basic attack only)",
+          ),
+        ),
+        ...partes.flatMap(({ tope, ancho, partes: suyas }) =>
+          [...suyas]
+            .sort((a, b) => b.dps - a.dps)
+            .map((parte) =>
+              crear(
+                "tr",
+                {},
+                crear("td", {}, `${tope}-${tope - ancho}%`),
+                crear(
+                  "td",
+                  {},
+                  parte.nombre +
+                    (parte.conPoder >= 0.01
+                      ? ` (Power Up ${cifra(100 * parte.conPoder)}% of the time)`
+                      : ""),
+                ),
+                crear("td", {}, cifra(60 * parte.usos, 1)),
+                crear("td", {}, cifra(parte.maximo)),
+                crear("td", {}, cifra(parte.dps)),
+              ),
+            ),
+        ),
+      ]);
+      tablaSkills.replaceChildren(
+        crear(
+          "tr",
+          {},
+          ...["Enemy HP", "Attack", "Per minute", "Hardest", "HP/s"].map(
+            (titulo) => crear("th", {}, titulo),
+          ),
+        ),
+        ...filas,
+      );
+    }
+
+    cajaAtacantes.append(
+      crear(
+        "div",
+        { className: "xro-campos" },
+        crear("label", {}, casillaSkills, " Count their skills"),
+        crear("label", {}, "Enemy HP ", vidaEnemiga),
+      ),
+      plantillas,
+      crear("table", {}, filasOtros),
+      crear("div", {}, anadirOtro, " ", vaciarOtros),
+      detalleSkills,
+    );
+    let salidasOtros = [];
+
+    function cambiarOtros(nuevos) {
+      otros = nuevos.slice(0, ATACANTES_MAXIMOS);
+      montarOtros();
+      window.calc();
+    }
+    anadirOtro.addEventListener("click", () => {
+      const id = elegido() ? conNombre[0][0] : Number(form.B_Enemy.value);
+      cambiarOtros([...otros, { id, cuantos: 1, ms: 0, esclavo: false }]);
+    });
+    vaciarOtros.addEventListener("click", () => cambiarOtros([]));
+
+    function campoDeAtacante(clase, opciones, valor, alCambiar) {
+      const campo = crear("input", { type: "number", value: valor, ...opciones });
+      campo.dataset.campo = clase;
+      campo.addEventListener("change", () => {
+        const numero = parseFloat(campo.value) || 0;
+        alCambiar(Math.min(opciones.max, Math.max(0, numero)));
+        window.calc();
+      });
+      return campo;
+    }
+
+    // La primera fila es el enemigo elegido, con el número de enemigos del sim.
+    const cuantosIguales = crear("input", {
+      type: "number",
+      min: 1,
+      max: TOPE_DEL_SIM,
+      ariaLabel: "How many of the selected enemy",
+    });
+    cuantosIguales.dataset.campo = "iguales";
+    cuantosIguales.addEventListener("change", () => {
+      const n = Math.round(parseFloat(cuantosIguales.value)) || 1;
+      form.B_num.selectedIndex = Math.min(TOPE_DEL_SIM, Math.max(1, n)) - 1;
+      window.calc();
+    });
+    const nombreElegido = crear("b");
+    const suSalida = {
+      segundos: crear("td"),
+      golpe: crear("td", { className: "xro-cura" }),
+      dps: crear("td", { className: "xro-cura" }),
+      alFinal: crear("td", { className: "xro-cura" }),
+    };
+
+    function montarOtros() {
+      salidasOtros = [];
+      const filas = otros.map((otro) => {
+        const elegir = crear("select", { ariaLabel: "Enemy" });
+        elegir.append(...conNombre.map(([id, nombre]) => new Option(nombre, id)));
+        elegir.dataset.campo = "atacante";
+        elegir.value = String(otro.id);
+        elegir.addEventListener("change", () => {
+          Object.assign(otro, { id: Number(elegir.value), ms: 0, esclavo: false });
+          cambiarOtros(otros);
+        });
+        const cuantos = campoDeAtacante(
+          "cuantos",
+          { min: 1, max: 99, ariaLabel: "How many" },
+          otro.cuantos,
+          (n) => {
+            otro.cuantos = Math.max(1, Math.round(n));
+            cuantos.value = otro.cuantos;
+          },
+        );
+        const segundos = campoDeAtacante(
+          "segundos",
+          { min: 0, max: 60, step: 0.01, ariaLabel: "Seconds between attacks" },
+          otro.ms ? otro.ms / 1000 : "",
+          (n) => {
+            otro.ms = n && Math.max(50, Math.round(1000 * n));
+            segundos.value = otro.ms ? otro.ms / 1000 : "";
+          },
+        );
+        segundos.placeholder = cifra(segundosDe({ id: otro.id }), 2);
+        if (!retardoDe(otro.id)) {
+          segundos.title = "Unknown attack delay: 1 s assumed";
+        }
+        const quitar = crear("button", {
+          type: "button",
+          textContent: "×",
+          title: "Remove",
+          ariaLabel: "Remove enemy",
+        });
+        quitar.addEventListener("click", () =>
+          cambiarOtros(otros.filter((uno) => uno !== otro)),
+        );
+        const golpe = crear("td", { className: "xro-cura" });
+        const dps = crear("td", { className: "xro-cura" });
+        const alFinal = crear("td", { className: "xro-cura" });
+        salidasOtros.push({ golpe, dps, alFinal });
+        return crear(
+          "tr",
+          {},
+          crear("td", {}, elegir),
+          crear("td", {}, cuantos),
+          crear("td", {}, segundos),
+          golpe,
+          dps,
+          alFinal,
+          crear("td", {}, quitar),
+        );
+      });
+      filasOtros.replaceChildren(
+        crear(
+          "tr",
+          {},
+          ...[
+            "Enemy",
+            "How many",
+            "Seconds / attack",
+            "Basic hit",
+            "HP/s",
+            "HP/s at low HP",
+            "",
+          ].map((titulo) => crear("th", {}, titulo)),
+        ),
+        crear(
+          "tr",
+          { id: "XRO_AtacanteElegido" },
+          crear("td", {}, nombreElegido),
+          crear("td", {}, cuantosIguales),
+          suSalida.segundos,
+          suSalida.golpe,
+          suSalida.dps,
+          suSalida.alFinal,
+          crear("td"),
+        ),
+        ...filas,
+      );
+      anadirOtro.disabled = otros.length >= ATACANTES_MAXIMOS;
+      vaciarOtros.disabled = !otros.length;
+    }
+
+    // Los botones de esclavos del enemigo elegido, uno por tanda.
+    function ofrecerEsclavos() {
+      const id = Number(form.B_Enemy.value);
+      if (amo === id) {
+        return;
+      }
+      const cambio = amo !== null;
+      amo = id;
+      const tandas = ESCLAVOS.get(id) ?? [];
+      plantillas.replaceChildren(
+        ...(tandas.length ? [`Slaves of ${nombreDe(id)}: `] : []),
+        ...tandas.map((tanda) => {
+          const esclavos = [];
+          for (let i = 0; i < tanda.length; i += 2) {
+            esclavos.push({
+              id: tanda[i],
+              cuantos: tanda[i + 1],
+              ms: 0,
+              esclavo: true,
+            });
+          }
+          const boton = crear("button", {
+            type: "button",
+            textContent: `Add ${esclavos
+              .map((uno) => `${uno.cuantos} ${nombreDe(uno.id)}`)
+              .join(" + ")}`,
+          });
+          boton.addEventListener("click", () => {
+            const nuevos = new Set(esclavos.map((uno) => uno.id));
+            cambiarOtros([
+              ...otros.filter((uno) => !uno.esclavo || !nuevos.has(uno.id)),
+              ...esclavos.map((uno) => ({ ...uno })),
+            ]);
+          });
+          return boton;
+        }),
+      );
+      if (cambio && otros.some(({ esclavo }) => esclavo)) {
+        cambiarOtros(otros.filter(({ esclavo }) => !esclavo));
+      }
+    }
+
+    // --- Recuperación frente a daño ---------------------------------------
+    let intervaloPropio = 0;
+    const nombreDe = (id) => monstruos[id]?.[1];
+    const retardoDe = (id) => (RITMO_DE_MONSTRUO.get(id)?.ms ?? 0) / 1000;
+    function segundosDelEnemigo() {
+      if (intervaloPropio) {
+        return [intervaloPropio, "(yours; empty it for auto)"];
+      }
+      if (enCombate()) {
+        return [rival.pj.segundosPorGolpe, "(its ASPD)"];
+      }
+      const retardo = retardoDe(Number(form.B_Enemy.value));
+      return retardo
+        ? [retardo, "(monster database)"]
+        : [1, "(unknown: assumed, type it)"];
+    }
+    intervalo.addEventListener("change", () => {
+      const valor = parseFloat(intervalo.value);
+      intervaloPropio = valor > 0 ? Math.max(0.05, valor) : 0;
+      pintar();
+    });
+
+    const leerNumero = (id) =>
+      parseFloat(document.getElementById(id)?.textContent) || 0;
+    // Daño por golpe con `n` enemigos encima: a partir de tres bajan DEF y Flee.
+    const medirRecibido = () => ({
+      medio: leerNumero("B_Ave2Atk"),
+      maximo: leerNumero("B_MaxAtk"),
+    });
+    function cuantosAguanta(hp, segundos, maxHp) {
+      const aparte = cuantosOtros();
+      const medidas = new Map();
+      const medir = (n) => {
+        if (!medidas.has(n)) {
+          conAtacantes(n + aparte, calcular);
+          const uno = medirElegido(segundos);
+          const suyas = medirOtros();
+          medidas.set(n, {
+            dps: n * uno.dps + porSegundo(suyas),
+            maximo: n * uno.maximo + deGolpe(suyas),
+          });
+        }
+        return medidas.get(n);
+      };
+      // El mayor número de enemigos que cumple algo que solo empeora con más.
+      const mayor = (cumple) => {
+        let [bien, mal] = [0, TOPE_DEL_SIM + 1];
+        while (mal - bien > 1) {
+          const medio = Math.floor((bien + mal) / 2);
+          if (cumple(medio)) {
+            bien = medio;
+          } else {
+            mal = medio;
+          }
+        }
+        return bien;
+      };
+      try {
+        return {
+          seguido: mayor((n) => medir(n).dps <= hp),
+          deGolpe: mayor((n) => medir(n).maximo < maxHp),
+        };
+      } finally {
+        recalcular();
+      }
+    }
+    const recalcular = () =>
+      conAtacantes(form.B_num.selectedIndex + 1 + cuantosOtros(), calcular);
+
+    const duracion = (segundos) =>
+      segundos >= 3600 ? "more than 1 h" : `${cifra(segundos, 1)} s`;
+    const linea = (id, titulo, ...textos) => {
+      const celdas = textos.map((texto) => crear("td", {}, texto));
+      return crear("tr", { id }, crear("th", {}, titulo), ...celdas);
+    };
+
+    function pintar() {
+      window.clearTimeout(pendiente);
+      if (prestada) {
+        return;
+      }
+      mostrar();
+      ofrecerEsclavos();
+      const mio = calcularPoteo(miPoteo.leer(), leerPersonaje());
+      miPoteo.pintar(mio);
+      const [segundos, texto] = segundosDelEnemigo();
+      if (document.activeElement !== intervalo) {
+        intervalo.value = intervaloPropio || "";
+      }
+      intervalo.placeholder = cifra(segundos, 2);
+      origen.textContent = texto;
+
+      const encima = form.B_num.selectedIndex + 1;
+      const total = encima + cuantosOtros();
+      // Antes de medir a los demás: usa lo que el sim ha dejado en la página.
+      const tuDps = window.n_Delay[0] ? 0 : leerNumero("AveSecondATK");
+      const espera = Number(window.wDelay) || 0;
+      const especial = !!window.n_Delay[0];
+      subidas = new Map();
+      const elegidoAhora = medirElegido(segundos);
+      const medidas = medirOtros();
+      if (otros.length || conSkills) {
+        recalcular();
+      }
+      const recibido = encima * elegidoAhora.dps + porSegundo(medidas);
+      const alFinal =
+        encima * elegidoAhora.alFinal + porSegundo(medidas, "alFinal");
+      // Por debajo de este % están todos en su último tramo.
+      const pocaVida = Math.min(
+        elegidoAhora.pocaVida,
+        ...medidas.map((medida) => medida.pocaVida),
+      );
+      const neto = mio.hp - recibido;
+      const enemigos = total === 1 ? "1 enemy" : `${total} enemies`;
+      nombreElegido.textContent = nombreDe(Number(form.B_Enemy.value));
+      if (document.activeElement !== cuantosIguales) {
+        cuantosIguales.value = encima;
+      }
+      suSalida.segundos.textContent = cifra(segundos, 2);
+      const escribir = (salida, cuantos, medida) => {
+        salida.golpe.textContent = cifra(medida.medio);
+        salida.dps.textContent = cifra(cuantos * medida.dps);
+        salida.alFinal.textContent =
+          medida.pocaVida < 100
+            ? `${cifra(cuantos * medida.alFinal)} (HP ≤ ${medida.pocaVida}%)`
+            : "-";
+      };
+      escribir(suSalida, encima, elegidoAhora);
+      salidasOtros.forEach((salida, i) =>
+        escribir(salida, otros[i].cuantos, medidas[i]),
+      );
+      const todos = [
+        [nombreDe(Number(form.B_Enemy.value)), elegidoAhora],
+        ...otros.map(({ id }, i) => [nombreDe(id), medidas[i]]),
+      ];
+      pintarSkills(todos);
+      const [quien, { fuerte }] = todos.reduce((a, b) =>
+        b[1].fuerte.maximo > a[1].fuerte.maximo ? b : a,
+      );
+      // Medirlo son varios cálculos: solo si hay algo con lo que potear.
+      const aguanta = mio.potea
+        ? cuantosAguanta(mio.hp, segundos, mio.pj.maxHp)
+        : null;
+      const tope = (n) => (n >= TOPE_DEL_SIM ? `${TOPE_DEL_SIM} or more` : String(n));
+
+      const su = enCombate()
+        ? calcularPoteo(suPoteo.leer(), rival.pj)
+        : null;
+      let columna = Array(5).fill(null);
+      if (su) {
+        suPoteo.pintar(su);
+        const efectivo = tuDps - su.hp;
+        columna = especial
+          ? [
+              `${cifra(su.hp)} HP/s, ${cifra(su.sp, 1)} SP/s`,
+              "The simulator gives no DPS for this skill",
+              "-",
+              "-",
+              "-",
+            ]
+          : [
+              `${cifra(su.hp)} HP/s, ${cifra(su.sp, 1)} SP/s`,
+              `${cifra(tuDps)} HP/s (your DPS)`,
+              efectivo > 0
+                ? `Loses ${cifra(efectivo)} HP/s`
+                : `Loses nothing: recovers ${cifra(-efectivo)} HP/s more than you deal`,
+              efectivo > 0
+                ? `Dies in ${duracion(rival.pj.maxHp / efectivo)}`
+                : "Only dies to a burst",
+              `${cifra(tuDps * espera)} per hit every ${cifra(espera, 2)} s, ` +
+                `heals ${cifra(su.hp * espera)}: ` +
+                `${cifra(Math.max(0, efectivo * espera))} effective`,
+            ];
+      }
+      const filas = [
+        [
+          "XRO_AguanteCura",
+          "Recovery",
+          `${cifra(mio.hp)} HP/s, ${cifra(mio.sp, 1)} SP/s`,
+          columna[0],
+        ],
+        [
+          "XRO_AguanteDano",
+          "Damage received",
+          `${cifra(recibido)} HP/s from ${enemigos}` +
+            (alFinal > recibido * 1.02 && !vidaElegida
+              ? ` (${cifra(alFinal)} with HP ≤ ${pocaVida}%)`
+              : ""),
+          columna[1],
+        ],
+        [
+          "XRO_AguanteNeto",
+          "Effective result",
+          neto >= 0
+            ? `Loses nothing: ${cifra(neto)} HP/s to spare`
+            : `Loses ${cifra(-neto)} HP/s`,
+          columna[2],
+        ],
+        [
+          "XRO_AguanteFin",
+          "Outcome",
+          neto >= 0
+            ? "You hold"
+            : `You die in ${duracion(mio.pj.maxHp / -neto)}`,
+          columna[3],
+        ],
+        [
+          "XRO_AguanteFuerte",
+          "Hardest hit you take",
+          `${cifra(fuerte.maximo)}: ${quien}, ${fuerte.nombre}` +
+            (fuerte.maximo >= mio.pj.maxHp ? " (kills you)" : ""),
+          su ? "" : null,
+        ],
+        ...(su
+          ? [["XRO_AguanteGolpe", "Your average hit", "-", columna[4]]]
+          : []),
+        [
+          "XRO_AguanteCuantos",
+          "Equal enemies you can hold",
+          !aguanta
+            ? "Add consumables or pitchers in “Potions / HP and SP recovery”"
+            : `${tope(aguanta.seguido)}` +
+              (otros.length ? ` besides the other ${cuantosOtros()}` : "") +
+              (aguanta.deGolpe < aguanta.seguido
+                ? ` on average, but if they all hit for the maximum at once, only ${aguanta.deGolpe}`
+                : ""),
+          su ? "" : null,
+        ],
+      ];
+      cuerpoAguante.replaceChildren(
+        crear(
+          "tr",
+          {},
+          crear("th"),
+          crear("th", {}, "You"),
+          ...(su ? [crear("th", {}, "Custom Player")] : []),
+        ),
+        ...filas.map(([id, titulo, ...textos]) =>
+          linea(id, titulo, ...textos.filter((celda) => celda !== null)),
+        ),
+      );
+    }
+
+    // Va aparte y tras una pausa: "Auto adjust stats" encadena miles de calc().
+    let pendiente = 0;
+    const calcular = window.calc;
+    window.calc = function (...args) {
+      const accion = () => calcular.apply(this, args);
+      if (prestada) {
+        return accion();
+      }
+      const resultado = otros.length
+        ? conAtacantes(form.B_num.selectedIndex + 1 + cuantosOtros(), accion)
+        : accion();
+      window.clearTimeout(pendiente);
+      pendiente = window.setTimeout(pintar, 150);
+      return resultado;
+    };
+    montarOtros();
+
+    // --- Guardado ---------------------------------------------------------
+    // Casi todo son ceros: solo se guarda [posición, valor, ...].
+    const comprimir = (datos) =>
+      datos.flatMap((valor, i) =>
+        Number(valor) || typeof valor === "string" ? [i, Number(valor) || 0] : [],
+      );
+    function descomprimir(guardado) {
+      const datos = ensureSaveSlots([]);
+      for (let i = 0; i + 1 < guardado.length; i += 2) {
+        const posicion = Number(guardado[i]);
+        if (Number.isInteger(posicion) && posicion >= 0 && posicion < datos.length) {
+          datos[posicion] = Number(guardado[i + 1]) || 0;
+        }
+      }
+      return datos;
+    }
+
+    const guardar = window.SaveDataToArray;
+    window.SaveDataToArray = function (...args) {
+      const datos = ensureSaveSlots(guardar.apply(this, args));
+      if (!prestada) {
+        datos[SAVE_SLOT.poteo] = guardarPoteo(miPoteo.leer());
+        const conBuild = rival.activo && rival.pagina;
+        datos[SAVE_SLOT.rivalBuild] = conBuild
+          ? comprimir(rival.pagina.datos)
+          : 0;
+        datos[SAVE_SLOT.rivalPoteo] = conBuild
+          ? guardarPoteo(suPoteo.leer())
+          : 0;
+        // Con lo de siempre, los datos siguen midiendo lo de siempre.
+        const opciones = [
+          [SAVE_SLOT.sinSkills, conSkills ? 0 : 1],
+          [SAVE_SLOT.vidaEnemiga, vidaElegida],
+        ];
+        for (const [posicion, valor] of opciones.filter(([, valor]) => valor)) {
+          while (datos.length <= posicion) {
+            datos.push(0);
+          }
+          datos[posicion] = valor;
+        }
+        if (otros.length) {
+          while (datos.length < SAVE_SLOT.atacantes) {
+            datos.push(0);
+          }
+          datos.splice(
+            SAVE_SLOT.atacantes,
+            ATACANTES_MAXIMOS * DATOS_POR_ATACANTE,
+            ...otros.flatMap(({ id, cuantos, ms, esclavo }) => [
+              id,
+              cuantos,
+              ms,
+              esclavo ? 1 : 0,
+            ]),
+          );
+        }
+      }
+      return datos;
+    };
+
+    function leerOtros(datos) {
+      const leidos = [];
+      for (let i = 0; i < ATACANTES_MAXIMOS; i++) {
+        const desde = SAVE_SLOT.atacantes + i * DATOS_POR_ATACANTE;
+        const [id, cuantos, ms, esclavo] = (datos ?? [])
+          .slice(desde, desde + DATOS_POR_ATACANTE)
+          .map((valor) => Math.max(0, Math.round(Number(valor)) || 0));
+        if (cuantos && nombreDe(id)) {
+          leidos.push({
+            id,
+            cuantos: Math.min(99, cuantos),
+            ms: Math.min(60_000, ms || 0),
+            esclavo: !!esclavo,
+          });
+        }
+      }
+      return leidos;
+    }
+
+    function restaurar(datos) {
+      otros = leerOtros(datos);
+      ponerOpciones(
+        !Number(datos?.[SAVE_SLOT.sinSkills]),
+        Number(datos?.[SAVE_SLOT.vidaEnemiga]) || 0,
+      );
+      amo = null;
+      montarOtros();
+      miPoteo.poner(cargarPoteo(datos?.[SAVE_SLOT.poteo]));
+      suPoteo.poner(cargarPoteo(datos?.[SAVE_SLOT.rivalPoteo]));
+      const build = datos?.[SAVE_SLOT.rivalBuild];
+      rival.activo = Array.isArray(build);
+      rival.pagina = rival.activo ? paginaNueva(descomprimir(build)) : null;
+      rival.pj = null;
+      intervaloPropio = 0;
+      casilla.checked = rival.activo;
+      ponerFila();
+      window.clearTimeout(restaurar.espera);
+      if (rival.activo) {
+        // Cuando el sim acabe de cargar la tuya: aún le queda pintar paneles.
+        restaurar.espera = window.setTimeout(() => {
+          if (rival.activo && !rival.pj) {
+            conRival();
+          }
+        }, 0);
+      }
+    }
+    const cargar = window.LoadDataFromArray;
+    window.LoadDataFromArray = function (datos, ...args) {
+      if (!prestada) {
+        restaurar(datos);
+      }
+      return cargar.call(this, datos, ...args);
+    };
+    const reiniciar = window.ResetState;
+    window.ResetState = function (...args) {
+      if (!prestada) {
+        restaurar(null);
+      }
+      return reiniciar.apply(this, args);
+    };
+  }
+
   function addPetLoyaltySupport(form) {
     if (
       !form ||
@@ -12435,6 +15766,7 @@
         if (typeof window.ApplySkillDamageBonus === "function") {
           damage = window.ApplySkillDamageBonus(damage);
         }
+        damage = applyAzureOath(damage);
         damage += demonBaneFlat() + ironHandFlat();
         if (typeof window.ApplyModifiers === "function") {
           damage = window.ApplyModifiers(damage);
@@ -12687,6 +16019,7 @@
         d += Math.floor((d * soulLinkPct) / 100);
         d += Math.floor((d * accelPct) / 100);
         d += Math.floor((d * skillAtkPct) / 100);
+        d = applyAzureOath(d);
         if (!ignoreDef) {
           d =
             window.SRV < 50
@@ -13207,6 +16540,7 @@
       if (typeof window.ApplySkillDamageBonus === "function") {
         damage = window.ApplySkillDamageBonus(damage);
       }
+      damage = applyAzureOath(damage);
       if (typeof window.ApplyModifiers === "function") {
         damage = window.ApplyModifiers(damage);
       }
