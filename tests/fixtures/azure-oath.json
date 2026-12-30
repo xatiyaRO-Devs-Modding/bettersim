@@ -1,0 +1,108 @@
+{
+  "replay": "Azure Oath.rrf",
+  "skill": "Sonic Blow lv10",
+  "monstruo": "Thara Frog",
+  "casos": [
+    {
+      "golpe": "7.70",
+      "bufos": [],
+      "dano": 3778,
+      "pantalla": "3776 (472 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#WzFBMjIsNyo5OUE5OSw0OS4sODIuLDIyLCkxLjI2NCEsKTQyJzI0M0EyNjgsMzA1JzI3OSczMTEnMzE3JzMyNkEzMjYnLSpDLTEqNSwpKCgoKCEuQ0MpMCgoQjgzLiopNzgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgnKS44LDJDMywyNS45Qi0qKjBdQi0tLUEqKCEhKSoxKjAsLTAnLiwxQSwqQiEnLUMpKQFDQkEuLSopKCchXw=="
+    },
+    {
+      "golpe": "18.92",
+      "bufos": [
+        "Gloria"
+      ],
+      "dano": 4071,
+      "pantalla": "4064 (508 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMjIsNyc5QSc5QTRBLjgyLC4yMiwqLjEyNjQsIUMwMzIpQTI0MywnMjY4LDMwNSwpMjdBQzEuQzE3LEMyNiwnMzI2LC1CKSonNSwqLCEqLCgoKCgtQkJCKCgoODMsMSkxNzgsKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCghLSkuNDgsMkIzLDI1LDFBKDBdIS0tMCwoISEpJycqJzEtKSkpLjEsQTksQioqQykzAUNCQS4tKikoJyFf"
+    },
+    {
+      "golpe": "38.62",
+      "bufos": [],
+      "dano": 4004,
+      "pantalla": "4000 (500 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#WzFCMjIsNyc5OUI5OSw0OS4sODIuQzIsKjEuMjY0IUIzMDMyKTlDNDNCMjY4LDMwNS0yNzktMzExLTMxNy0zMjZCMzI2LSkpRCkqJzUsKigoKCghLkREKjAoKCEtKSc4My4pMTc4KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoLSouOENEM0M1LjlBMF1BJzAnMCwoISEpJycqJzEtLCkuLDFBIS0pKSkpQiwnQywyRCoqAURDQkEuLSopKCchXw=="
+    },
+    {
+      "golpe": "43.94",
+      "bufos": [],
+      "dano": 4004,
+      "pantalla": "4000 (500 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#WzFCMjIsNyc5OUI5OSw0OS4sODIuQzIsKjEuMjY0IUIzMDMyKTlDNDNCMjY4LDMwNS0yNzktMzExLTMxNy0zMjZCMzI2LSkpRCkqJzUsKigoKCghLkREKjAoKCEtKSc4My4pMTc4KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoLSouOENEM0M1LjlBMF1BJzAnMCwoISEpJycqJzEtLCkuLDFBIS0pKSkpQiwnQywyRCoqAURDQkEuLSopKCchXw=="
+    },
+    {
+      "golpe": "54.22",
+      "bufos": [
+        "Fortune's Kiss"
+      ],
+      "dano": 4004,
+      "pantalla": "4000 (500 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#WzFBMjIsNyc5OUE5OSw0OS4sODIuQzIsKjEuMjY0IUIzMDMyKTlDNDNBMjY4LDMwNS0yNzktMzExLTMxNy0zMjZBMzI2QilEKSonNSwqKCgsKjAoQTUhLigoQjFERCowKCgoIS04My4pMTc4KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKC0qLjhDRDNDNS45KEIwXSFCKSkwJzAsKCEhKScnKicxLSwpLiwxQSwnQi0pQywyRCoqAURDQkEuLSopKCchXw=="
+    },
+    {
+      "golpe": "57.87",
+      "bufos": [
+        "Fortune's Kiss"
+      ],
+      "dano": 4004,
+      "pantalla": "4000 (500 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#WzFBMjIsNyc5OUE5OSw0OS4sODIuQzIsKjEuMjY0IUIzMDMyKTlDNDNBMjY4LDMwNS0yNzktMzExLTMxNy0zMjZBMzI2QilEKSonNSwqKCgsKjAoQTUhLigoQjFERCowKCgoIS04My4pMTc4KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKC0qLjhDRDNDNS45KEIwXSFCKSkwJzAsKCEhKScnKicxLSwpLiwxQSwnQi0pQywyRCoqAURDQkEuLSopKCchXw=="
+    },
+    {
+      "golpe": "62.73",
+      "bufos": [
+        "Buche de Noel",
+        "Fortune's Kiss"
+      ],
+      "dano": 4004,
+      "pantalla": "4000 (500 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#WzFBMjIsNyo5OUE5OSw0OS4sODIuQzIsKTEuMjY0IUIzMDMyJzlDNDNBMjY4LDMwNS0yNzktMzExLTMxNy0zMjZBMzI2QidEJykqNSwpKCgsKTAoQTUhLigoQjFERCknJycnMSgoKC0qODMuJzE3OCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgtKS44Q0QzQzUuOShCMF0hQicnMCcqKighISkqMSowLC0sJy4sMUEsKkItJ0MsMkQpKQFEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "golpe": "69.91",
+      "bufos": [
+        "Buche de Noel",
+        "Fortune's Kiss"
+      ],
+      "dano": 4004,
+      "pantalla": "4000 (500 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#WzFDMjIsNy05OUM5OSw0OS4sODIuQjJEMS4yNjQhQTMwMzInOUI0M0MyNjgsMzA1KjI3OSozMTEqMzE3KjMyNkMzMjZBJ0UnKS01RCgoRDAoRDI1IS4wKChBMUVFKScnJycxKCgoKi04My4nMTc4KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCopLjhCRTNCNS45KEEwXSFBJycwJy0tKCEhKS0xKiwnLTAsLiwxQSonQiwyQywtRCwpRSkpAUVEQ0JBLi0qKSgnIV8="
+    },
+    {
+      "golpe": "81.93",
+      "bufos": [
+        "Gloria",
+        "Buche de Noel",
+        "Fortune's Kiss"
+      ],
+      "dano": 4071,
+      "pantalla": "4064 (508 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMjIsNyc5QSc5QTRBLjgyLC4yMiwqLjEyNjQsLSczMDMyKUEyNDMsJzI2OCwzMDUsKTI3QSkzMS4pMzE3LCkzMjYsJzMyNiwpKSlCKSonNSwqLC0uKDEhLTE3NSwhKighIUJCQiEuKCghJzgzLDEpMTc4LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCkqLDQ4LDJCMywyNSwxQSEtKTBdLSkpJzAsKCEhISknJyonMS0hKSkuMSxBOSxCKioBQkEuLSopKCchXw=="
+    },
+    {
+      "golpe": "85.29",
+      "bufos": [
+        "Gloria",
+        "Buche de Noel",
+        "Fortune's Kiss"
+      ],
+      "dano": 4071,
+      "pantalla": "4064 (508 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMjIsNyc5QSc5QTRBLjgyLC4yMiwqLjEyNjQsLSczMDMyKUEyNDMsJzI2OCwzMDUsKTI3QSkzMS4pMzE3LCkzMjYsJzMyNiwpKSlCKSonNSwqLC0uKDEhLTE3NSwhKighIUJCQiEuKCghJzgzLDEpMTc4LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCkqLDQ4LDJCMywyNSwxQSEtKTBdLSkpJzAsKCEhISknJyonMS0hKSkuMSxBOSxCKioBQkEuLSopKCchXw=="
+    },
+    {
+      "golpe": "88.33",
+      "bufos": [
+        "Gloria",
+        "Buche de Noel",
+        "Fortune's Kiss"
+      ],
+      "dano": 4071,
+      "pantalla": "4064 (508 × 8)",
+      "url": "https://www.xatiyaro.net/sim/#Wy4nMjIsNyc5QSc5QTRBLjgyLC4yMiwqLjEyNjQsLSczMDMyKUEyNDMsJzI2OCwzMDUsKTI3QSkzMS4pMzE3LCkzMjYsJzMyNiwpKSlCKSonNSwqLC0uKDEhLTE3NSwhKighIUJCQiEuKCghJzgzLDEpMTc4LCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCkqLDQ4LDJCMywyNSwxQSEtKTBdLSkpJzAsKCEhISknJyonMS0hKSkuMSxBOSxCKioBQkEuLSopKCchXw=="
+    }
+  ]
+}

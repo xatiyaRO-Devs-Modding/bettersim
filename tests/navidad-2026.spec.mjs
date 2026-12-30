@@ -2,7 +2,8 @@ import { test, expect } from "./helpers/test.mjs";
 import { abrirBuild } from "./helpers/sim.mjs";
 
 // Christmas 2026 Headgear Box (parche 121). Los porcentajes esperados salen del
-// texto de cada ítem, calculados a mano. No están medidos en el servidor.
+// texto de cada ítem, calculados a mano. No están medidos en el servidor, salvo
+// Azure Oath (azure-oath.spec.mjs).
 
 const ORC_HERO = "Orc Hero";
 
@@ -81,7 +82,7 @@ async function calcular(page, { job, arma, campos = {}, costumes = {}, skill, en
       crit: window.n_A_CRI,
       hp: window.n_A_MaxHP,
       statusAtk: window.n_A_ATK,
-      enemigo: { ele: window.n_B[3], def: window.n_B[14], mdef: window.n_B[15] },
+      enemigo: { ele: window.n_B[3], def: window.n_B[14], mdef: window.n_B[15], defVit: [...window.n_B_DEF2].map(Number) },
       resAgua: Number(window.Etc.GetValueByElement(window.n_tok[51], 1)) || 0,
       weaponElement: window.n_A_Weapon_element,
     };
@@ -90,6 +91,14 @@ async function calcular(page, { job, arma, campos = {}, costumes = {}, skill, en
 
 const mas = (valores, pct) =>
   valores.map((v) => Math.floor((v * (100 + pct)) / 100));
+
+/** El bono de Azure Oath va antes de la DEF: la de VIT no se multiplica. */
+const comprobarAntesDeLaDef = (con, sin, pct) =>
+  con.dano.forEach((dano, i) => {
+    const vit = sin.enemigo.defVit[i];
+    const esperado = ((sin.dano[i] + vit) * (100 + pct)) / 100 - vit;
+    expect(Math.abs(dano - esperado)).toBeLessThanOrEqual(2);
+  });
 
 const NIVEL = { A_BaseLV: 99, A_JobLV: 50 };
 
@@ -126,8 +135,8 @@ test("Azure Oath: +1% por cada 3 de Crit, tope 3% por refine", async ({ page }) 
   const pct = (refine) =>
     Math.min(3 * refine, Math.floor((1 + cero.luk / 3 + refine) / 3));
   expect(pct(4)).toBe(12);
-  expect(cuatro.dano).toEqual(mas(cero.dano, pct(4)));
-  expect(diez.dano).toEqual(mas(cero.dano, pct(10)));
+  comprobarAntesDeLaDef(cuatro, cero, pct(4));
+  comprobarAntesDeLaDef(diez, cero, pct(10));
   // El crítico del ataque básico también cuenta.
   expect(diez.critico).toEqual(mas(cero.critico, pct(10)));
 });
@@ -159,7 +168,7 @@ test("Azure Oath: entra en Asura y no en el crítico de Sharp Shooting", async (
   const s0 = await sharp(0);
   const s4 = await sharp(4);
   expect(s4.critico).toEqual(s0.critico);
-  expect(s4.dano).toEqual(mas(s0.dano, 12));
+  comprobarAntesDeLaDef(s4, s0, 12);
 });
 
 test("Horns of Aries: penalización por tamaño y MATK mínimo", async ({ page }) => {
